@@ -544,6 +544,7 @@ window.ZS = window.ZS || {};
     if (st.phase !== uiState.lastPhase) {
       if (st.phase === 'night') {
         uiState.dockCollapsed = true;
+        closeWaveBriefingPanel();
       } else if (st.phase === 'day') {
         uiState.dockCollapsed = false;
       }
@@ -617,6 +618,442 @@ window.ZS = window.ZS || {};
       U.renderOpenPopTechModals();
     }
     U.updateCursorTooltip();
+  }
+
+  const ACTION_TARGET_MAP = {
+    open_pop: { selector: '#btn-open-pop', label: '여기 클릭 · 인구 배치 [P]', side: 'bottom' },
+    open_tech: { selector: '#btn-open-tech', label: '여기 클릭 · 공학 연구 [T]', side: 'bottom' },
+    open_trader: { selector: '#btn-trader', label: '여기 클릭 · 보급 교역소', side: 'bottom' },
+    open_recon: { selector: '#btn-toggle-recon', label: '여기 클릭 · 정찰 레이더', side: 'bottom' },
+    open_wind: { selector: '#btn-toggle-wind-layer', label: '여기 클릭 · 강풍 지대 보기 [V]', side: 'right' },
+    focus_hq: { selector: '#hud-hq-box', label: '여기 클릭 · 지휘 본부 조회', side: 'right' }
+  };
+
+  const activeBriefingState = {
+    briefing: null,
+    activeIndex: 0,
+    hoverTarget: null,
+    hoverAnchorEl: null,
+    isB1: false,
+    completedSteps: new Set(),
+    trackerBound: false
+  };
+
+  function hideBriefingCallout() {
+    const el = document.getElementById('briefing-callout');
+    if (el) el.classList.add('hidden');
+  }
+
+  function applyBriefingCardStates() {
+    const panel = document.getElementById('wave-briefing-panel');
+    if (!panel) return;
+    panel.querySelectorAll('.wb-item-card').forEach((cardEl) => {
+      const idx = Number(cardEl.getAttribute('data-wb-idx'));
+      const isDone = activeBriefingState.completedSteps.has(idx);
+      const isActive = idx === activeBriefingState.activeIndex;
+      cardEl.classList.toggle('is-done', isDone);
+      cardEl.classList.toggle('is-active', isActive);
+      const titleRow = cardEl.querySelector('.wb-item-title-row');
+      if (titleRow) {
+        let chip = titleRow.querySelector('.wb-done-chip');
+        if (isDone && !chip) {
+          chip = document.createElement('span');
+          chip.className = 'wb-done-chip';
+          chip.textContent = '완료';
+          titleRow.appendChild(chip);
+        } else if (!isDone && chip) {
+          chip.remove();
+        }
+      }
+    });
+  }
+
+  function markBriefingStepCompleted(idx) {
+    const b = activeBriefingState.briefing;
+    if (!b || !isWaveBriefingPanelOpen()) return false;
+    const changes = Array.isArray(b.changes) ? b.changes : [];
+    if (idx < 0 || idx >= changes.length) return false;
+
+    activeBriefingState.completedSteps.add(idx);
+    activeBriefingState.hoverTarget = null;
+    activeBriefingState.hoverAnchorEl = null;
+
+    if (activeBriefingState.activeIndex === idx || activeBriefingState.activeIndex < 0) {
+      let nextIdx = -1;
+      for (let i = idx + 1; i < changes.length; i++) {
+        if (changes[i] && changes[i].target && !activeBriefingState.completedSteps.has(i)) {
+          nextIdx = i;
+          break;
+        }
+      }
+      if (nextIdx < 0) {
+        for (let i = 0; i < changes.length; i++) {
+          if (changes[i] && changes[i].target && !activeBriefingState.completedSteps.has(i)) {
+            nextIdx = i;
+            break;
+          }
+        }
+      }
+      activeBriefingState.activeIndex = nextIdx;
+    }
+
+    applyBriefingCardStates();
+    requestAnimationFrame(() => refreshBriefingCallout());
+    return true;
+  }
+
+  function completeBriefingStepBySelector(selector) {
+    const b = activeBriefingState.briefing;
+    if (!b || !selector || !isWaveBriefingPanelOpen()) return false;
+    const changes = Array.isArray(b.changes) ? b.changes : [];
+    for (let i = 0; i < changes.length; i++) {
+      const tgt = changes[i] && changes[i].target;
+      if (!tgt || activeBriefingState.completedSteps.has(i)) continue;
+      if (tgt.selector === selector || tgt.matchSelector === selector) {
+        return markBriefingStepCompleted(i);
+      }
+    }
+    return false;
+  }
+
+  function ensureBriefingTargetTracker() {
+    if (activeBriefingState.trackerBound) return;
+    activeBriefingState.trackerBound = true;
+    document.addEventListener(
+      'click',
+      (e) => {
+        const b = activeBriefingState.briefing;
+        if (!b || !isWaveBriefingPanelOpen()) return;
+        const rawTarget = e.target && e.target.nodeType === 1 ? e.target : null;
+        if (!rawTarget || rawTarget.closest('#wave-briefing-panel')) return;
+        const changes = Array.isArray(b.changes) ? b.changes : [];
+        for (let i = 0; i < changes.length; i++) {
+          const tgt = changes[i] && changes[i].target;
+          if (!tgt || activeBriefingState.completedSteps.has(i)) continue;
+          const matchSel = tgt.matchSelector || tgt.selector;
+          if (matchSel && rawTarget.closest(matchSel)) {
+            markBriefingStepCompleted(i);
+            break;
+          }
+        }
+      },
+      true
+    );
+  }
+
+  function isAnyBlockingModalOpen() {
+    if (uiState.mainMenuOpen || isWaveReportModalOpen()) return true;
+    const modalIds = ['pop-modal', 'tech-modal', 'trader-modal', 'guide-modal', 'division-modal', 'confirm-modal', 'gameover-modal'];
+    for (let i = 0; i < modalIds.length; i++) {
+      const m = document.getElementById(modalIds[i]);
+      if (m && !m.classList.contains('hidden')) return true;
+    }
+    return false;
+  }
+
+  function refreshBriefingCallout() {
+    const panel = document.getElementById('wave-briefing-panel');
+    const callout = document.getElementById('briefing-callout');
+    if (!panel || !callout || panel.classList.contains('hidden') || !activeBriefingState.briefing || isAnyBlockingModalOpen()) {
+      hideBriefingCallout();
+      return;
+    }
+
+    if (activeBriefingState.activeIndex < 0 && !activeBriefingState.hoverTarget) {
+      hideBriefingCallout();
+      return;
+    }
+
+    const changes = Array.isArray(activeBriefingState.briefing.changes) ? activeBriefingState.briefing.changes : [];
+    const activeChange = changes[activeBriefingState.activeIndex];
+    const spec = activeBriefingState.hoverTarget || (activeChange && activeChange.target);
+    if (!spec || !spec.selector) {
+      hideBriefingCallout();
+      return;
+    }
+
+    const targetEl = document.querySelector(spec.selector);
+    if (!targetEl) {
+      hideBriefingCallout();
+      return;
+    }
+    const tRect = targetEl.getBoundingClientRect();
+    if (tRect.width <= 0 || tRect.height <= 0) {
+      hideBriefingCallout();
+      return;
+    }
+
+    const reticle = document.getElementById('bc-reticle');
+    const pill = document.getElementById('bc-pill');
+    const pillLabel = document.getElementById('bc-pill-label');
+    const arrow = document.getElementById('bc-arrow');
+    const line = document.getElementById('bc-line');
+    const dot = document.getElementById('bc-dot');
+    if (!reticle || !pill || !pillLabel || !arrow || !line || !dot) return;
+
+    callout.classList.toggle('is-b1', !!activeBriefingState.isB1);
+    callout.classList.remove('hidden');
+
+    const pad = 5;
+    const retLeft = tRect.left - pad;
+    const retTop = tRect.top - pad;
+    const retW = tRect.width + pad * 2;
+    const retH = tRect.height + pad * 2;
+    const retRight = retLeft + retW;
+    const retBottom = retTop + retH;
+    const tCx = tRect.left + tRect.width / 2;
+    const tCy = tRect.top + tRect.height / 2;
+
+    reticle.style.left = `${Math.round(retLeft)}px`;
+    reticle.style.top = `${Math.round(retTop)}px`;
+    reticle.style.width = `${Math.round(retW)}px`;
+    reticle.style.height = `${Math.round(retH)}px`;
+
+    pillLabel.textContent = spec.label || '';
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const panelRect = panel.getBoundingClientRect();
+    const pRect = pill.getBoundingClientRect();
+    const pillW = pRect.width || 180;
+    const pillH = pRect.height || 30;
+    const gap = 11;
+
+    let side = spec.side || 'bottom';
+    if (side === 'bottom' && retBottom + gap + pillH > vh - 12) side = 'top';
+    else if (side === 'top' && retTop - gap - pillH < 12) side = 'bottom';
+    else if (side === 'right' && retRight + gap + pillW > vw - 12) side = 'left';
+    else if (side === 'left' && retLeft - gap - pillW < 12) side = 'right';
+
+    let pillLeft = 0;
+    let pillTop = 0;
+    if (side === 'bottom' || side === 'top') {
+      pillLeft = Math.max(12, Math.min(vw - pillW - 12, tCx - pillW / 2));
+      pillTop = side === 'bottom' ? retBottom + gap : retTop - gap - pillH;
+      if (pillLeft < panelRect.right + 10 && pillTop < panelRect.bottom && pillTop + pillH > panelRect.top) {
+        pillLeft = Math.min(vw - pillW - 12, panelRect.right + 12);
+      }
+      pillTop = Math.max(12, Math.min(vh - pillH - 12, pillTop));
+      const arrowX = Math.max(12, Math.min(pillW - 22, tCx - pillLeft - 5));
+      arrow.style.left = `${Math.round(arrowX)}px`;
+      arrow.style.top = '';
+    } else {
+      pillLeft = side === 'right' ? retRight + gap : retLeft - gap - pillW;
+      pillTop = Math.max(12, Math.min(vh - pillH - 12, tCy - pillH / 2));
+      pillLeft = Math.max(12, Math.min(vw - pillW - 12, pillLeft));
+      const arrowY = Math.max(8, Math.min(pillH - 18, tCy - pillTop - 5));
+      arrow.style.top = `${Math.round(arrowY)}px`;
+      arrow.style.left = '';
+    }
+
+    pill.className = `bc-pill side-${side}`;
+    pill.style.left = `${Math.round(pillLeft)}px`;
+    pill.style.top = `${Math.round(pillTop)}px`;
+
+    // Route subtle dashed SVG guide path from active card (or hovered action button) to target without crossing pill text
+    const srcEl = activeBriefingState.hoverAnchorEl || panel.querySelector(`.wb-item-card[data-wb-idx="${activeBriefingState.activeIndex}"]`) || panel;
+    const sRect = srcEl.getBoundingClientRect();
+    const sx = Math.round(panelRect.right);
+    const sy = Math.round(Math.max(panelRect.top + 14, Math.min(panelRect.bottom - 14, sRect.top + sRect.height / 2)));
+
+    let ex;
+    let ey;
+    if (tRect.left < panelRect.right + 28 && side === 'right') {
+      // Target is stacked directly above the left panel (e.g. #hud-hq-box / #btn-toggle-underground)
+      ex = Math.round(pillLeft + Math.min(40, pillW * 0.3));
+      ey = Math.round(pillTop + pillH + 3);
+      const ctrlX = Math.max(sx + 38, ex + 26);
+      line.setAttribute('d', `M ${sx} ${sy} C ${ctrlX} ${sy}, ${ctrlX} ${ey + 32}, ${ex} ${ey}`);
+    } else {
+      ex = Math.round(retLeft - 3);
+      ey = Math.round(tCy);
+      if (side === 'left') {
+        ex = Math.round(tCx);
+        ey = Math.round(retBottom + 3);
+      }
+      const dx = Math.max(36, Math.abs(ex - sx));
+      line.setAttribute('d', `M ${sx} ${sy} C ${Math.round(sx + dx * 0.45)} ${sy}, ${Math.round(ex - dx * 0.35)} ${ey}, ${ex} ${ey}`);
+    }
+    dot.setAttribute('cx', String(ex));
+    dot.setAttribute('cy', String(ey));
+  }
+
+  function renderBriefingParts(briefing) {
+    const changes = Array.isArray(briefing.changes) ? briefing.changes : [];
+    const actions = Array.isArray(briefing.actions) ? briefing.actions : [];
+    const itemsHtml = changes
+      .map(
+        (c, idx) => `
+        <div class="wb-item-card${c.target ? ' has-target' : ''}" data-wb-idx="${idx}">
+          <span class="wb-item-icon" aria-hidden="true">${ozIcon(c.icon || 'state-alert', 18, c.iconCls || '')}</span>
+          <div class="wb-item-copy">
+            <div class="wb-item-title-row">
+              ${c.badge ? `<span class="wb-item-badge">${escapeHtml(c.badge)}</span>` : ''}
+              <span class="wb-item-title">${escapeHtml(c.title || '')}</span>
+            </div>
+            <div class="wb-item-desc">${escapeHtml(c.desc || '')}</div>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+    const actionsHtml = actions
+      .map(
+        (a) => `
+        <button type="button" class="wb-action-btn" data-briefing-action="${escapeHtml(a.id)}">
+          ${ozIcon(a.icon || 'stat-check', 15)}
+          <span>${escapeHtml(a.label || '')}</span>
+        </button>
+      `
+      )
+      .join('');
+    return { itemsHtml, actionsHtml };
+  }
+
+  function executeBriefingAction(actionId) {
+    if (!actionId) return;
+    const mapped = ACTION_TARGET_MAP[actionId];
+    if (mapped) {
+      completeBriefingStepBySelector(mapped.selector);
+    }
+    if (actionId === 'open_recon') {
+      uiState.reconOpen = true;
+      renderReconCard(ZS.Game.state);
+      updateHud();
+      refreshBriefingCallout();
+      return;
+    }
+    if (actionId === 'open_wind') {
+      if (ZS.Game.setWindOverlay) ZS.Game.setWindOverlay(true);
+      refreshBriefingCallout();
+      return;
+    }
+    closeWaveReportModal();
+    if (actionId === 'open_pop') {
+      hideBriefingCallout();
+      if (U.openPopModal) U.openPopModal();
+    } else if (actionId === 'open_tech') {
+      hideBriefingCallout();
+      if (U.openTechModal) U.openTechModal();
+    } else if (actionId === 'open_trader') {
+      if (ZS.Game.state.phase === 'day') {
+        hideBriefingCallout();
+        if (U.renderTraderModal) U.renderTraderModal();
+        document.getElementById('trader-modal')?.classList.remove('hidden');
+      }
+    } else if (actionId === 'focus_hq') {
+      if (ZS.Game.state.activeLayer === 'underground' && ZS.Game.exitUnderground) {
+        ZS.Game.exitUnderground();
+      }
+      if (U.setToolMode) U.setToolMode('inspect');
+      if (ZS.Iso && ZS.Iso.resetCamera) ZS.Iso.resetCamera();
+      if (U.inspectTileAt && ZS.DATA && ZS.DATA.HQ_POS) {
+        U.inspectTileAt(ZS.DATA.HQ_POS.x, ZS.DATA.HQ_POS.y);
+      }
+      refreshBriefingCallout();
+    }
+  }
+
+  function isWaveBriefingPanelOpen() {
+    const panel = document.getElementById('wave-briefing-panel');
+    return !!(panel && !panel.classList.contains('hidden'));
+  }
+
+  function closeWaveBriefingPanel() {
+    const panel = document.getElementById('wave-briefing-panel');
+    if (panel) panel.classList.add('hidden');
+    document.body.classList.remove('briefing-open');
+    activeBriefingState.briefing = null;
+    activeBriefingState.hoverTarget = null;
+    activeBriefingState.hoverAnchorEl = null;
+    activeBriefingState.completedSteps = new Set();
+    hideBriefingCallout();
+  }
+
+  function openWaveBriefingPanel(briefing) {
+    if (!briefing) return;
+    ensureBriefingTargetTracker();
+    const panel = document.getElementById('wave-briefing-panel');
+    const badgeEl = document.getElementById('wave-briefing-badge');
+    const eyebrowEl = document.getElementById('wave-briefing-eyebrow');
+    const titleEl = document.getElementById('wave-briefing-title');
+    const summaryEl = document.getElementById('wave-briefing-summary');
+    const itemsEl = document.getElementById('wave-briefing-items');
+    const actionsEl = document.getElementById('wave-briefing-actions');
+    if (!panel || !itemsEl || !actionsEl) return;
+
+    const changes = Array.isArray(briefing.changes) ? briefing.changes : [];
+    const firstTargetIdx = changes.findIndex((c) => c && c.target);
+    activeBriefingState.briefing = briefing;
+    activeBriefingState.activeIndex = firstTargetIdx >= 0 ? firstTargetIdx : 0;
+    activeBriefingState.hoverTarget = null;
+    activeBriefingState.hoverAnchorEl = null;
+    activeBriefingState.isB1 = !!briefing.isB1Intro;
+    activeBriefingState.completedSteps = new Set();
+
+    panel.classList.toggle('is-b1', !!briefing.isB1Intro);
+    if (badgeEl) {
+      badgeEl.innerHTML = ozIcon(briefing.isB1Intro ? 'b1-elevator' : 'phase-day', 20, briefing.isB1Intro ? 'icon-ap' : 'icon-coin');
+    }
+    if (eyebrowEl) eyebrowEl.textContent = briefing.eyebrow || `WAVE ${briefing.wave || 1}`;
+    if (titleEl) titleEl.textContent = briefing.title || '작전 브리핑';
+    if (summaryEl) summaryEl.textContent = briefing.summary || '';
+
+    const { itemsHtml, actionsHtml } = renderBriefingParts(briefing);
+    itemsEl.innerHTML = itemsHtml;
+    actionsEl.innerHTML = actionsHtml;
+
+    const cardEls = itemsEl.querySelectorAll('.wb-item-card');
+    cardEls.forEach((cardEl) => {
+      const idx = Number(cardEl.getAttribute('data-wb-idx'));
+      if (!cardEl.classList.contains('has-target')) return;
+      const activateCard = () => {
+        activeBriefingState.activeIndex = idx;
+        activeBriefingState.hoverTarget = null;
+        activeBriefingState.hoverAnchorEl = null;
+        applyBriefingCardStates();
+        refreshBriefingCallout();
+      };
+      cardEl.addEventListener('mouseenter', activateCard);
+      cardEl.addEventListener('click', activateCard);
+    });
+
+    actionsEl.querySelectorAll('.wb-action-btn').forEach((btn) => {
+      const actionId = btn.getAttribute('data-briefing-action');
+      const mapped = ACTION_TARGET_MAP[actionId];
+      if (mapped) {
+        btn.addEventListener('mouseenter', () => {
+          activeBriefingState.hoverTarget = mapped;
+          activeBriefingState.hoverAnchorEl = btn;
+          refreshBriefingCallout();
+        });
+        btn.addEventListener('mouseleave', () => {
+          activeBriefingState.hoverTarget = null;
+          activeBriefingState.hoverAnchorEl = null;
+          refreshBriefingCallout();
+        });
+      }
+      btn.addEventListener('click', () => {
+        executeBriefingAction(actionId);
+      });
+    });
+
+    document.body.classList.add('briefing-open');
+    panel.classList.remove('hidden');
+    applyBriefingCardStates();
+    refreshBriefingCallout();
+    requestAnimationFrame(() => refreshBriefingCallout());
+  }
+
+  function toggleWaveBriefingPanel(briefing) {
+    if (isWaveBriefingPanelOpen()) {
+      closeWaveBriefingPanel();
+      return false;
+    }
+    if (briefing) {
+      openWaveBriefingPanel(briefing);
+      return true;
+    }
+    return false;
   }
 
   function renderReconCard(st) {
@@ -811,10 +1248,12 @@ window.ZS = window.ZS || {};
   function closeWaveReportModal() {
     const modal = document.getElementById('wave-report-modal');
     if (modal) modal.classList.add('hidden');
+    refreshBriefingCallout();
   }
 
   function openWaveReportModal(report) {
     if (uiState.mainMenuOpen || !report) return;
+    hideBriefingCallout();
     const modal = document.getElementById('wave-report-modal');
     const codeEl = document.getElementById('wave-report-code');
     const highlightsEl = document.getElementById('wave-report-highlights');
@@ -1908,6 +2347,13 @@ window.ZS = window.ZS || {};
     updateHud,
     updateCombatHud,
     renderReconCard,
+    isWaveBriefingPanelOpen,
+    openWaveBriefingPanel,
+    closeWaveBriefingPanel,
+    toggleWaveBriefingPanel,
+    completeBriefingStepBySelector,
+    refreshBriefingCallout,
+    hideBriefingCallout,
     showInvasionAlert,
     showWaveBanner,
     isWaveReportModalOpen,

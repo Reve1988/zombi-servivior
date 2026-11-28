@@ -198,6 +198,19 @@ window.ZS = window.ZS || {};
     state.isNight = true;
     state.ammoDepletedBannered = false;
     state.rocketDepletedBannered = false;
+    if ((state.wave || 1) <= 3 && G.triggerOnboardingHint) {
+      const jobs = state.jobs || { combat: 0, research: 0, prod: 0 };
+      const assigned = (jobs.combat || 0) + (jobs.research || 0) + (jobs.prod || 0);
+      const unassigned = Math.max(0, (state.agents || 0) - assigned);
+      if (unassigned >= 3) {
+        G.triggerOnboardingHint(
+          'unassignedStart',
+          `미배정 대기 요원 ${unassigned}명`,
+          '다음 정비 페이즈에서 [P] 인구 배치를 열어 연구·생산·초소에 요원을 배정해 보세요.',
+          'info'
+        );
+      }
+    }
     const nightStartsDry = state.power <= 0.001 && (state.nightGen || 0) < state.nightIdleDrain;
     state.blackoutActive = nightStartsDry;
     state.blackoutTriggered = nightStartsDry;

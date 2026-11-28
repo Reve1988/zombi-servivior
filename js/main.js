@@ -78,6 +78,10 @@ window.ZS = window.ZS || {};
     return !!(U.isWaveReportModalOpen && U.isWaveReportModalOpen());
   }
 
+  function isWaveBriefingPanelOpen() {
+    return !!(U.isWaveBriefingPanelOpen && U.isWaveBriefingPanelOpen());
+  }
+
   function isGameOverModalOpen() {
     const modal = document.getElementById('gameover-modal');
     return !!(modal && !modal.classList.contains('hidden'));
@@ -409,6 +413,13 @@ window.ZS = window.ZS || {};
       menuShakeBtn.innerHTML = shakeHtml;
       menuShakeBtn.classList.toggle('toggle-off', !shakeOn);
     }
+
+    const brEnabled = ZS.Game.isBriefingsEnabled ? ZS.Game.isBriefingsEnabled() : true;
+    const brBtn = document.getElementById('btn-briefings');
+    if (brBtn) {
+      brBtn.innerHTML = `${ozIcon('stat-check', 16, brEnabled ? 'icon-coin' : '')}<span>${brEnabled ? '웨이브 브리핑 ON' : '웨이브 브리핑 OFF'}</span>`;
+      brBtn.classList.toggle('toggle-off', !brEnabled);
+    }
   }
 
   function refreshMainMenuState() {
@@ -460,6 +471,7 @@ window.ZS = window.ZS || {};
       closeGameOverModal();
       document.getElementById('btn-skill-airstrike')?.classList.remove('targeting');
       document.getElementById('trader-modal')?.classList.add('hidden');
+      if (U.closeWaveBriefingPanel) U.closeWaveBriefingPanel();
       if (U.closeWaveReportModal) U.closeWaveReportModal();
       if (U.closeTechPopModal) U.closeTechPopModal();
       U.updateCursorTooltip();
@@ -503,11 +515,16 @@ window.ZS = window.ZS || {};
     setMainMenuOpen(false);
     ZS.Game.clearSaveAndReset(chosenId);
     const divDef = ZS.Game.getDivisionDef ? ZS.Game.getDivisionDef(chosenId) : null;
-    U.showWaveBanner(
-      `${divDef ? divDef.name : '전초기지'} 지휘권 인수 완료`,
-      '낮 동안 방어선·발전기·모던 쉘터를 구축하고 [웨이브 시작]을 눌러 야간 방어에 돌입하세요!',
-      'info'
-    );
+    if (ZS.Game.shouldShowWaveBriefing && ZS.Game.shouldShowWaveBriefing(1) && U.openWaveBriefingPanel) {
+      ZS.Game.markBriefingSeen('w1');
+      U.openWaveBriefingPanel(ZS.Game.getWaveBriefing(1));
+    } else {
+      U.showWaveBanner(
+        `${divDef ? divDef.name : '전초기지'} 지휘권 인수 완료`,
+        '낮 동안 방어선·발전기·모던 쉘터를 구축하고 [웨이브 시작]을 눌러 야간 방어에 돌입하세요!',
+        'info'
+      );
+    }
     if (ZS.Audio.playBuild) ZS.Audio.playBuild();
   }
 
@@ -889,6 +906,10 @@ window.ZS = window.ZS || {};
     });
     window.addEventListener('resize', () => {
       if (U.syncDockScrollButtons) U.syncDockScrollButtons();
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+    });
+    document.getElementById('wave-briefing-panel')?.addEventListener('scroll', () => {
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
 
     const settingsWrap = document.getElementById('settings-wrap');
@@ -902,6 +923,9 @@ window.ZS = window.ZS || {};
       if (open && typeof uiState.reconOpen !== 'undefined') {
         uiState.reconOpen = false;
         if (U.renderReconCard) U.renderReconCard(ZS.Game.state);
+      }
+      if (open) {
+        syncSettingsButtons();
       }
       settingsPopover.classList.toggle('hidden', !open);
       settingsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -935,6 +959,7 @@ window.ZS = window.ZS || {};
         }
         if (guideEl && !guideEl.classList.contains('hidden')) {
           guideEl.classList.add('hidden');
+          if (U.refreshBriefingCallout) U.refreshBriefingCallout();
           return;
         }
         if (isWaveReportModalOpen()) {
@@ -943,6 +968,22 @@ window.ZS = window.ZS || {};
         }
         if (isTechModalOpen()) {
           if (U.closeTechPopModal) U.closeTechPopModal();
+          if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+          return;
+        }
+        if (traderEl && !traderEl.classList.contains('hidden')) {
+          traderEl.classList.add('hidden');
+          if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+          return;
+        }
+        const detailBarEl = document.getElementById('detail-bar');
+        if ((detailBarEl && !detailBarEl.classList.contains('idle-hidden')) || uiState.mode !== 'inspect') {
+          uiState.inspectedTile = null;
+          U.setToolMode('inspect');
+          return;
+        }
+        if (isWaveBriefingPanelOpen()) {
+          if (U.closeWaveBriefingPanel) U.closeWaveBriefingPanel();
           return;
         }
         if (isGameOverModalOpen()) {
@@ -955,7 +996,6 @@ window.ZS = window.ZS || {};
         setSettingsOpen(false);
         uiState.inspectedTile = null;
         U.setToolMode('inspect');
-        traderEl?.classList.add('hidden');
         return;
       }
 
@@ -968,14 +1008,20 @@ window.ZS = window.ZS || {};
         e.preventDefault();
         setSettingsOpen(false);
         if (U.closeWaveReportModal) U.closeWaveReportModal();
+        if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#btn-open-pop');
+        if (U.hideBriefingCallout) U.hideBriefingCallout();
         if (U.togglePopModal) U.togglePopModal();
+        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
         return;
       }
       if (!isTyping && e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         setSettingsOpen(false);
         if (U.closeWaveReportModal) U.closeWaveReportModal();
+        if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#btn-open-tech');
+        if (U.hideBriefingCallout) U.hideBriefingCallout();
         if (U.toggleTechModal) U.toggleTechModal();
+        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
         return;
       }
       if (isWaveReportModalOpen()) {
@@ -1048,10 +1094,12 @@ window.ZS = window.ZS || {};
       } else if (e.code === 'KeyV') {
         if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && ZS.Game.toggleWindOverlay) {
           ZS.Game.toggleWindOverlay();
+          if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#btn-toggle-wind-layer');
         }
       } else if (e.code === 'KeyM') {
         if (ZS.Game.state.phase === 'day') {
           U.setToolMode(uiState.mode === 'move' ? 'inspect' : 'move');
+          if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#tool-move');
         }
       } else if (e.code === 'KeyX') {
         if (ZS.Game.state.phase === 'day') {
@@ -1139,12 +1187,14 @@ window.ZS = window.ZS || {};
         return;
       }
       setSettingsOpen(false);
+      if (U.hideBriefingCallout) U.hideBriefingCallout();
       U.renderTraderModal();
       document.getElementById('trader-modal').classList.remove('hidden');
     };
     document.getElementById('btn-trader').addEventListener('click', openTrader);
     document.getElementById('btn-close-trader').addEventListener('click', () => {
       document.getElementById('trader-modal').classList.add('hidden');
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('btn-refresh-trader').addEventListener('click', () => {
       ZS.Game.refreshTraderOffers(true);
@@ -1152,21 +1202,37 @@ window.ZS = window.ZS || {};
 
     const openPop = () => {
       setSettingsOpen(false);
+      if (U.hideBriefingCallout) U.hideBriefingCallout();
       if (U.openPopModal) U.openPopModal();
     };
     const openTech = (focusTechId) => {
       setSettingsOpen(false);
+      if (U.hideBriefingCallout) U.hideBriefingCallout();
       if (U.openTechModal) U.openTechModal(focusTechId);
     };
     document.getElementById('btn-open-pop')?.addEventListener('click', () => {
       setSettingsOpen(false);
+      if (U.hideBriefingCallout) U.hideBriefingCallout();
       if (U.togglePopModal) U.togglePopModal();
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('btn-toggle-recon')?.addEventListener('click', () => {
       setSettingsOpen(false);
       uiState.reconOpen = !uiState.reconOpen;
       if (U.renderReconCard) U.renderReconCard(ZS.Game.state);
       else U.updateHud();
+    });
+    document.getElementById('btn-close-wave-briefing')?.addEventListener('click', () => {
+      if (U.closeWaveBriefingPanel) U.closeWaveBriefingPanel();
+    });
+    document.getElementById('btn-x-wave-briefing')?.addEventListener('click', () => {
+      if (U.closeWaveBriefingPanel) U.closeWaveBriefingPanel();
+    });
+    document.getElementById('hud-wave-num')?.addEventListener('click', () => {
+      const st = ZS.Game && ZS.Game.state;
+      if (!st || !ZS.Game.getLatestWaveBriefing || !U.toggleWaveBriefingPanel) return;
+      const b = ZS.Game.getLatestWaveBriefing(st.wave);
+      if (b) U.toggleWaveBriefingPanel(b);
     });
     document.getElementById('btn-close-wave-report')?.addEventListener('click', () => {
       if (U.closeWaveReportModal) U.closeWaveReportModal();
@@ -1178,7 +1244,9 @@ window.ZS = window.ZS || {};
     });
     document.getElementById('btn-open-tech')?.addEventListener('click', () => {
       setSettingsOpen(false);
+      if (U.hideBriefingCallout) U.hideBriefingCallout();
       if (U.toggleTechModal) U.toggleTechModal();
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('btn-pop-to-tech')?.addEventListener('click', () => {
       openTech();
@@ -1188,18 +1256,22 @@ window.ZS = window.ZS || {};
     });
     document.getElementById('btn-close-pop')?.addEventListener('click', () => {
       if (U.closePopModal) U.closePopModal();
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('btn-close-tech')?.addEventListener('click', () => {
       if (U.closeTechModal) U.closeTechModal();
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('pop-modal')?.addEventListener('mousedown', (e) => {
       if (e.target && e.target.id === 'pop-modal') {
         if (U.closePopModal) U.closePopModal();
+        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
       }
     });
     document.getElementById('tech-modal')?.addEventListener('mousedown', (e) => {
       if (e.target && e.target.id === 'tech-modal') {
         if (U.closeTechModal) U.closeTechModal();
+        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
       }
     });
 
@@ -1251,6 +1323,11 @@ window.ZS = window.ZS || {};
       document.getElementById('btn-menu-shake')?.addEventListener('click', () => handleToggleShake(false));
     }
 
+    document.getElementById('btn-briefings')?.addEventListener('click', () => {
+      if (ZS.Game.toggleBriefings) ZS.Game.toggleBriefings();
+      syncSettingsButtons();
+    });
+
     const hqBoxEl = document.getElementById('hud-hq-box');
     if (hqBoxEl) {
       const focusHq = () => {
@@ -1274,10 +1351,12 @@ window.ZS = window.ZS || {};
 
     document.getElementById('btn-guide').addEventListener('click', () => {
       setSettingsOpen(false);
+      if (U.hideBriefingCallout) U.hideBriefingCallout();
       document.getElementById('guide-modal').classList.remove('hidden');
     });
     document.getElementById('btn-close-guide').addEventListener('click', () => {
       document.getElementById('guide-modal').classList.add('hidden');
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
 
     document.getElementById('btn-return-title')?.addEventListener('click', () => {

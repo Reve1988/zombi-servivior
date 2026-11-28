@@ -994,6 +994,13 @@ window.ZS = window.ZS || {};
     G.refreshTraderOffers(false);
     ZS.Audio.playWaveClear();
 
+    const waveBriefing = (G.shouldShowWaveBriefing && G.shouldShowWaveBriefing(state.wave))
+      ? G.getWaveBriefing(state.wave)
+      : null;
+    if (waveBriefing && G.markBriefingSeen) {
+      G.markBriefingSeen(`w${waveBriefing.wave}`);
+    }
+
     const isRunCleared = !!(state.bossDefeated && clearedWave >= 20);
     if (G.recordDivisionProgress) {
       G.recordDivisionProgress(state.divisionId, state.wave, isRunCleared);
@@ -1080,6 +1087,10 @@ window.ZS = window.ZS || {};
         `보상 목재 +${woodReward} · 고철 +${scrapReward} · 코인 +${totalCoin} · 전력 +${gainedPower}${rpMsg}${prodMsg}${supplyCoinMsg}${scavMsg}${digMsg}${agentMsg}`,
         'good'
       );
+    }
+
+    if (waveBriefing && ZS._UI && ZS._UI.openWaveBriefingPanel) {
+      ZS._UI.openWaveBriefingPanel(waveBriefing);
     }
   }
 
@@ -1407,6 +1418,17 @@ window.ZS = window.ZS || {};
     isScreenShakeEnabled: G.isScreenShakeEnabled,
     setScreenShakeEnabled: G.setScreenShakeEnabled,
     toggleScreenShake: G.toggleScreenShake,
+    isBriefingsEnabled: G.isBriefingsEnabled,
+    setBriefingsEnabled: G.setBriefingsEnabled,
+    toggleBriefings: G.toggleBriefings,
+    ensureOnboardingState: G.ensureOnboardingState,
+    triggerOnboardingHint: G.triggerOnboardingHint,
+    getWaveBriefing: G.getWaveBriefing,
+    getLatestWaveBriefing: G.getLatestWaveBriefing,
+    shouldShowWaveBriefing: G.shouldShowWaveBriefing,
+    markBriefingSeen: G.markBriefingSeen,
+    shouldShowB1Intro: G.shouldShowB1Intro,
+    markB1IntroSeen: G.markB1IntroSeen,
     setCallbacks: G.setCallbacks,
     initNewGame: G.initNewGame,
     regenerateMapSeed: G.regenerateMapSeed,

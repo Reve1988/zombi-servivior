@@ -252,7 +252,7 @@ ZS.DATA = (function () {
   };
 
   return {
-  VERSION: 'v0.9.0',
+  VERSION: 'v0.9.1',
   GRID_SIZE: 26,
   HQ_POS: { x: 13, y: 13 },
   B1_SIZE: 23,
@@ -2300,6 +2300,360 @@ ZS.DATA = (function () {
       ],
       hasPenalty: true
     }
+  },
+
+  WAVE_BRIEFINGS: {
+    1: {
+      wave: 1,
+      eyebrow: 'WAVE 01 · 전초기지 지휘 개시',
+      title: '첫 낮 정비 — 기지 운영의 3가지 기본 축',
+      summary: '낮 동안은 시간 제한 없이 기지를 점검할 수 있습니다. 첫 밤 전 아래 3가지를 먼저 확인하세요.',
+      changes: [
+        {
+          icon: 'res-agent',
+          iconCls: 'icon-coin',
+          badge: '인구 [P]',
+          title: '작전 요원 3직무 배분 (전투 · 연구 · 생산)',
+          desc: '시작 시 2명만 소총 벙커에 배치되어 있습니다. 대기 요원을 연구요원(RP)·생산요원(자원·식량)과 추가 초소에 배정하세요.',
+          target: { selector: '#btn-open-pop', label: '여기 클릭 · 인구 배치 [P]', side: 'bottom' }
+        },
+        {
+          icon: 'tool-move',
+          iconCls: '',
+          badge: '정비 [M/X]',
+          title: '무료 위치 이동 [M] · 80% 철거 환급 [X]',
+          desc: '지상 시설은 낮 동안 비용 없이 자유롭게 옮길 수 있으며, 정찰 레이더로 적 진입 방향을 미리 볼 수 있습니다.',
+          target: { selector: '#tool-move', label: '여기 클릭 · 무료 이동 [M]', side: 'top' }
+        },
+        {
+          icon: 'res-food',
+          iconCls: 'icon-food',
+          badge: '보급 규칙',
+          title: '초기 식량 비축(130) 관리',
+          desc: '본부와 작업장은 식량을 자동 생산하지 않습니다. 매 새벽 요원 1명당 식량 1을 소비하므로 생산요원·상점 긴급 보급을 적절히 활용하세요.',
+          target: { selector: '#sup-chip-food', label: '현재 식량 확인 · 상점 보급 가능', side: 'bottom' }
+        }
+      ],
+      actions: [
+        { id: 'open_pop', label: '인구 배치 열기 [P]', icon: 'res-agent' },
+        { id: 'open_recon', label: '정찰 레이더 확인', icon: 'recon-compass' }
+      ]
+    },
+    2: {
+      wave: 2,
+      eyebrow: 'WAVE 02 · 신규 변이체 & 공학·교역',
+      title: '고속 변이체 러너 등장 · 연구·상점 활용 개시',
+      summary: '오늘 밤부터 이동 속도가 빠른 감염체가 합류하며, 낮 정산 RP와 코인으로 기술을 개방할 수 있습니다.',
+      changes: [
+        {
+          icon: 'en-runner',
+          iconCls: 'icon-danger',
+          badge: '신규 적',
+          title: '러너 (Runner) 첫 출현',
+          desc: '보행자보다 훨씬 빠르게 방벽까지 돌진합니다. 정찰 레이더로 예고된 진입 방면의 화력을 보강하세요.',
+          target: { selector: '#btn-toggle-recon', label: '여기 클릭 · 정찰 레이더', side: 'bottom' }
+        },
+        {
+          icon: 'res-rp',
+          iconCls: 'icon-rp',
+          badge: '연구 [T]',
+          title: '공학 연구 & 보급 교역소 활용',
+          desc: '[T] 연구 트리에서 첫 방어·저격 기술을 해금하고, 상점에서는 일일 한도 내 자원 환전·긴급 보급을 이용할 수 있습니다.',
+          target: { selector: '#btn-open-tech', label: '여기 클릭 · 공학 연구 [T]', side: 'bottom' }
+        }
+      ],
+      actions: [
+        { id: 'open_tech', label: '공학 연구 [T]', icon: 'res-rp' },
+        { id: 'open_trader', label: '보급 교역소', icon: 'act-trader' }
+      ]
+    },
+    3: {
+      wave: 3,
+      eyebrow: 'WAVE 03 · 2방면 침공 & 중장갑 변이체',
+      title: '측면 교란(2방면) 시작 · 저거너트(브루트) 등장',
+      summary: '이제 적이 한 곳이 아닌 두 방면에서 동시에 접근하며, 탱커형 변이체가 등장합니다.',
+      changes: [
+        {
+          icon: 'recon-entry',
+          iconCls: 'icon-danger',
+          badge: '침공 패턴',
+          title: '측면 교란 — 2방면 동시 침공',
+          desc: '정면과 측면 방어선을 함께 점검하세요. 한쪽만 막아두면 빈 측면으로 적이 우회합니다.',
+          target: { selector: '#btn-toggle-recon', label: '여기 클릭 · 침공 방향 확인', side: 'bottom' }
+        },
+        {
+          icon: 'en-brute',
+          iconCls: 'icon-danger',
+          badge: '신규 적',
+          title: '저거너트 (Brute) 첫 출현',
+          desc: '높은 체력과 방어력으로 바리케이드를 오래 두드립니다. 성벽 강화 및 대물 저격 체계 연구가 매우 유효합니다.',
+          target: { selector: '#btn-open-tech', label: '여기 클릭 · 대물 저격 연구 [T]', side: 'bottom' }
+        }
+      ],
+      actions: [
+        { id: 'open_tech', label: '대물 저격 연구 [T]', icon: 'res-rp' }
+      ]
+    },
+    4: {
+      wave: 4,
+      eyebrow: 'WAVE 04 · 원거리 산성 공격 등장',
+      title: '애시드 스피터 출현 — 성벽 너머 원거리 타격',
+      summary: '방벽 뒤의 초소·포탑을 직접 겨냥해 산성 침을 뱉는 원거리 변이체가 등장합니다.',
+      changes: [
+        {
+          icon: 'en-spitter',
+          iconCls: 'icon-danger',
+          badge: '신규 적',
+          title: '애시드 스피터 (Spitter) 첫 출현',
+          desc: '성벽 밖에서 아군 초소를 원거리 타격합니다. 저격 감시탑(원거리 우선 사격)과 야전 수리 베이가 효과적입니다.',
+          target: { selector: '#btn-open-tech', label: '여기 클릭 · 방어선 연구 [T]', side: 'bottom' }
+        },
+        {
+          icon: 'state-upgrade',
+          iconCls: 'icon-coin',
+          badge: '강화 [U/G]',
+          title: '시설 개별 강화 [U] & 하부 성벽 강화 [G]',
+          desc: '초소나 성벽을 클릭해 내구도와 화력을 올리세요. 성벽 Lv.2부터 상단에 초소·포탑을 얹는 상부 거치가 열립니다.',
+          target: { selector: '#tool-inspect', label: '시설 클릭 후 개별 강화 [U]', side: 'top' }
+        }
+      ],
+      actions: [
+        { id: 'open_tech', label: '방어선 연구 [T]', icon: 'res-rp' }
+      ]
+    },
+    5: {
+      wave: 5,
+      eyebrow: 'WAVE 05 · 첫 보스전 경보',
+      title: '알파 타이탄(보스) & 전방위 포위 돌입',
+      summary: '매 5웨이브마다 강력한 보스 변이체가 등장합니다. 사방에서 적이 몰려오는 보스전을 대비하세요.',
+      changes: [
+        {
+          icon: 'en-boss',
+          iconCls: 'icon-danger',
+          badge: 'BOSS W5',
+          title: '알파 타이탄 + 전방위 포위 (4방면)',
+          desc: '보스 주 진입 방향에 중화력을 집중하고, 주변 3면에도 최소 방어선을 남겨두세요.',
+          target: { selector: '#btn-toggle-recon', label: '여기 클릭 · 보스 진입 방향 확인', side: 'bottom' }
+        },
+        {
+          icon: 'skill-airstrike',
+          iconCls: 'icon-coin',
+          badge: '야간 스킬',
+          title: '긴급 나노 수리 드론 & 전술 조명탄 폭격',
+          desc: '전투 중 우측 하단 스킬 2종을 적극 활용하세요. 폭격은 보스·밀집 적 타격과 동시에 야간 시야 조명을 밝힙니다.',
+          target: { selector: '#btn-start-wave', label: '전투 개시 후 우측 하단 스킬 활성화', side: 'top' }
+        }
+      ],
+      actions: [
+        { id: 'open_recon', label: '보스 진입 방향 확인', icon: 'recon-compass' }
+      ]
+    },
+    6: {
+      wave: 6,
+      eyebrow: 'WAVE 06 · 성벽 도약 변이체 & 양면 협공',
+      title: '스토커 리퍼 등장 — 1칸 방벽 도약 돌파 주의',
+      summary: '일반 바리케이드 1겹을 뛰어넘는 민첩한 변이체가 합류하며, 요원 모집 속도가 한 단계 빨라집니다.',
+      changes: [
+        {
+          icon: 'en-leaper',
+          iconCls: 'icon-danger',
+          badge: '신규 적',
+          title: '스토커 리퍼 (Leaper) 첫 출현',
+          desc: '처음 마주치는 1칸 방벽을 뛰어넘어 내곽으로 침투합니다. 2중 방벽이나 내곽 초소, 슬로우 함정(트랩)으로 대비하세요.',
+          target: { selector: '#btn-toggle-recon', label: '여기 클릭 · 침공 경로 확인', side: 'bottom' }
+        },
+        {
+          icon: 'cat-infra',
+          iconCls: 'icon-coin',
+          badge: '숙소 확장',
+          title: '전술 돔 막사 증설 & 점진적 모집',
+          desc: '새벽마다 모집 게이지가 차올라 최대 3명씩 합류합니다. 직무 인원이 부족하면 막사를 미리 늘려두세요.',
+          target: { selector: '#btn-open-pop', label: '여기 클릭 · 인구·모집 확인 [P]', side: 'bottom' }
+        }
+      ],
+      actions: [
+        { id: 'open_pop', label: '인구 모집 확인 [P]', icon: 'res-agent' }
+      ]
+    },
+    8: {
+      wave: 8,
+      eyebrow: 'WAVE 08 · 전력 교란 EMP 변이체 등장',
+      title: '볼트 쇼커 출현 — 정전·EMP 마비 대비',
+      summary: '아군 전력 시설을 순간 마비시키는 전기 변이체가 등장합니다. 유인 화력과 전력망 분리가 중요해집니다.',
+      changes: [
+        {
+          icon: 'en-shocker',
+          iconCls: 'icon-danger',
+          badge: '신규 적',
+          title: '볼트 쇼커 (Shocker) 첫 출현',
+          desc: '타격 시 주변 자동 포탑과 투광등을 EMP 마비시킵니다. 전기 없이도 쏘는 유인 초소를 반드시 섞어 배치하세요.',
+          target: { selector: '#btn-open-tech', label: '여기 클릭 · 전력·화력 연구 [T]', side: 'bottom' }
+        },
+        {
+          icon: 'hud-wind',
+          iconCls: 'icon-heal',
+          badge: '강풍 [V]',
+          title: '강풍 지대 [V] 오버레이 & 풍력 발전',
+          desc: '[V] 키로 녹색 바람길을 확인하고 풍력 터빈을 배치하면 주·야간 발전량이 +40%~+70% 증가합니다.',
+          target: { selector: '#btn-toggle-wind-layer', label: '여기 클릭 · 강풍 지대 보기 [V]', side: 'right' }
+        }
+      ],
+      actions: [
+        { id: 'open_wind', label: '강풍 지대 보기 [V]', icon: 'hud-wind' }
+      ]
+    },
+    10: {
+      wave: 10,
+      eyebrow: 'WAVE 10 · 본부 Lv.2 & 지하 쉘터(B1) 해금',
+      title: '전방위 포위 상시화 · 지하 1층(B1) 개방 달성',
+      summary: '웨이브 10에 도달해 지휘 본부를 Lv.2로 증축할 수 있습니다. 이제 지하 산업으로 자급자족을 시작할 시점입니다.',
+      changes: [
+        {
+          icon: 'hud-hq',
+          iconCls: 'icon-heal',
+          badge: '본부 Lv.2',
+          title: '전술 작전 본부 증축 & 옥상 경기관총 개방',
+          desc: '중앙 지휘 본부를 클릭해 Lv.2로 증축하면 본부 자체 화력 무장과 전역 내구도 오라(+8%)가 켜집니다.',
+          target: { selector: '#hud-hq-box', label: '여기 클릭 · 본부 Lv.2 증축', side: 'right' }
+        },
+        {
+          icon: 'b1-elevator',
+          iconCls: 'icon-ap',
+          badge: '지하 B1 [B]',
+          title: '지하 1층 승강기 개방 — 수경재배·탄약 프레스',
+          desc: '[B] 키로 지하에 내려가 수경재배실(식량 자급)과 보급 창고(탄환 프레스)를 구축해 중후반을 준비하세요.',
+          target: { selector: '#btn-toggle-underground', label: '증축 후 클릭 · 지하 1층 [B]', side: 'right' }
+        }
+      ],
+      actions: [
+        { id: 'focus_hq', label: '지휘 본부 조회', icon: 'hud-hq' },
+        { id: 'open_tech', label: '지하 굴착 연구 [T]', icon: 'res-rp' }
+      ]
+    },
+    20: {
+      wave: 20,
+      eyebrow: 'WAVE 20 · 본부 Lv.3 & 중반 총력전',
+      title: '통합 요새 사령부 해금 · 로켓·EMP 체계 가동',
+      summary: '적 물량과 방어력이 크게 상승하는 중반 관문입니다. 본부 Lv.3 증축과 광역 포탑 도입을 검토하세요.',
+      changes: [
+        {
+          icon: 'hud-hq',
+          iconCls: 'icon-heal',
+          badge: '본부 Lv.3',
+          title: '중기관총 무장 · 전역 HP +18% / 화력 +10%',
+          desc: '본부 Lv.3 증축 시 상위 공학 연구와 보급 저장량 확장이 함께 열립니다.',
+          target: { selector: '#hud-hq-box', label: '여기 클릭 · 본부 Lv.3 증축', side: 'right' }
+        },
+        {
+          icon: 'tech-missile',
+          iconCls: 'icon-coin',
+          badge: '중화기',
+          title: '다연장 로켓 · 테슬라 EMP · 심부 굴착 해금',
+          desc: '로켓 포대(고화력 광역 · 지하 로켓 조립대 보급)와 EMP 코일(범위 감속)로 웨이브 20+ 물량을 제어하세요.',
+          target: { selector: '#btn-open-tech', label: '여기 클릭 · 중화기 연구 [T]', side: 'bottom' }
+        }
+      ],
+      actions: [
+        { id: 'focus_hq', label: '지휘 본부 조회', icon: 'hud-hq' }
+      ]
+    },
+    30: {
+      wave: 30,
+      eyebrow: 'WAVE 30 · 이중 보스전 돌입',
+      title: '알파 타이탄 ×2 동시 출격 시작',
+      summary: '웨이브 30부터는 매 보스 웨이브(30·35·40…)마다 알파 타이탄 2기가 같은 방면으로 동시 돌격합니다.',
+      changes: [
+        {
+          icon: 'en-boss',
+          iconCls: 'icon-danger',
+          badge: '2× BOSS',
+          title: '이중 보스 웨이브 편성',
+          desc: '단일 방향 저지력이 뚫리지 않도록 다연장 로켓·Lv.3 개조 포탑·지하 병기 공방 화력 버프를 총동원하세요.',
+          target: { selector: '#btn-open-tech', label: '여기 클릭 · 최종 티어 연구 [T]', side: 'bottom' }
+        }
+      ],
+      actions: [
+        { id: 'open_tech', label: '최종 티어 연구 [T]', icon: 'res-rp' }
+      ]
+    },
+    35: {
+      wave: 35,
+      eyebrow: 'WAVE 35 · 본부 Lv.4 해금',
+      title: '이지스 코어 사령부 증축 가능',
+      summary: '후반 웨이브를 버틸 최상위 방어 오라와 이지스 트윈캐논(광역 폭발)을 개방할 수 있습니다.',
+      changes: [
+        {
+          icon: 'hud-hq',
+          iconCls: 'icon-heal',
+          badge: '본부 Lv.4',
+          title: '이지스 트윈캐논 & 연사 +8% 전역 오라',
+          desc: '4단계 인프라(초전도 코어·강화 작전 생활관)와 함께 최종 방어선을 완성하세요.',
+          target: { selector: '#hud-hq-box', label: '여기 클릭 · 본부 증축 조회', side: 'right' }
+        }
+      ],
+      actions: [
+        { id: 'focus_hq', label: '지휘 본부 조회', icon: 'hud-hq' }
+      ]
+    },
+    50: {
+      wave: 50,
+      eyebrow: 'WAVE 50 · 최종 결전 사령부',
+      title: '오메가 시타델 사령부(Lv.5) 해금',
+      summary: '지휘 본부 최종 등급과 최상위 반복 연구가 열렸습니다. 모든 전력을 쏟아 최종 웨이브를 돌파하세요!',
+      changes: [
+        {
+          icon: 'hud-hq',
+          iconCls: 'icon-coin',
+          badge: '본부 Lv.5',
+          title: '오메가 레일화포 & 궁극 반복 연구 해금',
+          desc: '오메가 시타델 증축 후 무한 반복 연구로 화력·내구·전력 한계를 계속 끌어올릴 수 있습니다.',
+          target: { selector: '#hud-hq-box', label: '여기 클릭 · 본부 증축 조회', side: 'right' }
+        }
+      ],
+      actions: [
+        { id: 'focus_hq', label: '지휘 본부 조회', icon: 'hud-hq' }
+      ]
+    }
+  },
+
+  B1_FIRST_VISIT_BRIEFING: {
+    wave: 10,
+    isB1Intro: true,
+    eyebrow: 'B1 UNDERGROUND · 지하 쉘터 첫 진입',
+    title: '지하 1층(B1) 운영 — 3단계 핵심 순서',
+    summary: '지하 공간은 공짜로 바로 쓸 수 없습니다. 아래 3단계 순서로 방을 만들고 승강기 홀에 연결해야 설비가 작동합니다.',
+    changes: [
+      {
+        icon: 'b1-dig',
+        iconCls: 'icon-ap',
+        badge: '1단계',
+        title: '암반 굴착 (굴착 AP 소모)',
+        desc: '중앙 3×3 승강기 홀과 인접한 바위 타일을 드래그·클릭해 방을 만들 공간을 파내세요. (AP는 매일 생산요원이 보충합니다.)',
+        target: { selector: '#item-cards [data-b1-tool="b1_dig"]', label: '여기 클릭 · 1단계 암반 굴착', side: 'top' }
+      },
+      {
+        icon: 'b1-zone',
+        iconCls: 'icon-coin',
+        badge: '2단계',
+        title: '구역 지정 (수경재배실 · 보급 창고 · 생활관 등)',
+        desc: '파낸 흙바닥을 드래그해 목적에 맞는 방 구역으로 지정하세요. 잘못 지정한 빈 칸은 [구역 해제]로 되돌릴 수 있습니다.',
+        target: {
+          selector: '#item-cards [data-b1-tool="b1_zone_quarters"]',
+          matchSelector: '#item-cards [data-b1-tool^="b1_zone_"]',
+          label: '여기 클릭 · 2단계 구역 지정',
+          side: 'top'
+        }
+      },
+      {
+        icon: 'b1-door',
+        iconCls: 'icon-heal',
+        badge: '3단계',
+        title: '전술 복도 & 방폭문 연결 필수',
+        desc: '중앙 홀(또는 연결된 복도)과 방 경계에 [방폭문]을 설치해 보급선이 이어져야 구역 내 모든 설비가 가동됩니다.',
+        target: { selector: '#item-cards [data-b1-tool="b1_door"]', label: '여기 클릭 · 3단계 방폭문 연결', side: 'top' }
+      }
+    ],
+    actions: []
   }
   };
 })();
