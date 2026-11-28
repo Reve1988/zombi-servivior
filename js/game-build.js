@@ -1853,6 +1853,14 @@ window.ZS = window.ZS || {};
     G.recomputeFlow(true);
     ZS.Audio.playBuild();
     G.spawnBuildDustPuffs(tx + 0.5, ty + 0.5, def.layer === 'floor' ? 6 : 10);
+    if ((itemId === 'vulcan_turret' || itemId === 'missile_pod') && G.triggerOnboardingHint) {
+      G.triggerOnboardingHint(
+        'firstAutoTurret',
+        '자동 포탑 보급 안내',
+        '발칸·다연장 로켓 포대는 전력 외에도 사격마다 탄환·로켓을 소모하며, 보급이 고갈되면 사격이 정지됩니다.',
+        'info'
+      );
+    }
     G.saveGame();
     G.notifyUi();
     return true;

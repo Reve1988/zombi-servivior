@@ -148,6 +148,11 @@ window.ZS = window.ZS || {};
       reactiveArmor: false
     },
     agentRecruitProgress: 0,
+    onboarding: {
+      seenBriefings: {},
+      seenHints: {},
+      seenB1Intro: false
+    },
     statsEpoch: 1,
 
     skills: {
@@ -201,11 +206,13 @@ window.ZS = window.ZS || {};
     nextStructUid: 1,
     pendingVeteranDemolish: null,
     screenShakeEnabled: true,
+    briefingsEnabled: true,
     onUiChange: null,
     onCombatHudChange: null,
     onWaveBanner: null,
     _inSimStep: false,
-    _combatHudDirty: false
+    _combatHudDirty: false,
+    _evaluatingOnboarding: false
   });
 
   try {
@@ -215,8 +222,23 @@ window.ZS = window.ZS || {};
       if (parsedSettings && typeof parsedSettings.screenShake === 'boolean') {
         G.screenShakeEnabled = parsedSettings.screenShake;
       }
+      if (parsedSettings && typeof parsedSettings.briefingsEnabled === 'boolean') {
+        G.briefingsEnabled = parsedSettings.briefingsEnabled;
+      }
     }
   } catch (e) {}
+
+  function saveUserSettings() {
+    try {
+      localStorage.setItem(
+        SETTINGS_KEY,
+        JSON.stringify({
+          screenShake: G.screenShakeEnabled,
+          briefingsEnabled: G.briefingsEnabled
+        })
+      );
+    } catch (e) {}
+  }
 
   function isScreenShakeEnabled() {
     return G.screenShakeEnabled;
@@ -228,15 +250,28 @@ window.ZS = window.ZS || {};
       state.shakeTimer = 0;
       state.shakeAmp = 0;
     }
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ screenShake: G.screenShakeEnabled }));
-    } catch (e) {}
+    saveUserSettings();
     notifyUi();
     return G.screenShakeEnabled;
   }
 
   function toggleScreenShake() {
     return setScreenShakeEnabled(!G.screenShakeEnabled);
+  }
+
+  function isBriefingsEnabled() {
+    return G.briefingsEnabled !== false;
+  }
+
+  function setBriefingsEnabled(flag) {
+    G.briefingsEnabled = !!flag;
+    saveUserSettings();
+    notifyUi();
+    return G.briefingsEnabled;
+  }
+
+  function toggleBriefings() {
+    return setBriefingsEnabled(!isBriefingsEnabled());
   }
 
   function getEnvInfo() {
@@ -418,6 +453,9 @@ window.ZS = window.ZS || {};
 
   function notifyUi() {
     G._combatHudDirty = false;
+    if (!G._inSimStep && !G._evaluatingOnboarding && typeof evaluateOnboardingHints === 'function') {
+      evaluateOnboardingHints();
+    }
     if (G.onUiChange) G.onUiChange();
   }
 
@@ -1631,6 +1669,7 @@ window.ZS = window.ZS || {};
     state.b1LogisticsCount = 0;
     state.nightConsumables = { overpressureAmmo: false, reactiveArmor: false };
     state.agentRecruitProgress = 0;
+    state.onboarding = createDefaultOnboarding();
     state.statsEpoch = 1;
     state.skills.repairCd = 0;
     state.skills.repairMaxCd = divDef.repairMaxCd || 18;
@@ -2043,6 +2082,110 @@ window.ZS = window.ZS || {};
     }
   }
 
+  // ================= WAVE BRIEFING & CONTEXTUAL HINT SYSTEM =================
+  function createDefaultOnboarding() {
+    return {
+      seenBriefings: {},
+      seenHints: {},
+      seenB1Intro: false
+    };
+  }
+
+  function ensureOnboardingState(src) {
+    if (
+      !src &&
+      state.onboarding &&
+      typeof state.onboarding === 'object' &&
+      state.onboarding.seenBriefings &&
+      state.onboarding.seenHints
+    ) {
+      return state.onboarding;
+    }
+    const raw = (src && typeof src === 'object') ? src : state.onboarding;
+    const base = createDefaultOnboarding();
+    if (!raw || typeof raw !== 'object') {
+      if (!src) state.onboarding = base;
+      return base;
+    }
+    const normalized = {
+      seenBriefings: (raw.seenBriefings && typeof raw.seenBriefings === 'object') ? { ...raw.seenBriefings } : {},
+      seenHints: (raw.seenHints && typeof raw.seenHints === 'object') ? { ...raw.seenHints } : {},
+      seenB1Intro: !!raw.seenB1Intro
+    };
+    if (!src) state.onboarding = normalized;
+    return normalized;
+  }
+
+  function triggerOnboardingHint(hintId, title, sub, tone) {
+    if (!hintId || state.phase === 'gameover') return false;
+    const ob = ensureOnboardingState();
+    if (ob.seenHints[hintId]) return false;
+    ob.seenHints[hintId] = true;
+    saveGame();
+    banner(title, sub, tone || 'info');
+    return true;
+  }
+
+  function evaluateOnboardingHints() {
+    if (G._evaluatingOnboarding || state.phase === 'gameover') return;
+    G._evaluatingOnboarding = true;
+    try {
+      if ((state.food || 0) <= 50) {
+        triggerOnboardingHint(
+          'lowFood',
+          '식량 비축량 50 이하 주의',
+          '인구 배치 [P]에서 생산요원을 배정하거나 상점 긴급 보급·WAVE 10 지하 수경재배실로 식량을 확보하세요.',
+          'warn'
+        );
+      }
+    } finally {
+      G._evaluatingOnboarding = false;
+    }
+  }
+
+  function getWaveBriefing(waveNum) {
+    const map = DATA.WAVE_BRIEFINGS || {};
+    const w = Math.max(1, Math.floor(Number(waveNum) || state.wave || 1));
+    return map[w] || null;
+  }
+
+  function getLatestWaveBriefing(maxWave) {
+    const map = DATA.WAVE_BRIEFINGS || {};
+    const limit = Math.max(1, Math.floor(Number(maxWave) || state.wave || 1));
+    const keys = Object.keys(map)
+      .map(Number)
+      .filter((k) => Number.isFinite(k) && k <= limit)
+      .sort((a, b) => b - a);
+    return keys.length > 0 ? map[keys[0]] : (map[1] || null);
+  }
+
+  function shouldShowWaveBriefing(waveNum) {
+    if (!isBriefingsEnabled()) return false;
+    const b = getWaveBriefing(waveNum);
+    if (!b) return false;
+    const ob = ensureOnboardingState();
+    return !ob.seenBriefings[`w${b.wave}`];
+  }
+
+  function markBriefingSeen(key) {
+    if (!key) return;
+    const ob = ensureOnboardingState();
+    ob.seenBriefings[key] = true;
+    saveGame();
+  }
+
+  function shouldShowB1Intro() {
+    if (!isBriefingsEnabled()) return false;
+    const ob = ensureOnboardingState();
+    return !ob.seenB1Intro;
+  }
+
+  function markB1IntroSeen() {
+    const ob = ensureOnboardingState();
+    ob.seenB1Intro = true;
+    saveGame();
+  }
+
   // ================= PERSISTENCE (localStorage) =================
   function saveGame() {
     if (state.phase !== 'day') return;
@@ -2089,6 +2232,7 @@ window.ZS = window.ZS || {};
         traderEmergencyUsed: state.traderEmergencyUsed ? { ...state.traderEmergencyUsed } : {},
         nightConsumables: state.nightConsumables || { overpressureAmmo: false, reactiveArmor: false },
         agentRecruitProgress: state.agentRecruitProgress || 0,
+        onboarding: ensureOnboardingState(),
         terrainSeed: state.terrainSeed || 0,
         terrainGrid: state.terrainGrid,
         floorGrid: state.floorGrid,
@@ -2305,6 +2449,21 @@ window.ZS = window.ZS || {};
         reactiveArmor: !!(d.nightConsumables && d.nightConsumables.reactiveArmor)
       };
       state.agentRecruitProgress = Math.max(0, Number(d.agentRecruitProgress) || 0);
+      if (d.onboarding && typeof d.onboarding === 'object' && d.onboarding.seenBriefings) {
+        state.onboarding = ensureOnboardingState(d.onboarding);
+      } else {
+        const legOb = createDefaultOnboarding();
+        const bMap = DATA.WAVE_BRIEFINGS || {};
+        const bKeys = Object.keys(bMap);
+        for (let bi = 0; bi < bKeys.length; bi++) {
+          const bw = Number(bKeys[bi]);
+          if (bw <= (state.wave || 1)) legOb.seenBriefings[`w${bw}`] = true;
+        }
+        if ((state.wave || 1) >= 12 || (state.hqLevel || 1) >= 2) {
+          legOb.seenB1Intro = true;
+        }
+        state.onboarding = legOb;
+      }
       invalidateStatsCache();
       const saveVersion = Number(d.saveVersion || 1);
       const isLegacyV1 = saveVersion < 2;
@@ -2734,6 +2893,17 @@ window.ZS = window.ZS || {};
     debugAddAgents,
     debugAddRp,
     debugAdvanceWave,
-    debugGrantSelectedXp
+    debugGrantSelectedXp,
+    isBriefingsEnabled,
+    setBriefingsEnabled,
+    toggleBriefings,
+    ensureOnboardingState,
+    triggerOnboardingHint,
+    getWaveBriefing,
+    getLatestWaveBriefing,
+    shouldShowWaveBriefing,
+    markBriefingSeen,
+    shouldShowB1Intro,
+    markB1IntroSeen
   });
 })();
