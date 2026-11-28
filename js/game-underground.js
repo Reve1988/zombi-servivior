@@ -355,6 +355,10 @@ window.ZS = window.ZS || {};
     }
     if (ZS.Audio && ZS.Audio.playDoor) ZS.Audio.playDoor();
     G.notifyUi();
+    if (G.shouldShowB1Intro && G.shouldShowB1Intro() && ZS._UI && ZS._UI.openWaveBriefingPanel && DATA.B1_FIRST_VISIT_BRIEFING) {
+      G.markB1IntroSeen();
+      ZS._UI.openWaveBriefingPanel(DATA.B1_FIRST_VISIT_BRIEFING);
+    }
     return true;
   }
 

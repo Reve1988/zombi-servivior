@@ -128,7 +128,7 @@
         <svg class="oz-icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-phase-day"></use></svg>
       </span>
       <div class="tl-wave-right">
-        <div id="hud-wave-num" class="wave-title">WAVE <span class="wave-title-num">01</span></div>
+        <div id="hud-wave-num" class="wave-title" role="button" tabindex="0" title="클릭하여 현재 웨이브 변화점 브리핑 다시 보기">WAVE <span class="wave-title-num">01</span></div>
         <div id="hud-phase-text" class="wave-sub phase-day">주간 정비</div>
       </div>
     </div>
@@ -177,6 +177,50 @@
       </button>
     </div>
   </section>
+
+  <!-- Non-Blocking Left-Docked Wave Change / B1 Intro Briefing Panel -->
+  <aside id="wave-briefing-panel" class="wave-briefing-panel hidden" role="complementary" aria-label="웨이브 작전 브리핑">
+    <div class="wb-head">
+      <span id="wave-briefing-badge" class="wb-badge" aria-hidden="true">
+        <svg class="oz-icon icon-coin" width="20" height="20" viewBox="0 0 24 24"><use href="#oz-phase-day"></use></svg>
+      </span>
+      <div class="wb-head-copy">
+        <div id="wave-briefing-eyebrow" class="wb-eyebrow">WAVE 01</div>
+        <h2 id="wave-briefing-title" class="wb-title">작전 브리핑</h2>
+      </div>
+      <button id="btn-x-wave-briefing" class="detail-close-btn wb-x-btn" type="button" aria-label="브리핑 닫기">
+        <svg class="oz-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4Z"/></svg>
+      </button>
+    </div>
+    <p id="wave-briefing-summary" class="wb-summary"></p>
+    <div id="wave-briefing-items" class="wb-items-list"></div>
+    <div class="wb-foot">
+      <div id="wave-briefing-actions" class="wb-actions-row"></div>
+      <button id="btn-close-wave-briefing" class="wb-close-btn" type="button">
+        <svg class="oz-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-stat-check"></use></svg>
+        <span>확인</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Non-Blocking Tactical Target Coachmark Layer -->
+  <div id="briefing-callout" class="briefing-callout hidden" aria-hidden="true">
+    <svg id="bc-svg" class="bc-svg" width="100%" height="100%">
+      <path id="bc-line" class="bc-line" d=""></path>
+      <circle id="bc-dot" class="bc-dot" cx="0" cy="0" r="3.5"></circle>
+    </svg>
+    <div id="bc-reticle" class="bc-reticle">
+      <span class="bc-corner tl"></span>
+      <span class="bc-corner tr"></span>
+      <span class="bc-corner bl"></span>
+      <span class="bc-corner br"></span>
+    </div>
+    <div id="bc-pill" class="bc-pill side-bottom">
+      <span id="bc-arrow" class="bc-arrow"></span>
+      <span id="bc-pill-dot" class="bc-pill-dot"></span>
+      <span id="bc-pill-label" class="bc-pill-label"></span>
+    </div>
+  </div>
 
   <!-- Zone 2: Top-Center Resource Strip -->
   <section id="hud-secondary" class="hud-panel hud-resources hud-res-compact" aria-label="보급 자원 스트립">
@@ -300,6 +344,10 @@
           <button id="btn-shake" class="settings-menu-btn" type="button" title="화면 흔들림 효과 켜기/끄기 (폭격·보스 등장·본부 피격 시)">
             <svg class="oz-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-sys-shake-on"></use></svg>
             <span>화면 흔들림 ON</span>
+          </button>
+          <button id="btn-briefings" class="settings-menu-btn" type="button" title="웨이브별 변화점 브리핑 및 지하 B1 안내 자동 표시 켜기/끄기">
+            <svg class="oz-icon icon-coin" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-stat-check"></use></svg>
+            <span>웨이브 브리핑 ON</span>
           </button>
           <button id="btn-center" class="settings-menu-btn" type="button" title="본부 중심으로 카메라 초기화 (Space)">
             <svg class="oz-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-sys-center"></use></svg>
