@@ -151,8 +151,10 @@ window.ZS = window.ZS || {};
     onboarding: {
       seenBriefings: {},
       seenHints: {},
-      seenB1Intro: false
+      seenB1Intro: false,
+      seenW1NightTour: false
     },
+    tutorialPaused: false,
     statsEpoch: 1,
 
     skills: {
@@ -1602,7 +1604,8 @@ window.ZS = window.ZS || {};
     state.surfaceDawnAmmo = 0;
 
     const hqInfo = getHqLevelInfo(1);
-    state.agents = DATA.HQ_STATS.startingAgents + (divDef.startingAgentsBonus || 0);
+    state.agents = DATA.HQ_STATS.startingAgents;
+    state.tutorialPaused = false;
     state.jobs = {
       combat: 2,
       research: 0,
@@ -2087,7 +2090,8 @@ window.ZS = window.ZS || {};
     return {
       seenBriefings: {},
       seenHints: {},
-      seenB1Intro: false
+      seenB1Intro: false,
+      seenW1NightTour: false
     };
   }
 
@@ -2099,6 +2103,9 @@ window.ZS = window.ZS || {};
       state.onboarding.seenBriefings &&
       state.onboarding.seenHints
     ) {
+      if (typeof state.onboarding.seenW1NightTour !== 'boolean') {
+        state.onboarding.seenW1NightTour = (state.wave || 1) > 1;
+      }
       return state.onboarding;
     }
     const raw = (src && typeof src === 'object') ? src : state.onboarding;
@@ -2110,7 +2117,8 @@ window.ZS = window.ZS || {};
     const normalized = {
       seenBriefings: (raw.seenBriefings && typeof raw.seenBriefings === 'object') ? { ...raw.seenBriefings } : {},
       seenHints: (raw.seenHints && typeof raw.seenHints === 'object') ? { ...raw.seenHints } : {},
-      seenB1Intro: !!raw.seenB1Intro
+      seenB1Intro: !!raw.seenB1Intro,
+      seenW1NightTour: typeof raw.seenW1NightTour === 'boolean' ? raw.seenW1NightTour : (state.wave || 1) > 1
     };
     if (!src) state.onboarding = normalized;
     return normalized;
@@ -2462,8 +2470,12 @@ window.ZS = window.ZS || {};
         if ((state.wave || 1) >= 12 || (state.hqLevel || 1) >= 2) {
           legOb.seenB1Intro = true;
         }
+        if ((state.wave || 1) > 1) {
+          legOb.seenW1NightTour = true;
+        }
         state.onboarding = legOb;
       }
+      state.tutorialPaused = false;
       invalidateStatsCache();
       const saveVersion = Number(d.saveVersion || 1);
       const isLegacyV1 = saveVersion < 2;

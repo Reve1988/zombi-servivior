@@ -154,10 +154,21 @@ window.ZS = window.ZS || {};
       ]
     },
 
+    inf_workshop: {
+      icon: 'act-repair',
+      shortLabel: '작업장 해금',
+      x: 158,
+      y: 330,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '작업장 건설 해금' },
+        { icon: 'res-ammo', tone: 'gold', text: '생산 슬롯 +2 · 탄환 +8' },
+        { icon: 'res-rp', tone: 'muted', text: '1 RP · 본부 Lv.1' }
+      ]
+    },
     inf_tier2: {
       icon: 'tech-solar',
       shortLabel: '인프라 Lv.2',
-      x: 204,
+      x: 250,
       y: 330,
       chips: [
         { icon: 'stat-unlock', tone: 'rp', text: '발전 · 배터리 · 막사 Lv.2' },
@@ -567,7 +578,10 @@ window.ZS = window.ZS || {};
           ? `숙소 만원 · 증설 대기 ${recruitPct}% (일일 +${fmtPopDec(recruitRate)}명 · 상한 ${maxPerDawn}명/일)`
           : `다음 생존자 모집 ${recruitPct}% (일일 +${fmtPopDec(recruitRate)}명 · 상한 ${maxPerDawn}명/일)`);
 
+    const tutGoalHtml = U.getPopTutorialGoalHtml ? U.getPopTutorialGoalHtml() : '';
+
     body.innerHTML = `
+      ${tutGoalHtml}
       ${starveBannerHtml}
       <div class="pop-pool-banner${unassigned > 0 ? ' has-free' : ' all-assigned'}">
         <div class="pop-pool-top">
@@ -604,6 +618,7 @@ window.ZS = window.ZS || {};
         const role = btn.getAttribute('data-job-role');
         const delta = Number(btn.getAttribute('data-job-delta'));
         if (ZS.Game.adjustJob) ZS.Game.adjustJob(role, delta);
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
       });
     });
   }
@@ -752,7 +767,8 @@ window.ZS = window.ZS || {};
     if (execBtn) {
       execBtn.addEventListener('click', () => {
         if (selectedTechId && ZS.Game.researchTech) {
-          ZS.Game.researchTech(selectedTechId);
+          const ok = ZS.Game.researchTech(selectedTechId);
+          if (ok && U.onTutorialStateChanged) U.onTutorialStateChanged();
         }
       });
     }
@@ -965,11 +981,13 @@ window.ZS = window.ZS || {};
           arrEl.setAttribute('fill-opacity', op);
         });
         renderTechInspector(ZS.Game.state);
+        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
       });
       btn.addEventListener('dblclick', () => {
         const tid = btn.getAttribute('data-tech-id');
         if (tid && ZS.Game.researchTech) {
-          ZS.Game.researchTech(tid);
+          const ok = ZS.Game.researchTech(tid);
+          if (ok && U.onTutorialStateChanged) U.onTutorialStateChanged();
         }
       });
     });
@@ -980,6 +998,9 @@ window.ZS = window.ZS || {};
   Object.assign(U, {
     isPopModalOpen,
     isTechModalOpen,
+    getSelectedTechId: function () {
+      return selectedTechId;
+    },
     isAnyPopTechModalOpen,
     openPopModal,
     closePopModal,
