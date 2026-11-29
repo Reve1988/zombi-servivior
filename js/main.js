@@ -336,12 +336,27 @@ window.ZS = window.ZS || {};
     }
   }
 
+  function syncDivisionTutorialToggle() {
+    const wrap = document.getElementById('division-tutorial-toggle');
+    const chk = document.getElementById('chk-division-tutorial');
+    if (!wrap || !chk) return;
+    const on = uiState.startWithTutorial !== false;
+    chk.checked = on;
+    wrap.classList.toggle('is-on', on);
+    wrap.classList.toggle('is-off', !on);
+    wrap.title = on
+      ? '웨이브 1~4 튜토리얼 가이드 포함 (체크 해제 시 자유 진행)'
+      : '튜토리얼 없이 바로 시작 (체크 시 웨이브 1~4 가이드 활성)';
+  }
+
   function openDivisionModal() {
     const modal = document.getElementById('division-modal');
     if (!modal) {
       executeStartNewOperation('mobile_corps');
       return;
     }
+    uiState.startWithTutorial = ZS.Game.isBriefingsEnabled ? ZS.Game.isBriefingsEnabled() : true;
+    syncDivisionTutorialToggle();
     const meta = ZS.Game.getCommanderMeta ? ZS.Game.getCommanderMeta() : null;
     if (meta && meta.lastDivisionId && ZS.Game.isDivisionUnlocked && ZS.Game.isDivisionUnlocked(meta.lastDivisionId)) {
       uiState.selectedDivisionId = meta.lastDivisionId;
@@ -513,6 +528,10 @@ window.ZS = window.ZS || {};
     U.setToolMode('inspect');
     ZS.Iso.resetCamera();
     setMainMenuOpen(false);
+    if (ZS.Game.setBriefingsEnabled) {
+      ZS.Game.setBriefingsEnabled(uiState.startWithTutorial !== false);
+    }
+    syncSettingsButtons();
     ZS.Game.clearSaveAndReset(chosenId);
     const divDef = ZS.Game.getDivisionDef ? ZS.Game.getDivisionDef(chosenId) : null;
     if (ZS.Game.shouldShowWaveBriefing && ZS.Game.shouldShowWaveBriefing(1) && U.openWaveBriefingPanel) {
@@ -689,7 +708,22 @@ window.ZS = window.ZS || {};
       const def = ZS.DATA.ITEMS[uiState.selectedItemId];
       if (!def) return;
       if (isDrag && def.layer !== 'floor' && def.subType !== 'wall') return;
-      ZS.Game.placeItem(uiState.selectedItemId, tx, ty);
+      const tc = U.getTutorialCanvasConstraint && U.getTutorialCanvasConstraint();
+      if (tc && tc.mode === 'build_dest' && uiState.selectedItemId === tc.itemId && (tx !== tc.tx || ty !== tc.ty)) {
+        if (!isDrag) {
+          ZS.Audio.playError();
+          U.showWaveBanner('튜토리얼 위치 안내', tc.hint, 'warn');
+        }
+        return;
+      }
+      if (ZS.Game.placeItem(uiState.selectedItemId, tx, ty)) {
+        if (tc && tc.mode === 'build_dest' && U.setToolMode) {
+          U.setToolMode('inspect');
+        } else if (st.wave <= 4 && (uiState.selectedItemId === 'field_tent' || uiState.selectedItemId === 'research_lab' || uiState.selectedItemId === 'rifle_bunker' || uiState.selectedItemId === 'sniper_tower' || uiState.selectedItemId === 'supply_workshop') && U.setToolMode) {
+          U.setToolMode('inspect');
+        }
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+      }
       return;
     }
 
@@ -708,17 +742,31 @@ window.ZS = window.ZS || {};
           const canMountDest = !!(srcDef && srcDef.canMountOnWall);
           uiState.movingSource = { tx, ty };
           U.setDetailHtml(
-            `${ozIcon(src.mounted ? 'unmount' : 'tool-move', 14)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(srcUnit))}]</b>${src.mounted ? ' (상부 분리)' : ''} 선택됨 — 이동할 빈 타일${canMountDest ? ' 또는 Lv.2+ 성벽' : ''}을 클릭하세요.`
+            `${ozIcon(src.mounted ? 'unmount' : 'tool-move', 18)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(srcUnit))}]</b>${src.mounted ? ' (상부 분리)' : ''} <span class="detail-flow-chip">${ozIcon('stat-check', 16, 'icon-heal')}<span>${canMountDest ? '빈칸·Lv2성벽 클릭' : '빈 타일 클릭'}</span></span>`
           );
+          if (U.onBriefingMoveStateChanged) U.onBriefingMoveStateChanged();
         } else {
           ZS.Audio.playError();
         }
       } else {
         if (uiState.movingSource.tx === tx && uiState.movingSource.ty === ty) {
           uiState.movingSource = null;
-          U.setDetailHtml(`${ozIcon('tool-move', 14)} 이동 취소됨 — 옮길 다른 시설을 클릭하세요.`);
-        } else if (ZS.Game.moveStructure(uiState.movingSource.tx, uiState.movingSource.ty, tx, ty)) {
-          uiState.movingSource = null;
+          U.setDetailHtml(`${ozIcon('tool-move', 18)} 선택 해제 — 옮길 시설 클릭`);
+          if (U.onBriefingMoveStateChanged) U.onBriefingMoveStateChanged();
+        } else {
+          const tc = U.getTutorialCanvasConstraint && U.getTutorialCanvasConstraint();
+          if (tc && tc.mode === 'move_dest' && (tx !== tc.tx || ty !== tc.ty)) {
+            ZS.Audio.playError();
+            U.showWaveBanner('튜토리얼 이동 안내', tc.hint, 'warn');
+            return;
+          }
+          if (ZS.Game.moveStructure(uiState.movingSource.tx, uiState.movingSource.ty, tx, ty)) {
+            uiState.movingSource = null;
+            if (U.onBriefingMoveCompleted) U.onBriefingMoveCompleted();
+            if (tc && tc.mode === 'move_dest' && U.setToolMode) {
+              U.setToolMode('inspect');
+            }
+          }
         }
       }
       return;
@@ -968,7 +1016,8 @@ window.ZS = window.ZS || {};
         }
         if (isTechModalOpen()) {
           if (U.closeTechPopModal) U.closeTechPopModal();
-          if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+          if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+          else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
           return;
         }
         if (traderEl && !traderEl.classList.contains('hidden')) {
@@ -1004,6 +1053,13 @@ window.ZS = window.ZS || {};
       keys[e.code] = true;
       const activeTag = document.activeElement && document.activeElement.tagName;
       const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (!isTyping && U.isNightTourActive && U.isNightTourActive() && ZS.Game.state && ZS.Game.state.tutorialPaused) {
+          e.preventDefault();
+          U.advanceW1NightTour();
+          return;
+        }
+      }
       if (!isTyping && e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         setSettingsOpen(false);
@@ -1011,7 +1067,8 @@ window.ZS = window.ZS || {};
         if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#btn-open-pop');
         if (U.hideBriefingCallout) U.hideBriefingCallout();
         if (U.togglePopModal) U.togglePopModal();
-        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+        else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
         return;
       }
       if (!isTyping && e.code === 'KeyT' && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -1021,7 +1078,8 @@ window.ZS = window.ZS || {};
         if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#btn-open-tech');
         if (U.hideBriefingCallout) U.hideBriefingCallout();
         if (U.toggleTechModal) U.toggleTechModal();
-        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+        else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
         return;
       }
       if (isWaveReportModalOpen()) {
@@ -1099,7 +1157,6 @@ window.ZS = window.ZS || {};
       } else if (e.code === 'KeyM') {
         if (ZS.Game.state.phase === 'day') {
           U.setToolMode(uiState.mode === 'move' ? 'inspect' : 'move');
-          if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#tool-move');
         }
       } else if (e.code === 'KeyX') {
         if (ZS.Game.state.phase === 'day') {
@@ -1141,6 +1198,18 @@ window.ZS = window.ZS || {};
       uiState.inspectedTile = null;
       U.setToolMode('inspect');
       const st = ZS.Game && ZS.Game.state;
+      const tutBlock = U.getTutorialWaveBlockReason && U.getTutorialWaveBlockReason(st);
+      if (tutBlock) {
+        ZS.Audio.playError();
+        U.showWaveBanner('튜토리얼 목표 미완료', tutBlock, 'warn');
+        if (!isWaveBriefingPanelOpen() && ZS.Game.getWaveBriefing && U.openWaveBriefingPanel) {
+          const b = ZS.Game.getWaveBriefing(st.wave);
+          if (b) U.openWaveBriefingPanel(b);
+        } else if (U.onTutorialStateChanged) {
+          U.onTutorialStateChanged();
+        }
+        return;
+      }
       const combatAssigned = (st && st.jobs && st.jobs.combat) || 0;
       if (combatAssigned <= 0) {
         openConfirmModal({
@@ -1178,6 +1247,8 @@ window.ZS = window.ZS || {};
         if (!btn) return;
         e.stopPropagation();
         if (ZS.Game.toggleReconPaths) ZS.Game.toggleReconPaths();
+        if (U.markTutorialStepAck) U.markTutorialStepAck('w2_recon');
+        else if (U.onTutorialStateChanged) U.onTutorialStateChanged();
       });
     }
 
@@ -1187,9 +1258,9 @@ window.ZS = window.ZS || {};
         return;
       }
       setSettingsOpen(false);
-      if (U.hideBriefingCallout) U.hideBriefingCallout();
       U.renderTraderModal();
       document.getElementById('trader-modal').classList.remove('hidden');
+      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     };
     document.getElementById('btn-trader').addEventListener('click', openTrader);
     document.getElementById('btn-close-trader').addEventListener('click', () => {
@@ -1214,13 +1285,15 @@ window.ZS = window.ZS || {};
       setSettingsOpen(false);
       if (U.hideBriefingCallout) U.hideBriefingCallout();
       if (U.togglePopModal) U.togglePopModal();
-      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+      if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+      else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('btn-toggle-recon')?.addEventListener('click', () => {
       setSettingsOpen(false);
       uiState.reconOpen = !uiState.reconOpen;
       if (U.renderReconCard) U.renderReconCard(ZS.Game.state);
       else U.updateHud();
+      if (U.onTutorialStateChanged) U.onTutorialStateChanged();
     });
     document.getElementById('btn-close-wave-briefing')?.addEventListener('click', () => {
       if (U.closeWaveBriefingPanel) U.closeWaveBriefingPanel();
@@ -1230,8 +1303,9 @@ window.ZS = window.ZS || {};
     });
     document.getElementById('hud-wave-num')?.addEventListener('click', () => {
       const st = ZS.Game && ZS.Game.state;
-      if (!st || !ZS.Game.getLatestWaveBriefing || !U.toggleWaveBriefingPanel) return;
-      const b = ZS.Game.getLatestWaveBriefing(st.wave);
+      if (!st || !ZS.Game.getWaveBriefing || !U.toggleWaveBriefingPanel) return;
+      if (ZS.Game.isBriefingsEnabled && !ZS.Game.isBriefingsEnabled()) return;
+      const b = ZS.Game.getWaveBriefing(st.wave);
       if (b) U.toggleWaveBriefingPanel(b);
     });
     document.getElementById('btn-close-wave-report')?.addEventListener('click', () => {
@@ -1246,7 +1320,8 @@ window.ZS = window.ZS || {};
       setSettingsOpen(false);
       if (U.hideBriefingCallout) U.hideBriefingCallout();
       if (U.toggleTechModal) U.toggleTechModal();
-      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+      if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+      else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('btn-pop-to-tech')?.addEventListener('click', () => {
       openTech();
@@ -1256,40 +1331,57 @@ window.ZS = window.ZS || {};
     });
     document.getElementById('btn-close-pop')?.addEventListener('click', () => {
       if (U.closePopModal) U.closePopModal();
-      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+      if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+      else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('btn-close-tech')?.addEventListener('click', () => {
       if (U.closeTechModal) U.closeTechModal();
-      if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+      if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+      else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
     document.getElementById('pop-modal')?.addEventListener('mousedown', (e) => {
       if (e.target && e.target.id === 'pop-modal') {
         if (U.closePopModal) U.closePopModal();
-        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+        else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
       }
     });
     document.getElementById('tech-modal')?.addEventListener('mousedown', (e) => {
       if (e.target && e.target.id === 'tech-modal') {
         if (U.closeTechModal) U.closeTechModal();
-        if (U.refreshBriefingCallout) U.refreshBriefingCallout();
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+        else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
       }
     });
 
     document.getElementById('btn-repair-all').addEventListener('click', () => {
       ZS.Game.repairAllStructures();
+      if (U.markTutorialStepAck) U.markTutorialStepAck('w2_repair_all');
     });
 
     document.getElementById('btn-speed').addEventListener('click', () => {
+      if (ZS.Game.state.tutorialPaused && U.isNightTourActive && U.isNightTourActive()) {
+        U.advanceW1NightTour();
+        return;
+      }
       ZS.Game.state.gameSpeed = ZS.Game.state.gameSpeed === 1 ? 2 : 1;
       if (ZS.Game.state.phase === 'night' && U.updateCombatHud) U.updateCombatHud();
       else U.updateHud();
     });
 
     document.getElementById('btn-skill-repair').addEventListener('click', () => {
+      if (ZS.Game.state.tutorialPaused && U.isNightTourActive && U.isNightTourActive()) {
+        U.advanceW1NightTour();
+        return;
+      }
       ZS.Game.triggerNanoRepair();
     });
 
     document.getElementById('btn-skill-airstrike').addEventListener('click', () => {
+      if (ZS.Game.state.tutorialPaused && U.isNightTourActive && U.isNightTourActive()) {
+        U.advanceW1NightTour();
+        return;
+      }
       if (ZS.Game.state.skills.airstrikeCd > 0) return;
       uiState.activeSkill = uiState.activeSkill === 'airstrike' ? null : 'airstrike';
       document.getElementById('btn-skill-airstrike').classList.toggle('targeting', uiState.activeSkill === 'airstrike');
@@ -1383,6 +1475,10 @@ window.ZS = window.ZS || {};
     document.getElementById('btn-division-cancel')?.addEventListener('click', () => {
       closeDivisionModal();
     });
+    document.getElementById('chk-division-tutorial')?.addEventListener('change', (e) => {
+      uiState.startWithTutorial = !!e.target.checked;
+      syncDivisionTutorialToggle();
+    });
     document.getElementById('btn-division-confirm')?.addEventListener('click', () => {
       executeStartNewOperation(uiState.selectedDivisionId);
     });
@@ -1466,7 +1562,9 @@ window.ZS = window.ZS || {};
       if (keys['KeyA'] || keys['ArrowLeft']) ZS.Iso.panByScreen(panSpd, 0);
       if (keys['KeyD'] || keys['ArrowRight']) ZS.Iso.panByScreen(-panSpd, 0);
 
-      ZS.Game.update(rawDt);
+      if (!ZS.Game.state.tutorialPaused) {
+        ZS.Game.update(rawDt);
+      }
 
       if (ZS.Game.state.phase === 'night') {
         hudTick += rawDt;
@@ -1478,6 +1576,7 @@ window.ZS = window.ZS || {};
     }
 
     ZS.Renderer.render(ctx, window.innerWidth, window.innerHeight, ZS.Game.state, uiState, nowMs / 1000);
+    if (U.syncBriefingCanvasCallout) U.syncBriefingCanvasCallout();
   }
 
   // ================= BOOTSTRAP =================

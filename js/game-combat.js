@@ -98,19 +98,20 @@ window.ZS = window.ZS || {};
 
   function buildWaveQueue(waveNum, sideWeights, bossSide) {
     const q = [];
-    const hpScale = computeWaveHpScale(waveNum);
-    const rawCount = 10 + waveNum * 3.8 + Math.max(0, waveNum - 12) * 1.2;
+    const effectiveWave = waveNum <= 3 ? 1 : waveNum;
+    const hpScale = computeWaveHpScale(effectiveWave);
+    const rawCount = 10 + effectiveWave * 3.8 + Math.max(0, effectiveWave - 12) * 1.2;
     const countBase = Math.min(
       185,
       Math.round(rawCount <= 165 ? rawCount : 165 + 20 * (1 - Math.exp(-(rawCount - 165) / 85)))
     );
     const sidePool = allocateSidesByWeights(countBase, sideWeights);
 
-    const wSpitter = waveNum >= 4 ? Math.min(0.16, 0.05 + (waveNum - 4) * 0.012) : 0;
-    const wLeaper = waveNum >= 6 ? Math.min(0.16, 0.06 + (waveNum - 6) * 0.012) : 0;
-    const wShocker = waveNum >= 8 ? Math.min(0.15, 0.05 + (waveNum - 8) * 0.010) : 0;
-    const wBrute = waveNum >= 3 ? Math.min(0.24, (waveNum - 2) * 0.035) : 0;
-    const wRunner = waveNum >= 2 ? Math.min(0.25, 0.16 + waveNum * 0.012) : 0;
+    const wSpitter = effectiveWave >= 4 ? Math.min(0.16, 0.05 + (effectiveWave - 4) * 0.012) : 0;
+    const wLeaper = effectiveWave >= 6 ? Math.min(0.16, 0.06 + (effectiveWave - 6) * 0.012) : 0;
+    const wShocker = effectiveWave >= 8 ? Math.min(0.15, 0.05 + (effectiveWave - 8) * 0.010) : 0;
+    const wBrute = effectiveWave >= 3 ? Math.min(0.24, (effectiveWave - 2) * 0.035) : 0;
+    const wRunner = effectiveWave >= 2 ? Math.min(0.25, 0.16 + effectiveWave * 0.012) : 0;
 
     for (let i = 0; i < countBase; i++) {
       const r = Math.random();
@@ -128,6 +129,20 @@ window.ZS = window.ZS || {};
         type = 'runner';
       }
       q.push({ type, hpScale, side });
+    }
+
+    if (waveNum === 4 || waveNum === 5) {
+      const minSpitters = 2;
+      let spitterCount = 0;
+      for (let i = 0; i < q.length; i++) {
+        if (q[i].type === 'spitter') spitterCount++;
+      }
+      for (let i = 0; i < q.length && spitterCount < minSpitters; i++) {
+        if (q[i].type === 'walker') {
+          q[i].type = 'spitter';
+          spitterCount++;
+        }
+      }
     }
 
     if (waveNum % 5 === 0) {
@@ -196,6 +211,13 @@ window.ZS = window.ZS || {};
     }
     state.phase = 'night';
     state.isNight = true;
+    const ob = G.ensureOnboardingState ? G.ensureOnboardingState() : state.onboarding;
+    state.tutorialPaused = !!(
+      (state.wave || 1) === 1 &&
+      ob &&
+      !ob.seenW1NightTour &&
+      (!G.isBriefingsEnabled || G.isBriefingsEnabled())
+    );
     state.ammoDepletedBannered = false;
     state.rocketDepletedBannered = false;
     if ((state.wave || 1) <= 3 && G.triggerOnboardingHint) {

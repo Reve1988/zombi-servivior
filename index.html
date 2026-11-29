@@ -197,7 +197,7 @@
     <div class="wb-foot">
       <div id="wave-briefing-actions" class="wb-actions-row"></div>
       <button id="btn-close-wave-briefing" class="wb-close-btn" type="button">
-        <svg class="oz-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-stat-check"></use></svg>
+        <svg class="oz-icon" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-stat-check"></use></svg>
         <span>확인</span>
       </button>
     </div>
@@ -206,6 +206,14 @@
   <!-- Non-Blocking Tactical Target Coachmark Layer -->
   <div id="briefing-callout" class="briefing-callout hidden" aria-hidden="true">
     <svg id="bc-svg" class="bc-svg" width="100%" height="100%">
+      <defs>
+        <mask id="bc-spot-mask" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+          <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF"></rect>
+          <rect id="bc-spot-hole" x="0" y="0" width="0" height="0" rx="10" ry="10" fill="#000000"></rect>
+          <rect id="bc-panel-hole" x="0" y="0" width="0" height="0" rx="10" ry="10" fill="#000000"></rect>
+        </mask>
+      </defs>
+      <rect id="bc-dim" class="bc-dim" x="0" y="0" width="100%" height="100%" mask="url(#bc-spot-mask)"></rect>
       <path id="bc-line" class="bc-line" d=""></path>
       <circle id="bc-dot" class="bc-dot" cx="0" cy="0" r="3.5"></circle>
     </svg>
@@ -260,7 +268,7 @@
       </span>
       <div class="res-meta">
         <div class="res-label">인구</div>
-        <div id="res-pop" class="res-val">3/4</div>
+        <div id="res-pop" class="res-val">3<span class="res-cap-max">/4</span></div>
       </div>
     </div>
 
@@ -274,19 +282,25 @@
       </div>
     </div>
 
-    <div id="supply-pill" class="res-cell res-secondary supply-pill" title="기지 보급품 3종(식량·탄환·로켓): 매일 아침 정산 및 자동포탑 탄약">
+    <div id="food-pill" class="res-cell res-secondary food-pill" title="기지 식량 비축: 매 새벽 생존자 1명당 식량 1을 소비하며 고갈 시 기아 페널티가 적용됩니다">
+      <span class="res-icon icon-food" aria-hidden="true">
+        <svg class="oz-icon" width="20" height="20" viewBox="0 0 24 24"><use href="#oz-res-food"></use></svg>
+      </span>
+      <div class="res-meta">
+        <div class="res-label">식량</div>
+        <div id="res-food" class="res-val">130<span class="res-cap-max">/160</span></div>
+      </div>
+    </div>
+
+    <div id="ammo-pill" class="res-cell res-secondary ammo-pill" title="무기 탄약 (탄환 · 로켓): 자동 포탑 사격 시 실시간 소모되며 고갈 시 해당 포탑이 정지합니다">
       <div class="supply-micro-group">
-        <span id="sup-chip-food" class="supply-micro-item is-food">
-          <svg class="oz-icon icon-food" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-res-food"></use></svg>
-          <span id="res-food" class="supply-val">120</span>
-        </span>
         <span id="sup-chip-ammo" class="supply-micro-item is-ammo">
-          <svg class="oz-icon icon-ammo" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-res-ammo"></use></svg>
-          <span id="res-ammo" class="supply-val">80</span>
+          <svg class="oz-icon icon-ammo" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-res-ammo"></use></svg>
+          <span id="res-ammo" class="supply-val">80<span class="res-cap-max">/140</span></span>
         </span>
         <span id="sup-chip-rocket" class="supply-micro-item is-rocket">
-          <svg class="oz-icon icon-rocket" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-res-rocket"></use></svg>
-          <span id="res-rocket" class="supply-val">20</span>
+          <svg class="oz-icon icon-rocket" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-res-rocket"></use></svg>
+          <span id="res-rocket" class="supply-val">20<span class="res-cap-max">/40</span></span>
         </span>
       </div>
     </div>
@@ -307,6 +321,16 @@
         </div>
       </div>
       <div id="cozy-tooltip" class="cozy-popover"></div>
+    </div>
+
+    <div id="dig-ap-pill" class="res-cell res-secondary dig-ap-pill hidden" title="지하 굴착 포인트 (AP): 지하 1층 암반 굴착 시 거리별 1~3 AP 소모">
+      <span class="res-icon icon-ap" aria-hidden="true">
+        <svg class="oz-icon" width="20" height="20" viewBox="0 0 24 24"><use href="#oz-b1-dig"></use></svg>
+      </span>
+      <div class="res-meta">
+        <div class="res-label">굴착</div>
+        <div id="res-dig-ap" class="res-val">0<span class="res-cap-max">/24</span></div>
+      </div>
     </div>
   </section>
 
@@ -334,7 +358,7 @@
       <div id="settings-popover" class="settings-popover hidden" role="menu" aria-label="환경 설정 메뉴">
         <div class="settings-pop-head">
           <span class="settings-pop-title">환경 설정</span>
-          <span id="hud-version" class="version-badge" title="현재 게임 빌드 버전">v0.9.1</span>
+          <span id="hud-version" class="version-badge" title="현재 게임 빌드 버전">v0.9.2</span>
         </div>
         <div class="settings-pop-list">
           <button id="btn-sound" class="settings-menu-btn" type="button" title="효과음 켜기/끄기">
@@ -561,7 +585,7 @@
         <div>
           <h2 class="inline-icon-text">
             <svg class="oz-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-hud-hq"></use></svg>
-            <span>Dead-End Defense <span id="guide-version" class="version-inline">v0.9.1</span> — 전술 지휘관 매뉴얼</span>
+            <span>Dead-End Defense <span id="guide-version" class="version-inline">v0.9.2</span> — 전술 지휘관 매뉴얼</span>
           </h2>
           <p>현대 전술 기지를 건설·꾸미고 밤마다 몰려오는 감염체 웨이브를 방어하세요.</p>
         </div>
@@ -680,7 +704,7 @@
 
       <footer class="menu-foot">
         <span class="menu-foot-tip">라이브 기지 디오라마 가동 중</span>
-        <span id="menu-version" class="version-badge" title="현재 게임 빌드 버전">v0.9.1</span>
+        <span id="menu-version" class="version-badge" title="현재 게임 빌드 버전">v0.9.2</span>
       </footer>
     </div>
   </section>
@@ -707,6 +731,13 @@
 
       <div class="division-foot">
         <div id="division-modal-summary" class="division-foot-summary"></div>
+        <label id="division-tutorial-toggle" class="div-tut-check is-on" for="chk-division-tutorial" title="새 작전 시작 시 웨이브 1~4 튜토리얼 가이드 표시 여부">
+          <input id="chk-division-tutorial" type="checkbox" checked />
+          <span class="div-tut-box" aria-hidden="true">
+            <svg class="oz-icon" width="12" height="12" viewBox="0 0 24 24"><use href="#oz-stat-check"></use></svg>
+          </span>
+          <span class="div-tut-label">튜토리얼</span>
+        </label>
         <div class="division-foot-actions">
           <button id="btn-division-cancel" class="div-action-btn cancel" type="button">
             <span>뒤로</span>
@@ -787,18 +818,18 @@
     <div class="modal-card wave-report-card">
       <div class="wave-report-head">
         <span class="wave-report-badge" aria-hidden="true">
-          <svg class="oz-icon icon-coin" width="24" height="24" viewBox="0 0 24 24"><use href="#oz-phase-day"></use></svg>
+          <svg class="oz-icon icon-coin" width="32" height="32" viewBox="0 0 24 24"><use href="#oz-phase-day"></use></svg>
         </span>
         <div class="wave-report-head-copy">
-          <div id="wave-report-code" class="wave-report-code">WAVE 01 방어 성공 · 주간 정비 개시</div>
-          <h2 id="wave-report-title" class="wave-report-title">새벽 작전 정산 보고서</h2>
+          <div id="wave-report-code" class="wave-report-code">WAVE 01 → WAVE 02</div>
+          <h2 id="wave-report-title" class="wave-report-title">새벽 정산</h2>
         </div>
       </div>
       <div id="wave-report-highlights" class="wave-report-highlights"></div>
       <div id="wave-report-grid" class="wave-report-grid"></div>
       <div class="wave-report-actions">
         <button id="btn-close-wave-report" class="wave-report-confirm-btn" type="button">
-          <svg class="oz-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-stat-check"></use></svg>
+          <svg class="oz-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#oz-stat-check"></use></svg>
           <span>확인</span>
         </button>
       </div>
