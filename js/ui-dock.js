@@ -56,6 +56,7 @@ window.ZS = window.ZS || {};
         uiState.activeCategory = cat.id;
         renderCategoryTabs();
         renderItemCards();
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
       });
       wrap.appendChild(btn);
     });
@@ -678,7 +679,7 @@ window.ZS = window.ZS || {};
       }
     }
     if (!visualHtml) {
-      visualHtml = ozIcon(o.iconId || 'tool-inspect', 26, o.iconCls || '');
+      visualHtml = ozIcon(o.iconId || 'tool-inspect', 32, o.iconCls || '');
     }
 
     const lvHtml = o.lvLabel ? `<span class="detail-lv-pill">${escapeHtml(o.lvLabel)}</span>` : '';
@@ -867,48 +868,46 @@ window.ZS = window.ZS || {};
         setDetailHtml(
           buildDetailCardHtml({
             iconId: 'tool-move',
-            title: isUg ? '지하 가젯 이동' : '무료 이동 모드',
-            tagHtml: '<span class="cost-chip free">낮 전용 · 비용 무료</span>',
+            title: isUg ? '지하 가젯 이동' : '무료 이동 [M]',
+            tagHtml: '<span class="cost-chip free">낮 무료</span>',
             descHtml: isUg
-              ? '옮길 지하 가젯을 클릭한 뒤 같은 역할의 빈 타일을 클릭하세요.'
-              : '옮길 시설을 클릭한 뒤 이동할 빈 타일 또는 Lv.2+ 성벽을 클릭하세요.'
+              ? `<span class="detail-flow-row"><span class="detail-flow-chip">${ozIcon('sys-center', 16)}<span>1 가젯</span></span><span class="wb-flow-sep">›</span><span class="detail-flow-chip">${ozIcon('stat-check', 16, 'icon-heal')}<span>2 같은 구역</span></span></span>`
+              : `<span class="detail-flow-row"><span class="detail-flow-chip">${ozIcon('sys-center', 16)}<span>1 시설 클릭</span></span><span class="wb-flow-sep">›</span><span class="detail-flow-chip">${ozIcon('stat-check', 16, 'icon-heal')}<span>2 빈칸·Lv2성벽</span></span></span>`
           }),
           '',
-          '전술 도구'
+          '이동'
         );
       } else if (mode === 'remove') {
         setDetailHtml(
           buildDetailCardHtml({
             iconId: 'tool-remove',
             iconCls: 'icon-danger',
-            title: isUg ? '지하 가젯 철거' : '시설 철거 모드',
-            tagHtml: '<span class="cost-chip short">건설 자원 80% 회수</span>',
-            descHtml: isUg
-              ? '철거할 지하 설비를 클릭하면 건설 자원의 80%를 돌려받습니다.'
-              : '철거할 시설 또는 바닥 타일을 클릭하면 건설 자원의 80%를 돌려받습니다.'
+            title: isUg ? '지하 철거' : '시설 철거 [X]',
+            tagHtml: '<span class="cost-chip short">80% 회수</span>',
+            descHtml: `<span class="detail-flow-row"><span class="detail-flow-chip">${ozIcon('tool-remove', 16, 'icon-danger')}<span>대상 클릭</span></span><span class="wb-flow-sep">›</span><span class="detail-flow-chip">${ozIcon('res-coin', 16, 'icon-coin')}<span>자원 80% 환급</span></span></span>`
           }),
           '',
-          '전술 도구'
+          '철거'
         );
       } else if (isUg) {
         setDetailHtml(
           buildDetailCardHtml({
             iconId: 'tool-inspect',
-            title: '지하 시설 조회',
-            descHtml: '지하 B1 타일·구역·가젯·승강기를 클릭해 상태를 확인하세요.'
+            title: '지하 조회',
+            descHtml: `<span class="detail-flow-row"><span class="detail-flow-chip">${ozIcon('b1-zone', 16, 'icon-coin')}<span>구역·가젯·승강기 클릭</span></span></span>`
           }),
           '',
-          '전술 정보'
+          '정보'
         );
       } else {
         setDetailHtml(
           buildDetailCardHtml({
             iconId: 'tool-inspect',
-            title: '시설 조회 모드',
-            descHtml: '기지 내 시설을 클릭하면 현재 상태와 강화 옵션을 확인할 수 있습니다.'
+            title: '시설 조회',
+            descHtml: `<span class="detail-flow-row"><span class="detail-flow-chip">${ozIcon('state-upgrade', 16, 'icon-coin')}<span>시설 클릭 → 상태 · 강화 [U]</span></span></span>`
           }),
           '',
-          '전술 정보'
+          '정보'
         );
       }
     }
@@ -929,6 +928,8 @@ window.ZS = window.ZS || {};
     syncDockToolLabels();
     renderItemCards();
     updateCursorTooltip();
+    if (U.onBriefingMoveStateChanged) U.onBriefingMoveStateChanged();
+    if (U.onTutorialStateChanged) U.onTutorialStateChanged();
   }
 
   function syncDockToolLabels() {
@@ -1717,7 +1718,10 @@ window.ZS = window.ZS || {};
         btn.addEventListener('click', () => {
           const rId = btn.getAttribute('data-route');
           const mult = Number(btn.getAttribute('data-mult'));
-          ZS.Game.exchangeResource(rId, mult);
+          const ok = ZS.Game.exchangeResource(rId, mult);
+          if (ok && rId === 'coin_to_wood' && U && U.markTutorialStepAck) {
+            U.markTutorialStepAck('w3_trade_wood');
+          }
         });
       });
       exchangeWrap.querySelectorAll('.emg-supply-btn').forEach((btn) => {

@@ -795,6 +795,7 @@ window.ZS = window.ZS || {};
     const hadBlackout = !!state.blackoutTriggered;
     state.phase = 'day';
     state.isNight = false;
+    state.tutorialPaused = false;
     state.blackoutActive = false;
     state.blackoutTriggered = false;
     state.blackoutFlickerTimer = 0;
@@ -959,7 +960,16 @@ window.ZS = window.ZS || {};
     let turnedAway = 0;
     let recruitWaiting = false;
 
-    if (starveBlockedArrival) {
+    if (clearedWave === 1 || clearedWave === 2 || clearedWave === 3) {
+      const forcedAdd = clearedWave === 1 ? 1 : 3;
+      incomingAgents = forcedAdd;
+      arrivedAgent = forcedAdd;
+      turnedAway = 0;
+      if (G.grantAgents) G.grantAgents(forcedAdd);
+      else state.agents += forcedAdd;
+      state.agentRecruitProgress = 0;
+      recruitWaiting = false;
+    } else if (starveBlockedArrival) {
       state.agentRecruitProgress = +prevProg.toFixed(2);
     } else if (freeBeds <= 0) {
       state.agentRecruitProgress = Math.min(fullBedCarryCap, +(prevProg + dawnRecruitRate).toFixed(2));
@@ -1091,6 +1101,8 @@ window.ZS = window.ZS || {};
 
     if (waveBriefing && ZS._UI && ZS._UI.openWaveBriefingPanel) {
       ZS._UI.openWaveBriefingPanel(waveBriefing);
+    } else if (ZS._UI && ZS._UI.closeWaveBriefingPanel) {
+      ZS._UI.closeWaveBriefingPanel();
     }
   }
 
