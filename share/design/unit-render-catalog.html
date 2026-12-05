@@ -264,8 +264,8 @@
 
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min-w, 284px), 1fr));
+      gap: 16px;
     }
 
     .unit-card {
@@ -298,7 +298,7 @@
 
     .stage-box {
       position: relative;
-      height: 196px;
+      height: var(--stage-h, 236px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -537,6 +537,29 @@
       overflow: hidden;
     }
 
+    .open-sheet-btn {
+      margin-top: auto;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 201, 74, 0.34);
+      background: rgba(255, 201, 74, 0.08);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .open-sheet-btn:hover {
+      background: rgba(255, 201, 74, 0.18);
+      border-color: var(--border-gold);
+      color: #ffffff;
+    }
+
     .empty-state {
       padding: 48px 20px;
       text-align: center;
@@ -544,6 +567,86 @@
       border-radius: 12px;
       color: var(--text-muted);
       font-size: 14px;
+    }
+
+    /* Showcase Panels (Tab: sheets) */
+    .sheet-showcase-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      margin-bottom: 18px;
+    }
+
+    .sheet-showcase-panel.is-powered {
+      border-color: rgba(94, 242, 255, 0.36);
+    }
+
+    .showcase-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .showcase-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .showcase-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .showcase-title-row h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .showcase-power-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(6, 22, 30, 0.88);
+      border: 1px solid rgba(94, 242, 255, 0.58);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--power);
+    }
+
+    .showcase-modal-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 201, 74, 0.14);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .showcase-modal-btn:hover {
+      background: rgba(255, 201, 74, 0.26);
+      color: #ffffff;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(var(--showcase-min-w, 250px), 1fr));
+      gap: 14px;
+      margin-top: 14px;
     }
 
     /* Detail Sheet Modal */
@@ -555,7 +658,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
     .modal-backdrop.open {
@@ -563,8 +666,8 @@
     }
 
     .modal-dialog {
-      width: min(1180px, 100%);
-      max-height: 92vh;
+      width: min(1640px, 96vw);
+      max-height: 94vh;
       background: var(--bg-panel);
       border: 1px solid var(--border-gold);
       border-radius: 14px;
@@ -616,17 +719,18 @@
     }
 
     .modal-body {
-      padding: 18px 20px 24px;
+      padding: 16px 20px 24px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .modal-hero {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 18px;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
     }
 
     @media (max-width: 820px) {
@@ -636,7 +740,7 @@
     }
 
     .modal-preview-stage {
-      height: 270px;
+      height: 210px;
       border-radius: 10px;
       border: 1px solid var(--border-soft);
       display: flex;
@@ -658,43 +762,93 @@
       color: var(--text-sub);
     }
 
+    .sheet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
     .sheet-title {
-      margin: 0 0 10px;
+      margin: 0;
       font-size: 15px;
       font-weight: 800;
       color: var(--gold);
     }
 
+    .sheet-ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
     .sheet-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(var(--sheet-min-w, 270px), 1fr));
+      gap: 14px;
+    }
+
+    .sheet-grid.sheet-grid-fit {
+      grid-template-columns: repeat(auto-fit, minmax(var(--sheet-min-w, 270px), 1fr));
     }
 
     .sheet-cell {
       border: 1px solid var(--border-soft);
-      border-radius: 9px;
+      border-radius: 10px;
       overflow: hidden;
       background: #101723;
       display: flex;
       flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .sheet-cell:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-1px);
+    }
+
+    .sheet-cell.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(255, 201, 74, 0.38);
     }
 
     .sheet-cell-stage {
-      height: 112px;
+      height: var(--sheet-stage-h, 280px);
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow: auto;
+    }
+
+    .sheet-cell-foot {
+      padding: 8px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+      background: #101723;
     }
 
     .sheet-cell-label {
-      padding: 5px 8px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
-      color: var(--text-sub);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      text-align: center;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-cell-sub {
+      font-size: 12px;
+      font-family: ui-monospace, Consolas, monospace;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -755,6 +909,7 @@
           <button class="ctrl-btn" type="button" data-zoom="1.0">1.0x 기본</button>
           <button class="ctrl-btn active" type="button" data-zoom="1.6">1.6x 확대</button>
           <button class="ctrl-btn" type="button" data-zoom="2.5">2.5x 최대확대</button>
+          <button class="ctrl-btn" type="button" data-zoom="4.0">4.0x 원본</button>
         </div>
 
         <span class="ctrl-label" style="margin-left:8px;">방위</span>
@@ -837,11 +992,74 @@
         theme: 'ground',
         variants: {},
         groundLoaded: false,
-        modalEntry: null
+        modalEntry: null,
+        sheetScale: 'large',
+        wallFilter: 'rep',
+        modalSelected: null
       };
 
       const WALK_CYCLE = [0, 1, 2, 1];
       const DIR_NAMES = ['0° 우하', '45° 하', '90° 좌하', '135° 좌', '180° 좌상', '225° 상', '270° 우상', '315° 우'];
+
+      const ZOOM_LAYOUT = {
+        1.0: { cardMinW: 250, stageH: 188, boxMaxW: 230, boxMaxH: 188, showcaseH: 220, showcaseMinW: 210 },
+        1.6: { cardMinW: 284, stageH: 236, boxMaxW: 268, boxMaxH: 236, showcaseH: 290, showcaseMinW: 248 },
+        2.5: { cardMinW: 380, stageH: 340, boxMaxW: 360, boxMaxH: 340, showcaseH: 380, showcaseMinW: 330 },
+        4.0: { cardMinW: 580, stageH: 540, boxMaxW: 0,   boxMaxH: 0,   showcaseH: 560, showcaseMinW: 480 }
+      };
+
+      const STAGE_LABELS = {
+        solar_lv1: 'Lv.1 소형 태양광 패널',
+        solar_array: 'Lv.2 중형 태양광 패널',
+        solar_lv3: 'Lv.3 태양광 발전기',
+        wind_f0: 'Lv.1~2 · 로터 F0',
+        wind_f1: 'Lv.1~2 · 로터 F1',
+        wind_f2: 'Lv.1~2 · 로터 F2',
+        wind_f3: 'Lv.1~2 · 로터 F3',
+        wind_lv3_f0: 'Lv.3 · 로터 F0',
+        wind_lv3_f1: 'Lv.3 · 로터 F1',
+        wind_lv3_f2: 'Lv.3 · 로터 F2',
+        wind_lv3_f3: 'Lv.3 · 로터 F3',
+        battery_lv1: 'Lv.1 소형 배터리 팩',
+        battery_bank: 'Lv.2 중형 배터리 팩',
+        battery_lv3: 'Lv.3 리튬 ESS 뱅크',
+        field_tent: 'Lv.1~2 전술 돔 막사',
+        field_tent_lv3: 'Lv.3 모듈러 컨테이너 숙소',
+        supply_workshop: 'Lv.1 작업장',
+        supply_workshop_lv2: 'Lv.2~3 보급창고',
+        research_lab: 'Lv.1 연구막사',
+        research_lab_lv2: 'Lv.2~3 연구소',
+        repair_bay: 'Lv.1~2 정비 베이',
+        repair_bay_lv3: 'Lv.3 나노 드론 정비소',
+        gate_lv1_ew: 'Lv.1 가로 통문 (EW)',
+        gate_ew: 'Lv.2 방호 게이트 (EW)',
+        gate_lv3_ew: 'Lv.3 쇼크 게이트 (EW)',
+        gate_lv1_ns: 'Lv.1 세로 통문 (NS)',
+        gate_ns: 'Lv.2 방호 게이트 (NS)',
+        gate_lv3_ns: 'Lv.3 쇼크 게이트 (NS)'
+      };
+      (DATA.HQ_LEVELS || []).forEach((h) => {
+        STAGE_LABELS[`hq_lv${h.level}`] = h.name ? `Lv.${h.level} ${h.name}` : `Lv.${h.level} 지휘 본부`;
+      });
+
+      const WALL_MASK_HINTS = {
+        15: '십자 연결 (m15)',
+        10: '가로 직선 (m10)',
+        5: '세로 직선 (m5)',
+        0: '단독 기둥 (m0)'
+      };
+
+      function getStageLabel(key) {
+        if (STAGE_LABELS[key]) return STAGE_LABELS[key];
+        const m = /^(wall_lv1|wall_lv3|wall)_m(\d+)$/.exec(key);
+        if (m) {
+          const lv = m[1] === 'wall_lv1' ? 'Lv.1' : m[1] === 'wall_lv3' ? 'Lv.3' : 'Lv.2';
+          const mask = Number(m[2]);
+          const hint = WALL_MASK_HINTS[mask];
+          return hint ? `${lv} · ${hint}` : `${lv} · m${mask}`;
+        }
+        return key;
+      }
 
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
@@ -1083,15 +1301,23 @@
       const ENTRIES = buildEntries();
       const ENTRY_MAP = new Map(ENTRIES.map((e) => [e.key, e]));
 
+      function getSheetEntries() {
+        return ENTRIES.filter((e) => e.variants);
+      }
+
       function renderTabs() {
-        const counts = { core: 0 };
+        const counts = { core: 0, sheets: getSheetEntries().length };
         SECTIONS.forEach((s) => { counts[s.id] = 0; });
         ENTRIES.forEach((e) => {
           counts[e.section] += 1;
           if (e.section !== 'terrain') counts.core += 1;
         });
 
-        const tabs = [{ id: 'core', title: '유닛 · 전투 · 기지' }, ...SECTIONS];
+        const tabs = [
+          { id: 'core', title: '유닛 · 전투 · 기지' },
+          { id: 'sheets', title: '단계 · 변형 시트' },
+          ...SECTIONS
+        ];
         document.getElementById('tab-group').innerHTML = tabs
           .map((t) => `<button class="ctrl-btn ${ui.tab === t.id ? 'active' : ''}" type="button" data-tab="${t.id}">${t.title} (${counts[t.id]})</button>`)
           .join('');
@@ -1125,12 +1351,17 @@
         return ui.variants[entry.key] || entry.defaultSpriteKey;
       }
 
-      function calcSpriteDisplaySize(logW, logH, zoom, stageH) {
-        const fit = Math.min(1.0, (stageH * 0.78) / Math.max(82, logH));
-        const sc = zoom * fit;
+      function getZoomLayout(zoom) {
+        return ZOOM_LAYOUT[zoom] || ZOOM_LAYOUT[1.6];
+      }
+
+      function fitBoxSpriteSize(logW, logH, desiredScale, maxBoxW, maxBoxH) {
+        const fitW = maxBoxW > 0 ? (maxBoxW * 0.92) / logW : desiredScale;
+        const fitH = maxBoxH > 0 ? (maxBoxH * 0.90) / logH : desiredScale;
+        const sc = Math.min(desiredScale, fitW, fitH);
         return {
-          w: Math.round(logW * sc),
-          h: Math.round(logH * sc),
+          w: Math.max(1, Math.round(logW * sc)),
+          h: Math.max(1, Math.round(logH * sc)),
           sc
         };
       }
@@ -1145,10 +1376,34 @@
         return `${((dir / 7) * 100).toFixed(4)}% ${((frame / 2) * 100).toFixed(4)}%`;
       }
 
+      function getShowcaseKeys(entry) {
+        if (entry.id === 'barricade_wall') {
+          return ['wall_lv1_m15', 'wall_m15', 'wall_lv3_m15', 'wall_lv1_m10', 'wall_m10', 'wall_lv3_m10'];
+        }
+        if (entry.id === 'tactical_gate') {
+          return ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns'];
+        }
+        if (entry.id === 'wind_turbine') {
+          return ['wind_f0', 'wind_f1', 'wind_lv3_f0', 'wind_lv3_f1'];
+        }
+        return (entry.variants || []).map((v) => v.key);
+      }
+
+      function getCardSheetButtonLabel(entry) {
+        if (entry.kind === 'infected') return '24포즈 시트 크게 보기';
+        if (entry.rotatable) return '8방위 회전 시트 보기';
+        if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
+        if (entry.id === 'wind_turbine') return '단계 · 로터 시트 크게 보기 (8종)';
+        if (entry.id === 'tactical_gate') return '단계 · 방향 시트 크게 보기 (6종)';
+        if (entry.variants) return `단계 · 변형 시트 크게 보기 (${entry.variants.length}종)`;
+        return '';
+      }
+
       function createCardElement(entry, tickStep) {
         const card = document.createElement('article');
         card.className = 'unit-card' + (entry.requiresPower ? ' is-powered' : '') + (entry.isEnemy ? ' is-enemy' : '');
         card.dataset.key = entry.key;
+        const lay = getZoomLayout(ui.zoom);
 
         const powerBadgeHtml = entry.requiresPower
           ? `<span class="stage-power-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력</span></span>`
@@ -1163,7 +1418,7 @@
 
         if (entry.kind === 'infected') {
           const u = entry.uMeta;
-          const sz = calcSpriteDisplaySize(u.logW, u.logH, ui.zoom, 196);
+          const sz = fitBoxSpriteSize(u.logW, u.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
           const dir = resolveDirIndex(tickStep);
           const frame = resolveFrameIndex(tickStep);
           stageHtml = `
@@ -1181,7 +1436,7 @@
         } else {
           const skey = getActiveSpriteKey(entry, tickStep);
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
-          const sz = calcSpriteDisplaySize(meta.logW, meta.logH, ui.zoom, 196);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
           stageHtml = `
             <div class="sprite-anchor">
               ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
@@ -1201,6 +1456,11 @@
           .map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`)
           .join('');
 
+        const sheetBtnLabel = getCardSheetButtonLabel(entry);
+        const sheetBtnHtml = sheetBtnLabel
+          ? `<button class="open-sheet-btn" type="button" data-open-modal="${entry.key}"><span>${sheetBtnLabel}</span></button>`
+          : '';
+
         card.innerHTML = `
           <div class="stage-box theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
             ${stageHtml}
@@ -1216,6 +1476,7 @@
             ${variantHtml}
             <div class="stat-chips">${chipsHtml}</div>
             <p class="card-desc">${entry.desc || ''}</p>
+            ${sheetBtnHtml}
           </div>
         `;
         return card;
@@ -1223,8 +1484,108 @@
 
       let animStep = 0;
 
+      function syncCatalogGridVars() {
+        const lay = getZoomLayout(ui.zoom);
+        const main = document.getElementById('catalog-main');
+        if (!main) return;
+        main.style.setProperty('--card-min-w', `${lay.cardMinW}px`);
+        main.style.setProperty('--stage-h', `${lay.stageH}px`);
+      }
+
+      function renderSheetsShowcase(main, q) {
+        const entries = getSheetEntries().filter((e) => {
+          if (!q) return true;
+          return e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || (e.desc || '').toLowerCase().includes(q);
+        });
+        document.getElementById('val-visible-count').textContent = String(entries.length);
+        if (entries.length === 0) {
+          main.innerHTML = `<div class="empty-state">검색 조건에 해당하는 단계 · 변형 시트가 없습니다.</div>`;
+          return;
+        }
+
+        const lay = getZoomLayout(ui.zoom);
+        const secEl = document.createElement('section');
+        secEl.className = 'section-block';
+        secEl.innerHTML = `
+          <div class="section-head">
+            <h2><span>단계 · 변형 비교 시트</span><span class="section-count">${entries.length}종</span></h2>
+            <span class="section-note">상단 배율(1.0x / 1.6x / 2.5x / 4.0x 원본)로 모든 진화 단계를 나란히 비교할 수 있습니다 · 셀 클릭 시 상세/원본 모달 열림</span>
+          </div>
+        `;
+
+        entries.forEach((entry) => {
+          const panel = document.createElement('article');
+          panel.className = 'sheet-showcase-panel' + (entry.requiresPower ? ' is-powered' : '');
+          const keys = getShowcaseKeys(entry).filter((k) => BLDGS[k]);
+          const desired = ui.zoom >= 4.0 ? 4.0 : Math.max(ui.zoom * 1.45, 2.1);
+          const stageH = ui.zoom >= 4.0
+            ? Math.max(...keys.map((k) => BLDGS[k].logH * 4)) + 28
+            : lay.showcaseH;
+          const minColW = ui.zoom >= 4.0
+            ? Math.max(300, Math.max(...keys.map((k) => BLDGS[k].logW * 4)) + 32)
+            : lay.showcaseMinW;
+
+          const powerHtml = entry.requiresPower
+            ? `<span class="showcase-power-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력 필요</span></span>`
+            : '';
+          const chipsHtml = (entry.badges || [])
+            .filter((b) => !b.cls || b.cls !== 'power')
+            .map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`)
+            .join('');
+
+          const cellsHtml = keys.map((k) => {
+            const meta = BLDGS[k];
+            const sz = ui.zoom >= 4.0
+              ? fitBoxSpriteSize(meta.logW, meta.logH, 4.0, 0, 0)
+              : fitBoxSpriteSize(meta.logW, meta.logH, desired, Math.max(220, minColW), stageH);
+            const active = (ui.variants[entry.key] || entry.defaultSpriteKey) === k ? 'active' : '';
+            return `
+              <div class="sheet-cell ${active}" data-showcase-entry="${entry.key}" data-cell-key="${k}" style="--sheet-stage-h:${stageH}px;">
+                <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+                  <div class="sprite-anchor">
+                    ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
+                    <img class="bldg-sprite" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${getStageLabel(k)}" style="width:${sz.w}px;height:${sz.h}px;" />
+                  </div>
+                </div>
+                <div class="sheet-cell-foot">
+                  <div class="sheet-cell-label">${getStageLabel(k)}</div>
+                  <div class="sheet-cell-sub">${k} · ${meta.logW * 4}×${meta.logH * 4}px</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          panel.innerHTML = `
+            <div class="showcase-head">
+              <div class="showcase-title-wrap">
+                <div class="showcase-title-row">
+                  <h3>${entry.name}</h3>
+                  <span class="card-id">${entry.id}</span>
+                  ${powerHtml}
+                </div>
+                <div class="stat-chips">${chipsHtml}</div>
+              </div>
+              <button class="showcase-modal-btn" type="button" data-open-modal="${entry.key}">전체 상세 / 4x 원본 모달</button>
+            </div>
+            <div class="showcase-grid" style="--showcase-min-w:${minColW}px;">${cellsHtml}</div>
+          `;
+          secEl.appendChild(panel);
+        });
+
+        main.appendChild(secEl);
+      }
+
       function renderCatalog() {
+        syncCatalogGridVars();
         const q = ui.search.trim().toLowerCase();
+        const main = document.getElementById('catalog-main');
+        main.innerHTML = '';
+
+        if (ui.tab === 'sheets') {
+          renderSheetsShowcase(main, q);
+          return;
+        }
+
         const filtered = ENTRIES.filter((e) => {
           if (ui.tab === 'core') {
             if (e.section === 'terrain') return false;
@@ -1236,8 +1597,6 @@
         });
 
         document.getElementById('val-visible-count').textContent = String(filtered.length);
-        const main = document.getElementById('catalog-main');
-        main.innerHTML = '';
 
         if (filtered.length === 0) {
           main.innerHTML = `<div class="empty-state">검색 조건에 해당하는 유닛 또는 시설이 없습니다.</div>`;
@@ -1265,6 +1624,9 @@
       }
 
       function applyCardZoomAndTheme() {
+        syncCatalogGridVars();
+        const lay = getZoomLayout(ui.zoom);
+
         document.querySelectorAll('.stage-box, .modal-preview-stage, .sheet-cell-stage').forEach((box) => {
           box.classList.remove('theme-ground', 'theme-night', 'theme-sil', 'theme-checker', 'sil-mode', 'tile-guide-hidden');
           box.classList.add('theme-' + ui.theme);
@@ -1272,12 +1634,23 @@
           if (!ui.showGrid) box.classList.add('tile-guide-hidden');
         });
 
+        if (ui.tab === 'sheets') {
+          renderCatalog();
+          if (ui.modalEntry) renderModalBody();
+          return;
+        }
+
         document.querySelectorAll('[data-unit-entry]').forEach((el) => {
           const entry = ENTRY_MAP.get(el.dataset.unitEntry);
           if (!entry) return;
-          const sz = calcSpriteDisplaySize(entry.uMeta.logW, entry.uMeta.logH, ui.zoom, 196);
+          const sz = fitBoxSpriteSize(entry.uMeta.logW, entry.uMeta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
           el.style.width = `${sz.w}px`;
           el.style.height = `${sz.h}px`;
+          const guide = el.parentElement && el.parentElement.querySelector('.tile-guide-svg');
+          if (guide) {
+            guide.setAttribute('width', String(Math.round(68 * sz.sc)));
+            guide.setAttribute('height', String(Math.round(34 * sz.sc)));
+          }
         });
 
         document.querySelectorAll('[data-bldg-entry]').forEach((img) => {
@@ -1286,64 +1659,141 @@
           const skey = getActiveSpriteKey(entry, animStep);
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
           if (!meta) return;
-          const sz = calcSpriteDisplaySize(meta.logW, meta.logH, ui.zoom, 196);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
           img.style.width = `${sz.w}px`;
           img.style.height = `${sz.h}px`;
+          const guide = img.parentElement && img.parentElement.querySelector('.tile-guide-svg');
+          if (guide) {
+            guide.setAttribute('width', String(Math.round(68 * sz.sc)));
+            guide.setAttribute('height', String(Math.round(34 * sz.sc)));
+          }
         });
+
+        if (ui.modalEntry) renderModalBody();
       }
 
-      function buildCssUnitCell(uMeta, dir, frame, label) {
-        const sz = calcSpriteDisplaySize(uMeta.logW, uMeta.logH, 1.05, 112);
+      function getSheetCellLayout(count, scaleMode, maxLogW, maxLogH) {
+        if (scaleMode === 'native4x') {
+          const natW = maxLogW * 4;
+          const natH = maxLogH * 4;
+          return {
+            minW: Math.max(300, natW + 32),
+            stageH: natH + 28,
+            desiredScale: 4.0,
+            maxBoxW: 0,
+            maxBoxH: 0,
+            useFit: count <= 4
+          };
+        }
+        if (scaleMode === 'xlarge') {
+          if (count <= 6) {
+            return { minW: 430, stageH: 420, desiredScale: 3.2, maxBoxW: 490, maxBoxH: 420, useFit: true };
+          }
+          return { minW: 310, stageH: 320, desiredScale: 3.2, maxBoxW: 340, maxBoxH: 320, useFit: false };
+        }
+        // default 'large'
+        if (count <= 3) {
+          return { minW: 380, stageH: 340, desiredScale: 2.8, maxBoxW: 460, maxBoxH: 340, useFit: true };
+        }
+        if (count <= 6) {
+          return { minW: 270, stageH: 310, desiredScale: 2.5, maxBoxW: 290, maxBoxH: 310, useFit: true };
+        }
+        if (count <= 12) {
+          return { minW: 290, stageH: 260, desiredScale: 2.4, maxBoxW: 330, maxBoxH: 260, useFit: false };
+        }
+        return { minW: 220, stageH: 220, desiredScale: 2.5, maxBoxW: 230, maxBoxH: 220, useFit: false };
+      }
+
+      function buildCssUnitCell(uMeta, dir, frame, label, sub, cellLay, selId, isSelected) {
+        const sz = fitBoxSpriteSize(uMeta.logW, uMeta.logH, cellLay.desiredScale, cellLay.maxBoxW, cellLay.maxBoxH);
         return `
-          <div class="sheet-cell">
+          <div class="sheet-cell ${isSelected ? 'active' : ''}" data-unit-pose="${dir}:${frame}" data-sel-id="${selId}">
             <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
               <div class="sprite-anchor">
                 ${isoGuideHtml(sz.sc)}
                 <div class="unit-sprite" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + uMeta.src}');background-position:${unitBgPos(dir, frame)};"></div>
               </div>
             </div>
-            <div class="sheet-cell-label">${label}</div>
+            <div class="sheet-cell-foot">
+              <div class="sheet-cell-label">${label}</div>
+              <div class="sheet-cell-sub">${sub}</div>
+            </div>
           </div>
         `;
       }
 
-      function buildImgCell(meta, label) {
-        const sz = calcSpriteDisplaySize(meta.logW, meta.logH, 1.05, 112);
+      function buildImgCell(meta, spriteKey, label, cellLay, isSelected) {
+        const sz = fitBoxSpriteSize(meta.logW, meta.logH, cellLay.desiredScale, cellLay.maxBoxW, cellLay.maxBoxH);
         return `
-          <div class="sheet-cell">
+          <div class="sheet-cell ${isSelected ? 'active' : ''}" data-sprite-key="${spriteKey}" data-sel-id="${spriteKey}">
             <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
               <div class="sprite-anchor">
-                ${isoGuideHtml(sz.sc)}
+                ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
                 <img class="bldg-sprite" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${label}" style="width:${sz.w}px;height:${sz.h}px;" />
               </div>
             </div>
-            <div class="sheet-cell-label">${label}</div>
+            <div class="sheet-cell-foot">
+              <div class="sheet-cell-label">${label}</div>
+              <div class="sheet-cell-sub">${spriteKey} · ${meta.logW * 4}×${meta.logH * 4}px</div>
+            </div>
           </div>
         `;
       }
 
-      function openDetailModal(entry) {
-        ui.modalEntry = entry;
-        document.getElementById('modal-title').textContent = entry.name;
-        document.getElementById('modal-id').textContent = entry.id;
+      function getModalWallKeys(filter) {
+        if (filter === 'rep') {
+          const tiers = ['wall_lv1_m', 'wall_m', 'wall_lv3_m'];
+          const masks = [15, 10, 5, 0];
+          const out = [];
+          tiers.forEach((p) => masks.forEach((m) => { if (BLDGS[p + m]) out.push(p + m); }));
+          return out;
+        }
+        const tierList =
+          filter === 'lv1' ? ['wall_lv1_m'] :
+          filter === 'lv2' ? ['wall_m'] :
+          filter === 'lv3' ? ['wall_lv3_m'] :
+          ['wall_lv1_m', 'wall_m', 'wall_lv3_m'];
+        const out = [];
+        tierList.forEach((p) => {
+          for (let m = 0; m < 16; m++) {
+            if (BLDGS[p + m]) out.push(p + m);
+          }
+        });
+        return out;
+      }
+
+      function renderModalBody() {
+        const entry = ui.modalEntry;
+        if (!entry) return;
         const body = document.getElementById('modal-body');
 
         let previewHtml = '';
+        let heroTag = '2.50x 프리뷰';
         if (entry.kind === 'infected') {
           const u = entry.uMeta;
-          const sz = calcSpriteDisplaySize(u.logW, u.logH, 2.5, 270);
+          const sz = fitBoxSpriteSize(u.logW, u.logH, 2.5, 280, 210);
+          let dir = resolveDirIndex(animStep);
+          let frame = resolveFrameIndex(animStep);
+          if (ui.modalSelected && ui.modalSelected.includes(':')) {
+            const parts = ui.modalSelected.split(':');
+            dir = Number(parts[0]) & 7;
+            frame = Number(parts[1]) % 3;
+            heroTag = `F${frame} · ${DIR_NAMES[dir]}`;
+          }
           previewHtml = `
             <div class="sprite-anchor">
               ${isoGuideHtml(sz.sc)}
-              <div id="modal-hero-unit" class="unit-sprite" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + u.src}');background-position:${unitBgPos(resolveDirIndex(animStep), resolveFrameIndex(animStep))};"></div>
+              <div id="modal-hero-unit" class="unit-sprite" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + u.src}');background-position:${unitBgPos(dir, frame)};"></div>
             </div>
           `;
         } else if (entry.kind === 'ground_board') {
           previewHtml = `<img class="bldg-sprite" src="${ASSET_PREFIX + entry.src}" alt="${entry.name}" style="max-width:96%;max-height:96%;" />`;
+          heroTag = '7264×3832';
         } else {
-          const skey = getActiveSpriteKey(entry, animStep);
+          const skey = (ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : getActiveSpriteKey(entry, animStep);
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
-          const sz = calcSpriteDisplaySize(meta.logW, meta.logH, 2.5, 270);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
+          if (BLDGS[skey]) heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
           previewHtml = `
             <div class="sprite-anchor">
               ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
@@ -1363,51 +1813,106 @@
           `;
         }
 
+        const scaleBtnsHtml = `
+          <div class="btn-seg" role="group" aria-label="시트 크기 조절">
+            <button class="ctrl-btn ${ui.sheetScale === 'large' ? 'active' : ''}" type="button" data-sheet-scale="large">크게 보기</button>
+            <button class="ctrl-btn ${ui.sheetScale === 'xlarge' ? 'active' : ''}" type="button" data-sheet-scale="xlarge">특대 비교 (3.2x)</button>
+            <button class="ctrl-btn ${ui.sheetScale === 'native4x' ? 'active' : ''}" type="button" data-sheet-scale="native4x">4x 원본 (1:1 픽셀)</button>
+          </div>
+        `;
+
         let sheetHtml = '';
         if (entry.kind === 'infected') {
           const u = entry.uMeta;
+          const cellLay = getSheetCellLayout(24, ui.sheetScale, u.logW, u.logH);
           const cells = [];
           for (let f = 0; f < 3; f++) {
             for (let d = 0; d < 8; d++) {
-              cells.push(buildCssUnitCell(u, d, f, `F${f} · ${DIR_NAMES[d]}`));
+              const selId = `${d}:${f}`;
+              cells.push(buildCssUnitCell(
+                u, d, f,
+                `F${f} · ${DIR_NAMES[d]}`,
+                `${u.cellW}×${u.cellH}px (4x)`,
+                cellLay,
+                selId,
+                ui.modalSelected === selId
+              ));
             }
           }
-          sheetHtml = `<h4 class="sheet-title">8방위 × 3프레임 전체 포즈 시트 (24포즈 · 셀 ${u.cellW}×${u.cellH}px)</h4><div class="sheet-grid">${cells.join('')}</div>`;
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">8방위 × 3프레임 전체 포즈 시트 (24포즈 · 셀 ${u.cellW}×${u.cellH}px)</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
         } else if (entry.rotatable) {
-          const cells = [];
+          const keys = [];
           for (let d = 0; d < 8; d++) {
             const k = `${entry.prefix}_d${d}`;
-            if (BLDGS[k]) cells.push(buildImgCell(BLDGS[k], `d${d} (${DIR_NAMES[d]})`));
+            if (BLDGS[k]) keys.push({ key: k, label: `d${d} (${DIR_NAMES[d]})` });
           }
-          sheetHtml = `<h4 class="sheet-title">8방위 전체 회전 시트 (d0 ~ d7)</h4><div class="sheet-grid">${cells.join('')}</div>`;
+          const maxLogW = Math.max(...keys.map((o) => BLDGS[o.key].logW));
+          const maxLogH = Math.max(...keys.map((o) => BLDGS[o.key].logH));
+          const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || `${entry.prefix}_d${resolveDirIndex(animStep)}`;
+          const cells = keys.map((o) => buildImgCell(BLDGS[o.key], o.key, o.label, cellLay, activeSel === o.key));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">8방위 전체 회전 시트 (d0 ~ d7)</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
         } else if (entry.id === 'barricade_wall') {
-          const cells = [];
-          [
-            { lv: 'Lv.1', p: 'wall_lv1_m' },
-            { lv: 'Lv.2', p: 'wall_m' },
-            { lv: 'Lv.3', p: 'wall_lv3_m' }
-          ].forEach((tier) => {
-            for (let mask = 0; mask < 16; mask++) {
-              const k = `${tier.p}${mask}`;
-              if (BLDGS[k]) cells.push(buildImgCell(BLDGS[k], `${tier.lv} · m${mask}`));
-            }
-          });
-          sheetHtml = `<h4 class="sheet-title">진화 단계별 전체 연결 마스크 (Lv.1 / Lv.2 / Lv.3 · m0 ~ m15 · 48종)</h4><div class="sheet-grid">${cells.join('')}</div>`;
+          const keys = getModalWallKeys(ui.wallFilter);
+          const maxLogW = Math.max(...keys.map((k) => BLDGS[k].logW));
+          const maxLogH = Math.max(...keys.map((k) => BLDGS[k].logH));
+          const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultSpriteKey;
+          const cells = keys.map((k) => buildImgCell(BLDGS[k], k, getStageLabel(k), cellLay, activeSel === k));
+          const filterBtnsHtml = `
+            <div class="btn-seg" role="group" aria-label="방벽 마스크 필터">
+              <button class="ctrl-btn ${ui.wallFilter === 'rep' ? 'active' : ''}" type="button" data-wall-filter="rep">대표 단계 비교 (12종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv1' ? 'active' : ''}" type="button" data-wall-filter="lv1">Lv.1 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv2' ? 'active' : ''}" type="button" data-wall-filter="lv2">Lv.2 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv3' ? 'active' : ''}" type="button" data-wall-filter="lv3">Lv.3 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'all' ? 'active' : ''}" type="button" data-wall-filter="all">전체 마스크 (48종)</button>
+            </div>
+          `;
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">진화 단계별 연결 마스크 (${keys.length}종)</h4>
+              <div class="sheet-ctrl-group">${filterBtnsHtml}${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
         } else if (entry.variants) {
-          const listKeys = entry.id === 'wind_turbine'
+          const listKeys = (entry.id === 'wind_turbine'
             ? ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
             : entry.id === 'tactical_gate'
             ? ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
-            : entry.variants.map((v) => v.key);
-          const cells = listKeys.filter((k) => BLDGS[k]).map((k) => buildImgCell(BLDGS[k], k));
-          sheetHtml = `<h4 class="sheet-title">단계 · 변형 전체 시트 (${cells.length}종)</h4><div class="sheet-grid">${cells.join('')}</div>`;
+            : entry.variants.map((v) => v.key)
+          ).filter((k) => BLDGS[k]);
+          const maxLogW = Math.max(...listKeys.map((k) => BLDGS[k].logW));
+          const maxLogH = Math.max(...listKeys.map((k) => BLDGS[k].logH));
+          const cellLay = getSheetCellLayout(listKeys.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultSpriteKey;
+          const cells = listKeys.map((k) => buildImgCell(BLDGS[k], k, getStageLabel(k), cellLay, activeSel === k));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">단계 · 변형 전체 시트 (${cells.length}종)</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
         }
 
         body.innerHTML = `
           <div class="modal-hero">
             <div class="modal-preview-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
               ${previewHtml}
-              <span class="stage-res-badge">2.50x 프리뷰</span>
+              <span class="stage-res-badge">${heroTag}</span>
             </div>
             <div class="modal-meta">
               <div class="stat-chips">${chips}</div>
@@ -1417,12 +1922,20 @@
           </div>
           <div id="modal-sheet-wrap">${sheetHtml}</div>
         `;
+      }
 
+      function openDetailModal(entry, initialSelection) {
+        ui.modalEntry = entry;
+        ui.modalSelected = initialSelection || null;
+        document.getElementById('modal-title').textContent = entry.name;
+        document.getElementById('modal-id').textContent = entry.id;
+        renderModalBody();
         document.getElementById('detail-modal').classList.add('open');
       }
 
       function closeDetailModal() {
         ui.modalEntry = null;
+        ui.modalSelected = null;
         document.getElementById('detail-modal').classList.remove('open');
       }
 
@@ -1446,7 +1959,7 @@
           if (img.getAttribute('src') !== target) img.setAttribute('src', target);
         });
 
-        if (ui.modalEntry) {
+        if (ui.modalEntry && !ui.modalSelected) {
           const heroUnit = document.getElementById('modal-hero-unit');
           if (heroUnit) heroUnit.style.backgroundPosition = pos;
           const heroImg = document.getElementById('modal-hero-img');
@@ -1526,6 +2039,21 @@
           renderCatalog();
           return;
         }
+        const openBtn = e.target.closest('[data-open-modal]');
+        if (openBtn) {
+          e.stopPropagation();
+          const entry = ENTRY_MAP.get(openBtn.dataset.openModal);
+          if (entry) openDetailModal(entry);
+          return;
+        }
+        const showcaseCell = e.target.closest('[data-showcase-entry]');
+        if (showcaseCell) {
+          e.stopPropagation();
+          const entry = ENTRY_MAP.get(showcaseCell.dataset.showcaseEntry);
+          const cellKey = showcaseCell.dataset.cellKey;
+          if (entry) openDetailModal(entry, cellKey);
+          return;
+        }
         const vBtn = e.target.closest('.v-pill');
         if (vBtn) {
           e.stopPropagation();
@@ -1536,13 +2064,19 @@
           const card = vBtn.closest('.unit-card');
           const entry = ENTRY_MAP.get(entryKey);
           if (card && entry) {
+            const lay = getZoomLayout(ui.zoom);
             const img = card.querySelector('[data-bldg-entry]');
             const meta = BLDGS[getActiveSpriteKey(entry, animStep)];
             if (img && meta) {
-              const sz = calcSpriteDisplaySize(meta.logW, meta.logH, ui.zoom, 196);
+              const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
               img.setAttribute('src', ASSET_PREFIX + meta.src);
               img.style.width = `${sz.w}px`;
               img.style.height = `${sz.h}px`;
+              const guide = img.parentElement && img.parentElement.querySelector('.tile-guide-svg');
+              if (guide) {
+                guide.setAttribute('width', String(Math.round(68 * sz.sc)));
+                guide.setAttribute('height', String(Math.round(34 * sz.sc)));
+              }
               const resBadge = card.querySelector('.stage-res-badge');
               if (resBadge) resBadge.textContent = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
             }
@@ -1552,6 +2086,34 @@
         const card = e.target.closest('.unit-card');
         if (card && ENTRY_MAP.has(card.dataset.key)) {
           openDetailModal(ENTRY_MAP.get(card.dataset.key));
+        }
+      });
+
+      document.getElementById('modal-body').addEventListener('click', (e) => {
+        const scaleBtn = e.target.closest('[data-sheet-scale]');
+        if (scaleBtn) {
+          ui.sheetScale = scaleBtn.dataset.sheetScale;
+          renderModalBody();
+          return;
+        }
+        const wfBtn = e.target.closest('[data-wall-filter]');
+        if (wfBtn) {
+          ui.wallFilter = wfBtn.dataset.wallFilter;
+          renderModalBody();
+          return;
+        }
+        const cell = e.target.closest('.sheet-cell');
+        if (cell && ui.modalEntry) {
+          ui.modalSelected = cell.dataset.selId || null;
+          const skey = cell.dataset.spriteKey;
+          if (skey && ui.modalEntry.variants) {
+            const hasVariant = ui.modalEntry.variants.some((v) => v.key === skey);
+            if (hasVariant) {
+              ui.variants[ui.modalEntry.key] = skey;
+              renderCatalog();
+            }
+          }
+          renderModalBody();
         }
       });
 
