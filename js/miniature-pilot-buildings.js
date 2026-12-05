@@ -532,13 +532,6 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "originX": 54,
     "originY": 86
   },
-  "led_floodlight": {
-    "src": "assets/miniature/pilot153/buildings/led_floodlight.webp",
-    "logW": 132,
-    "logH": 122,
-    "originX": 66,
-    "originY": 92
-  },
   "urban_planter": {
     "src": "assets/miniature/pilot153/buildings/urban_planter.webp",
     "logW": 124,
@@ -1323,15 +1316,85 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "originX": 64,
     "originY": 86
   },
-  "led_floodlight_lv2": {
-    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv2.webp",
+  "led_floodlight_d0": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_d0.webp",
     "logW": 132,
     "logH": 122,
     "originX": 66,
     "originY": 92
   },
-  "led_floodlight_lv3": {
-    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv3.webp",
+  "led_floodlight_d1": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_d1.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_d2": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_d2.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_d3": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_d3.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv2_d0": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv2_d0.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv2_d1": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv2_d1.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv2_d2": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv2_d2.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv2_d3": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv2_d3.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv3_d0": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv3_d0.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv3_d1": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv3_d1.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv3_d2": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv3_d2.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv3_d3": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv3_d3.webp",
     "logW": 132,
     "logH": 122,
     "originX": 66,

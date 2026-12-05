@@ -329,6 +329,7 @@ def _add_flood_cabinet(name, loc_xyz, size_xyz, mats, two_stripes=False, dual_le
     kit.box(f"{name}_HazBot", (0.012, d * 0.78, h * 0.14), (cx + w * 0.5 + 0.004, cy, z0 + h * 0.23), mat=mats["hazard_stripes"], bevel=0.001, segs=1)
 
     kit.cyl(f"{name}_CyanLed", r=0.009, depth=0.010, loc=(cx + w * 0.5 + 0.005, cy + d * 0.24, z0 + h * 0.82), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["cyan"], verts=10)
+    kit.box(f"{name}_BackCyanLed", (0.012, d * 0.38, 0.022), (cx - w * 0.5 - 0.004, cy, z0 + h * 0.80), mat=mats["cyan"], bevel=0.002, segs=1)
     if dual_led:
         kit.cyl(f"{name}_AmbLed", r=0.008, depth=0.010, loc=(cx + w * 0.5 + 0.005, cy + d * 0.24, z0 + h * 0.70), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["amber"], verts=10)
 
@@ -356,6 +357,7 @@ def _add_rect_flood_head(name, center_xyz, size_xyz, pitch_rad, yaw_rad, mats, c
     for fi in range(n_fins):
         fy = -hy * 0.36 + (hy * 0.72 * fi) / (n_fins - 1)
         fp(kit.box(f"{name}_Fin_{fi}", (0.030, 0.010, hz * 0.78), (-hx * 0.5 - 0.012, fy, 0.0), mat=mats["steel_grey"], bevel=0.001, segs=1))
+    fp(kit.box(f"{name}_BackCyanBar", (0.018, hy * 0.56, 0.022), (-hx * 0.5 - 0.014, 0.0, hz * 0.34), mat=mats["cyan"], bevel=0.002, segs=1))
 
     if caged:
         for gz in (-hz * 0.16, hz * 0.16):
@@ -365,9 +367,10 @@ def _add_rect_flood_head(name, center_xyz, size_xyz, pitch_rad, yaw_rad, mats, c
             fp(kit.box(f"{name}_CageV_{gi}", (0.010, 0.008, hz * 0.80), (hx * 0.56, gy, 0.0), mat=mats["dark_steel"], bevel=0.001, segs=1))
 
 
-def render_floodlight_level(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, out_dir, asset_rel):
+def render_floodlight_level_dirs(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, out_dir, asset_rel):
     log_w, log_h, origin_x, origin_y = 132, 122, 66, 92
     setup_sprite_scene_fn(log_w, log_h, origin_y, samples=96)
+    pre_objs = set(bpy.data.objects)
     mats = wind_kit.build_wind_materials(f"Fld{lv}")
 
     # Brighter cyan core tint for searchlight inner reflectors while keeping base #5EF2FF bezel
@@ -396,16 +399,17 @@ def render_floodlight_level(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, ou
             shared.add_pipe_path(f"Fld1Leg_{li}", [(mx, my, pad_z + 0.35), (fx, fy, pad_z + 0.014)], 0.014, mats["steel_grey"], verts=10)
             shared.add_pipe_path(f"Fld1Spreader_{li}", [(mx, my, pad_z + 0.14), (mx + (fx - mx) * 0.65, my + (fy - my) * 0.65, pad_z + 0.13)], 0.009, mats["dark_steel"], verts=8)
 
-        # Field battery box + coiled power cable
+        # Field battery box + coiled power cable + top cyan telemetry bar
         kit.box("Fld1BatBody", (0.14, 0.18, 0.11), (-0.19, 0.07, pad_z + 0.055), mat=mats["ochre_yellow"], bevel=0.008, segs=2)
         kit.box("Fld1BatLid", (0.148, 0.188, 0.026), (-0.19, 0.07, pad_z + 0.112), mat=mats["dark_steel"], bevel=0.004, segs=1)
+        kit.box("Fld1BatCyanLed", (0.052, 0.026, 0.014), (-0.19, 0.07, pad_z + 0.128), mat=mats["cyan"], bevel=0.002, segs=1)
         for ci, rr in enumerate((0.088, 0.104)):
             _build_torus_ring(f"Fld1Coil_{ci}", (-0.23, -0.09, pad_z + 0.009), rr, 0.0085, 0.95, mats["dark_steel"], maj_segs=20, min_segs=8)
         shared.add_pipe_path("Fld1Cord", [(-0.18, -0.01, pad_z + 0.09), (-0.12, -0.04, pad_z + 0.012), (mx, my, pad_z + 0.08), (mx - 0.02, my, pad_z + 0.52)], 0.008, mats["dark_steel"], verts=8)
 
         _add_rect_flood_head("Fld1Head", (mx, my, pad_z + 0.63), (0.11, 0.26, 0.165), math.radians(15.0), math.radians(-8.0), mats, caged=True)
         shared.add_point_light("Fld1GlowPt", (0.28, -0.08, pad_z + 0.25), color=(0.35, 0.94, 1.0), energy=1.35, radius=0.09)
-        key = "led_floodlight"
+        key_prefix = "led_floodlight"
 
     elif lv == 2:
         pad_z = shared.add_foundation_pad(0.98, 0.070, mats, lv=2, stencil="02")
@@ -439,7 +443,7 @@ def render_floodlight_level(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, ou
             py = my + math.cos(math.radians(-8.0)) * sy
             _add_rect_flood_head(f"Fld2Head_{sy:.2f}", (px + 0.01, py, top_z + 0.105), (0.11, 0.21, 0.145), math.radians(15.0), math.radians(-8.0), mats, caged=False)
         shared.add_point_light("Fld2GlowPt", (0.30, -0.06, pad_z + 0.35), color=(0.35, 0.94, 1.0), energy=1.35, radius=0.09)
-        key = "led_floodlight_lv2"
+        key_prefix = "led_floodlight_lv2"
 
     else:  # lv == 3
         pad_z = wind_kit.add_pad_square_plates(1.00, 0.074, mats)
@@ -503,12 +507,26 @@ def render_floodlight_level(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, ou
                 for fi in range(5):
                     fy = -0.044 + fi * 0.022
                     hp(kit.box(f"Fld3Fin_{sy:.2f}_{sz:.2f}_{fi}", (0.032, 0.009, 0.110), (-0.085, fy, 0.0), mat=mats["dark_steel"], bevel=0.001, segs=1))
+                hp(kit.cyl(f"Fld3BackDisc_{sy:.2f}_{sz:.2f}", r=0.028, depth=0.016, loc=(-0.095, 0.0, 0.0), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["cyan"], verts=14))
 
         shared.add_point_light("Fld3GlowPt", (0.34, -0.06, pad_z + 0.45), color=(0.35, 0.94, 1.0), energy=1.65, radius=0.10)
-        key = "led_floodlight_lv3"
+        key_prefix = "led_floodlight_lv3"
+
+    whole_piv = bpy.data.objects.new(f"Fld{lv}WholePivot", None)
+    bpy.context.scene.collection.objects.link(whole_piv)
+    whole_piv.location = (0.0, 0.0, 0.0)
+    for obj in list(bpy.data.objects):
+        if obj not in pre_objs and obj != whole_piv and obj.parent is None and not obj.name.startswith("Stencil_"):
+            obj.parent = whole_piv
 
     add_shadow_catcher_fn(size=2.8)
-    out_path = os.path.join(out_dir, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": asset_rel + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    out = {}
+    for d_idx in range(4):
+        whole_piv.rotation_euler = (0.0, 0.0, -d_idx * (math.pi * 0.5))
+        bpy.context.view_layer.update()
+        key = f"{key_prefix}_d{d_idx}"
+        out_path = os.path.join(out_dir, f"{key}.webp")
+        bpy.context.scene.render.filepath = out_path
+        bpy.ops.render.render(write_still=True)
+        out[key] = {"src": asset_rel + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return out

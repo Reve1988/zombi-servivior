@@ -916,15 +916,15 @@ def render_gas_heater():
 
 
 def render_led_floodlight():
-    return support_builder_153.render_floodlight_level(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+    return support_builder_153.render_floodlight_level_dirs(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_led_floodlight_lv2():
-    return support_builder_153.render_floodlight_level(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+    return support_builder_153.render_floodlight_level_dirs(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_led_floodlight_lv3():
-    return support_builder_153.render_floodlight_level(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+    return support_builder_153.render_floodlight_level_dirs(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_urban_planter():
@@ -1189,10 +1189,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1269,13 +1269,15 @@ def main():
             manifest.update(shotgun_builder_153.render_shotgun_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
     if only_mode == "support5":
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering led_floodlight Lv.{lv} (4 dirs)...", flush=True)
+            manifest.update(support_builder_153.render_floodlight_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+        for stale_key in ("led_floodlight", "led_floodlight_lv2", "led_floodlight_lv3"):
+            manifest.pop(stale_key, None)
         for key, fn in (
             ("repair_bay", render_repair_bay),
             ("repair_bay_lv2", render_repair_bay_lv2),
             ("repair_bay_lv3", render_repair_bay_lv3),
-            ("led_floodlight", render_led_floodlight),
-            ("led_floodlight_lv2", render_led_floodlight_lv2),
-            ("led_floodlight_lv3", render_led_floodlight_lv3),
             ("urban_planter", render_urban_planter),
             ("lounge_set", render_lounge_set),
             ("boss_trophy", render_boss_trophy),
@@ -1283,7 +1285,14 @@ def main():
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
 
-    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5")
+    if only_mode == "flood4":
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering led_floodlight Lv.{lv} (4 dirs)...", flush=True)
+            manifest.update(support_builder_153.render_floodlight_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+        for stale_key in ("led_floodlight", "led_floodlight_lv2", "led_floodlight_lv3"):
+            manifest.pop(stale_key, None)
+
+    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
@@ -1328,6 +1337,9 @@ def main():
             print(f"[PilotBldg] Rendering wind Lv.{lv} (4 frames)...", flush=True)
             manifest.update(wind_builder_153.render_wind_level_frames(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
+        print("[PilotBldg] Rendering led_floodlight Lv.1 (4 dirs)...", flush=True)
+        manifest.update(render_led_floodlight())
+
         for key, fn in (
             ("battery_bank", render_battery_bank),
             ("field_tent", render_field_tent),
@@ -1335,7 +1347,6 @@ def main():
             ("research_lab", render_research_lab),
             ("repair_bay", render_repair_bay),
             ("gas_heater", render_gas_heater),
-            ("led_floodlight", render_led_floodlight),
             ("urban_planter", render_urban_planter),
             ("vending_machine", render_vending_machine),
             ("lounge_set", render_lounge_set),
@@ -1363,6 +1374,10 @@ def main():
         print("[PilotBldg] Rendering wind Lv.3 (4 frames)...", flush=True)
         manifest.update(wind_builder_153.render_wind_level_frames(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
+        for lv in (2, 3):
+            print(f"[PilotBldg] Rendering led_floodlight Lv.{lv} (4 dirs)...", flush=True)
+            manifest.update(support_builder_153.render_floodlight_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
         for key, fn in (
             ("solar_lv1", render_solar_lv1),
             ("solar_lv3", render_solar_lv3),
@@ -1379,8 +1394,6 @@ def main():
             ("research_lab_lv4", render_research_lab_lv4),
             ("repair_bay_lv2", render_repair_bay_lv2),
             ("repair_bay_lv3", render_repair_bay_lv3),
-            ("led_floodlight_lv2", render_led_floodlight_lv2),
-            ("led_floodlight_lv3", render_led_floodlight_lv3),
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()

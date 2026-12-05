@@ -1009,6 +1009,7 @@
 
       const WALK_CYCLE = [0, 1, 2, 1];
       const DIR_NAMES = ['0° 우하', '45° 하', '90° 좌하', '135° 좌', '180° 좌상', '225° 상', '270° 우상', '315° 우'];
+      const CARDINAL_DIR_NAMES = ['0° 우하', '90° 좌하', '180° 좌상', '270° 우상'];
 
       const ZOOM_LAYOUT = {
         1.0: { cardMinW: 250, stageH: 188, boxMaxW: 230, boxMaxH: 188, showcaseH: 220, showcaseMinW: 210 },
@@ -1085,6 +1086,11 @@
         sniper_lv2: 'Lv.2 저격 감시탑',
         sniper_lv3: 'Lv.3 정밀 저격 감시탑'
       };
+      const FLOOD_STAGE_PREFIXES = {
+        led_floodlight: 'Lv.1 전술 탐조등',
+        led_floodlight_lv2: 'Lv.2 고출력 전술 탐조등',
+        led_floodlight_lv3: 'Lv.3 초고휘도 전술 탐조등'
+      };
 
       function getStageLabel(key) {
         if (STAGE_LABELS[key]) return STAGE_LABELS[key];
@@ -1092,6 +1098,11 @@
         if (cm) {
           const dIdx = Number(cm[2]);
           return `${COMBAT_STAGE_PREFIXES[cm[1]]} · d${dIdx} (${DIR_NAMES[dIdx]})`;
+        }
+        const fm = /^(led_floodlight|led_floodlight_lv2|led_floodlight_lv3)_d([0-3])$/.exec(key);
+        if (fm) {
+          const dIdx = Number(fm[2]);
+          return `${FLOOD_STAGE_PREFIXES[fm[1]]} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
         }
         const m = /^(wall_lv1|wall_lv3|wall)_m(\d+)$/.exec(key);
         if (m) {
@@ -1356,14 +1367,17 @@
           {
             id: 'led_floodlight',
             overrideName: '탐조등',
-            overrideDesc: 'Lv.1 전술 탐조등 → Lv.2 고출력 전술 탐조등 → Lv.3 초고휘도 전술 탐조등까지 3단계 진화.',
+            overrideDesc: 'Lv.1 전술 탐조등 → Lv.2 고출력 전술 탐조등 → Lv.3 초고휘도 전술 탐조등까지 3단계 진화 × 4방향 회전(0°/90°/180°/270°).',
+            rotatable: true,
+            dirCount: 4,
+            prefix: 'led_floodlight',
             variants: [
-              { id: 'flood_lv1', label: 'Lv.1', fullLabel: 'Lv.1 전술 탐조등', key: 'led_floodlight' },
-              { id: 'flood_lv2', label: 'Lv.2', fullLabel: 'Lv.2 고출력 전술 탐조등', key: 'led_floodlight_lv2' },
-              { id: 'flood_lv3', label: 'Lv.3', fullLabel: 'Lv.3 초고휘도 전술 탐조등', key: 'led_floodlight_lv3' }
+              { id: 'flood_lv1', label: 'Lv.1', fullLabel: 'Lv.1 전술 탐조등', rotPrefix: 'led_floodlight', key: 'led_floodlight_d0' },
+              { id: 'flood_lv2', label: 'Lv.2', fullLabel: 'Lv.2 고출력 전술 탐조등', rotPrefix: 'led_floodlight_lv2', key: 'led_floodlight_lv2_d0' },
+              { id: 'flood_lv3', label: 'Lv.3', fullLabel: 'Lv.3 초고휘도 전술 탐조등', rotPrefix: 'led_floodlight_lv3', key: 'led_floodlight_lv3_d0' }
             ],
             defId: 'flood_lv1',
-            defKey: 'led_floodlight'
+            defKey: 'led_floodlight_d0'
           },
           { id: 'urban_planter', overrideName: '공원', defKey: 'urban_planter' },
           { id: 'boss_trophy', overrideName: '기념비', defKey: 'boss_trophy' },
@@ -1389,6 +1403,9 @@
             name: cfg.overrideName || item.name,
             requiresPower: !!item.requiresPower,
             animatedRotor: !!cfg.animatedRotor,
+            rotatable: !!cfg.rotatable,
+            dirCount: cfg.dirCount || 8,
+            prefix: cfg.prefix || '',
             variants: normVars,
             defaultVariantId: normVars ? defVarId : null,
             defaultSpriteKey: cfg.defKey,
@@ -1458,9 +1475,13 @@
           .join('');
       }
 
-      function resolveDirIndex(tickStep) {
-        if (ui.dir !== 'auto') return Number(ui.dir) & 7;
-        return Math.floor(tickStep / 3) % 8;
+      function resolveDirIndex(tickStep, entry) {
+        const count = (entry && entry.dirCount) || 8;
+        if (ui.dir !== 'auto') {
+          const d8 = Number(ui.dir) & 7;
+          return count === 4 ? (Math.floor(d8 / 2) & 3) : d8;
+        }
+        return Math.floor(tickStep / 3) % count;
       }
 
       function resolveFrameIndex(tickStep) {
@@ -1489,7 +1510,7 @@
         }
         if (entry.rotatable) {
           const rPrefix = (selV && selV.rotPrefix) || entry.prefix;
-          return `${rPrefix}_d${resolveDirIndex(tickStep)}`;
+          return `${rPrefix}_d${resolveDirIndex(tickStep, entry)}`;
         }
         return selV ? selV.key : entry.defaultSpriteKey;
       }
@@ -1541,7 +1562,7 @@
 
       function getCardSheetButtonLabel(entry) {
         if (entry.kind === 'infected') return '24포즈 시트 크게 보기';
-        if (entry.rotatable && entry.variants) return `단계 · 회전 시트 보기 (${entry.variants.length}종 · 8방위)`;
+        if (entry.rotatable && entry.variants) return `단계 · 회전 시트 보기 (${entry.variants.length}종 · ${entry.dirCount || 8}방위)`;
         if (entry.rotatable) return '8방위 회전 시트 보기';
         if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
         if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 12프레임)';
@@ -1690,7 +1711,7 @@
 
           const activeVid = ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
           const cellsHtml = items.map((it) => {
-            const skey = (entry.rotatable && it.rotPrefix) ? `${it.rotPrefix}_d${resolveDirIndex(animStep)}` : it.key;
+            const skey = (entry.rotatable && it.rotPrefix) ? `${it.rotPrefix}_d${resolveDirIndex(animStep, entry)}` : it.key;
             const meta = BLDGS[skey] || BLDGS[it.key];
             const sz = ui.zoom >= 4.0
               ? fitBoxSpriteSize(meta.logW, meta.logH, 4.0, 0, 0)
@@ -1951,7 +1972,7 @@
           const matchedVar = (entry.variants || []).find((v) => v.id === ui.modalSelected) || (ui.modalSelected ? null : getSelectedVariant(entry));
           let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
           if (entry.rotatable && matchedVar && matchedVar.rotPrefix) {
-            skey = `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep)}`;
+            skey = `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep, entry)}`;
           }
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
@@ -2014,17 +2035,26 @@
           `;
         } else if (entry.rotatable && entry.variants) {
           const isStages = ui.turretFilter !== 'dirs';
+          const dirCount = entry.dirCount || 8;
           const curVid = (entry.variants.some((v) => v.id === ui.modalSelected) ? ui.modalSelected : null)
             || ui.variants[entry.key] || entry.defaultVariantId;
           const activeVar = entry.variants.find((v) => v.id === curVid) || entry.variants[0];
           const rotPrefix = (activeVar && activeVar.rotPrefix) || entry.prefix;
-          const dirIdx = resolveDirIndex(animStep);
+          const dirIdx = resolveDirIndex(animStep, entry);
           let items = [];
           if (isStages) {
             items = entry.variants.map((it) => {
               const skey = `${it.rotPrefix || entry.prefix}_d${dirIdx}`;
               return { meta: BLDGS[skey] || BLDGS[it.key], skey, selId: it.id, label: it.fullLabel, note: it.note };
             }).filter((o) => o.meta);
+          } else if (dirCount === 4) {
+            for (const v of entry.variants) {
+              const vp = v.rotPrefix || entry.prefix;
+              for (let d = 0; d < 4; d++) {
+                const k = `${vp}_d${d}`;
+                if (BLDGS[k]) items.push({ meta: BLDGS[k], skey: k, selId: k, label: `${v.fullLabel} · d${d} (${CARDINAL_DIR_NAMES[d]})`, note: '' });
+              }
+            }
           } else {
             for (let d = 0; d < 8; d++) {
               const k = `${rotPrefix}_d${d}`;
@@ -2038,15 +2068,19 @@
             ? curVid
             : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : `${rotPrefix}_d${dirIdx}`);
           const cells = items.map((o) => buildImgCell(o.meta, o.skey, o.selId, o.label, o.note, cellLay, activeSel === o.selId));
+          const dirsBtnLabel = dirCount === 4 ? `4방위 전체 (${items.length === 12 ? 12 : entry.variants.length * 4}종)` : '8방위 회전 (8종)';
+          const sheetHeaderTitle = isStages
+            ? `${entry.name} 단계 비교 (${entry.variants.length}종 · d${dirIdx})`
+            : (dirCount === 4 ? `${entry.name} 4방위 전체 회전 시트 (${entry.variants.length}단계 × 4방향 · 12종)` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`);
           const turretFilterBtnsHtml = `
-            <div class="btn-seg" role="group" aria-label="전투 유닛 시트 보기">
+            <div class="btn-seg" role="group" aria-label="회전 유닛 시트 보기">
               <button class="ctrl-btn ${isStages ? 'active' : ''}" type="button" data-turret-filter="stages">단계 비교 (${entry.variants.length}종)</button>
-              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-turret-filter="dirs">8방위 회전 (8종)</button>
+              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-turret-filter="dirs">${dirsBtnLabel}</button>
             </div>
           `;
           sheetHtml = `
             <div class="sheet-toolbar">
-              <h4 class="sheet-title">${isStages ? `${entry.name} 단계 비교 (${entry.variants.length}종 · d${dirIdx})` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`}</h4>
+              <h4 class="sheet-title">${sheetHeaderTitle}</h4>
               <div class="sheet-ctrl-group">${turretFilterBtnsHtml}${scaleBtnsHtml}</div>
             </div>
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
@@ -2060,7 +2094,7 @@
           const maxLogW = Math.max(...keys.map((o) => BLDGS[o.key].logW));
           const maxLogH = Math.max(...keys.map((o) => BLDGS[o.key].logH));
           const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
-          const activeSel = ui.modalSelected || `${entry.prefix}_d${resolveDirIndex(animStep)}`;
+          const activeSel = ui.modalSelected || `${entry.prefix}_d${resolveDirIndex(animStep, entry)}`;
           const cells = keys.map((o) => buildImgCell(BLDGS[o.key], o.key, o.key, o.label, '', cellLay, activeSel === o.key));
           sheetHtml = `
             <div class="sheet-toolbar">

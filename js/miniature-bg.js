@@ -286,6 +286,11 @@ ZS.MiniatureBg = (function () {
     return ((raw % 8) + 8) % 8;
   }
 
+  function quantizeDir4(angle) {
+    const raw = Math.round((angle || 0) / (Math.PI * 0.5));
+    return ((raw % 4) + 4) % 4;
+  }
+
   const BLENDER_BUILDING_IDS = new Set([
     'command_hq',
     'barricade_wall',
@@ -352,7 +357,10 @@ ZS.MiniatureBg = (function () {
     if (id === 'supply_workshop') return lv <= 1 ? 'supply_workshop' : lv === 2 ? 'supply_workshop_lv2' : lv === 3 ? 'supply_workshop_lv3' : 'supply_workshop_lv4';
     if (id === 'research_lab') return lv <= 1 ? 'research_lab' : lv === 2 ? 'research_lab_lv2' : lv === 3 ? 'research_lab_lv3' : 'research_lab_lv4';
     if (id === 'repair_bay') return lv <= 1 ? 'repair_bay' : lv === 2 ? 'repair_bay_lv2' : 'repair_bay_lv3';
-    if (id === 'led_floodlight') return lv <= 1 ? 'led_floodlight' : lv === 2 ? 'led_floodlight_lv2' : 'led_floodlight_lv3';
+    if (id === 'led_floodlight') {
+      const fDir = st.dir != null ? ((st.dir | 0) % 4 + 4) % 4 : (st.aimAngle != null ? quantizeDir4(st.aimAngle) : 0);
+      return (lv <= 1 ? 'led_floodlight_d' : lv === 2 ? 'led_floodlight_lv2_d' : 'led_floodlight_lv3_d') + fDir;
+    }
     if (BLENDER_BUILDING_IDS.has(id)) return id;
     return null;
   }
@@ -361,7 +369,7 @@ ZS.MiniatureBg = (function () {
     preload();
     if (!isBuildingsEnabled() || !BLDG_MANIFEST || !itemId) return '';
     const wallMask = (itemId === 'barricade_wall' || itemId === 'tactical_gate') ? 10 : 0;
-    const previewAim = (itemId === 'rifle_bunker' || itemId === 'shotgun_post' || itemId === 'sniper_tower') ? 0 : 0.785;
+    const previewAim = (itemId === 'rifle_bunker' || itemId === 'shotgun_post' || itemId === 'sniper_tower' || itemId === 'led_floodlight') ? 0 : 0.785;
     const key = getStructureSpriteKey({ id: itemId, level: tierOpt || 1, aimAngle: previewAim, isPreview: true }, null, wallMask, 0, 0, 0);
     const meta = key && BLDG_MANIFEST[key];
     return meta && meta.src ? meta.src : '';
@@ -380,6 +388,7 @@ ZS.MiniatureBg = (function () {
       id === 'vulcan_turret' ? 'vulcan_d0' :
       id === 'missile_pod' ? 'missile_d0' :
       id === 'wind_turbine' ? 'wind_f0' :
+      id === 'led_floodlight' ? 'led_floodlight_d0' :
       id === 'shelter_pod' ? 'field_tent' :
       id;
     const rec = bldgRecs[sampleKey];
