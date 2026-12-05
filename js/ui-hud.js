@@ -3202,6 +3202,21 @@ window.ZS = window.ZS || {};
       };
     }
 
+    if (id === 'btn-toggle-miniature') {
+      const miniOn = !!(ZS.MiniatureBg && ZS.MiniatureBg.isEnabled());
+      return {
+        tone: 'coin',
+        align: 'right',
+        html: renderPopoverHtml({
+          icon: 'cat-decor',
+          title: 'Blender 미니어처 파일럿',
+          kbd: 'F8',
+          badge: miniOn ? 'ON' : 'OFF',
+          body: '#153 파일럿: Blender 프리렌더 지면·도로·고지대·폐허 소품과 기본 복셀 지형을 실시간으로 전환합니다.'
+        })
+      };
+    }
+
     if (id === 'btn-repair-all') {
       const rep = ZS.Game.getRepairAllInfo ? ZS.Game.getRepairAllInfo() : { needed: false, woodCost: 0, scrapCost: 0 };
       const costParts = [];
@@ -3509,6 +3524,17 @@ window.ZS = window.ZS || {};
     });
   }
 
+  function syncMiniatureToggleButton() {
+    const btn = document.getElementById('btn-toggle-miniature');
+    if (!btn) return;
+    const active = !!(ZS.MiniatureBg && ZS.MiniatureBg.isEnabled());
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    const lbl = btn.querySelector('span');
+    const nextTxt = active ? 'Blender 지형' : '기본 지형';
+    if (lbl && lbl.textContent !== nextTxt) lbl.textContent = nextTxt;
+  }
+
   Object.assign(U, {
     ozIcon,
     escapeHtml,
@@ -3517,6 +3543,7 @@ window.ZS = window.ZS || {};
     syncNightPhaseAndPowerHud,
     syncDivisionBadge,
     syncUndergroundToggleButton,
+    syncMiniatureToggleButton,
     onLayerChanged,
     updateHud,
     updateCombatHud,

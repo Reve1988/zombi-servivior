@@ -75,6 +75,16 @@ window.ZS = window.ZS || {};
       color: DATA.PALETTE.warmGlow
     });
 
+    // #153 pilot: practical street / work lamps baked into the Blender miniature props
+    const miniLights = ZS.MiniatureBg && ZS.MiniatureBg.getNightLights ? ZS.MiniatureBg.getNightLights() : null;
+    if (miniLights) {
+      for (let i = 0; i < miniLights.length; i++) {
+        const ml = miniLights[i];
+        punchHole(ml.gx, ml.gy, 0, ml.r, 0.78);
+        colorGlows.push({ gx: ml.gx, gy: ml.gy, z: ml.z || 48, r: 0.9, color: DATA.PALETTE.warmGlow });
+        colorGlows.push({ gx: ml.gx, gy: ml.gy, z: 0, r: ml.r * 0.7, color: DATA.PALETTE.warmGlow });
+      }
+    }
     const getElev = (gx, gy) => (ZS.Game && ZS.Game.getTerrainElevationAt ? ZS.Game.getTerrainElevationAt(gx, gy) : 0);
 
     const illuminateNode = (node, gx, gy, lz, isMounted) => {
@@ -1458,6 +1468,10 @@ window.ZS = window.ZS || {};
     const resolvedId = itemId === 'shelter_pod' ? 'field_tent' : itemId;
     const tier = tierOpt || (itemId === 'shelter_pod' ? 3 : 1);
     const sz = Math.max(24, Math.round(sizePx || 44));
+    if (ZS.MiniatureBg && ZS.MiniatureBg.getItemThumbnailUrl) {
+      const miniUrl = ZS.MiniatureBg.getItemThumbnailUrl(resolvedId, tier);
+      if (miniUrl) return miniUrl;
+    }
     const key = `${resolvedId}@${sz}@t${tier}`;
     const cached = thumbnailCache.get(key);
     if (cached) return cached;

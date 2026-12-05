@@ -949,6 +949,82 @@ window.ZS = window.ZS || {};
     return { cells: pts, bw: maxX + 1, bh: maxY + 1 };
   }
 
+  function segDistToPoint(px, py, a, b) {
+    const ax = a[0];
+    const ay = a[1];
+    const bx = b[0];
+    const by = b[1];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+    return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+  }
+
+  function buildMiniaturePlateauExclusion() {
+    const pm = ZS.MINIATURE_PILOT && ZS.MINIATURE_PILOT.map;
+    if (!pm) return null;
+    const blocked = new Set();
+    const ox = pm.origin ? pm.origin[0] : 0;
+    const oy = pm.origin ? pm.origin[1] : 0;
+    if (Array.isArray(pm.tiles)) {
+      for (let ly = 0; ly < pm.tiles.length; ly++) {
+        const row = pm.tiles[ly];
+        for (let lx = 0; lx < row.length; lx++) {
+          const ch = row[lx];
+          if (ch === 'C' || ch === 'A') blocked.add((ox + lx) + ',' + (oy + ly));
+        }
+      }
+    }
+    const props = pm.props || [];
+    for (let i = 0; i < props.length; i++) {
+      const cells = props[i].cells || [];
+      for (let c = 0; c < cells.length; c++) {
+        blocked.add(cells[c][0] + ',' + cells[c][1]);
+      }
+    }
+    const roads = pm.roads || [];
+    const tracks = pm.tracks || [];
+    const details = pm.groundDetails || [];
+    for (let ty = 0; ty < N; ty++) {
+      for (let tx = 0; tx < N; tx++) {
+        const cx = tx + 0.5;
+        const cy = ty + 0.5;
+        let hit = false;
+        for (let ri = 0; ri < roads.length && !hit; ri++) {
+          const r = roads[ri];
+          const pts = r.points || [];
+          const pad = (r.width || 1.5) * 0.5 + 0.65;
+          for (let i = 0; i < pts.length - 1; i++) {
+            if (segDistToPoint(cx, cy, pts[i], pts[i + 1]) < pad) {
+              hit = true;
+              break;
+            }
+          }
+        }
+        for (let ti = 0; ti < tracks.length && !hit; ti++) {
+          const pts = tracks[ti].points || [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            if (segDistToPoint(cx, cy, pts[i], pts[i + 1]) < 0.65) {
+              hit = true;
+              break;
+            }
+          }
+        }
+        for (let di = 0; di < details.length && !hit; di++) {
+          const gd = details[di];
+          if (gd.from && gd.to && segDistToPoint(cx, cy, gd.from, gd.to) < 0.65) {
+            hit = true;
+          } else if (gd.pos && Math.hypot(cx - gd.pos[0], cy - gd.pos[1]) < (gd.r || 0.4) + 0.45) {
+            hit = true;
+          }
+        }
+        if (hit) blocked.add(tx + ',' + ty);
+      }
+    }
+    return blocked;
+  }
+
   function generateProceduralTerrain(seed) {
     const rng = mulberry32(seed);
     const grid = Array.from({ length: N }, () => Array(N).fill(null));
@@ -957,6 +1033,10 @@ window.ZS = window.ZS || {};
     const plateauElev = DATA.PLATEAU_ELEV_Z || 10;
     const rampElev = DATA.RAMP_ELEV_Z || 5;
     const card = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const miniBlocked = buildMiniaturePlateauExclusion();
+    const isRightHalf = (x, y) => x > y;
+    const isTopRight = (x, y) => x > y && (x + y) <= N;
+    const isBottomRight = (x, y) => x > y && (x + y) > N;
 
     const rampEntries = new Set();
     const placedPlateauCells = [];
@@ -974,7 +1054,10 @@ window.ZS = window.ZS || {};
 
     for (let p = 0; p < targetPlateaus; p++) {
       let placed = false;
-      for (let tries = 0; tries < 160; tries++) {
+      const sectorOk = !miniBlocked
+        ? null
+        : (p === 0 ? isBottomRight : (p === 1 ? isTopRight : isRightHalf));
+      for (let tries = 0; tries < 240; tries++) {
         // Ensure at least the first plateau is an asymmetric L / stepped silhouette
         const useOrganic = p === 0 ? true : rng() < 0.65;
         const pool = useOrganic ? organicShapes : rectShapes;
@@ -995,6 +1078,10 @@ window.ZS = window.ZS || {};
         for (let ci = 0; ci < shaped.cells.length; ci++) {
           const xx = px + shaped.cells[ci][0];
           const yy = py + shaped.cells[ci][1];
+          if (miniBlocked && (miniBlocked.has(xx + ',' + yy) || !sectorOk(xx, yy))) {
+            hitsHqOrOverlap = true;
+            break;
+          }
           // At least 1 flat tile gap from HQ 5x5 ([11..15]) -> keep clear of [10..16]
           if (Math.abs(xx - hx) <= 3 && Math.abs(yy - hy) <= 3) {
             hitsHqOrOverlap = true;
@@ -1051,6 +1138,7 @@ window.ZS = window.ZS || {};
         const validRamps = candidates.filter((c) => {
           if (!isInsideInnerTerrainBounds(c.rx, c.ry) || isInsideHqSafeZone(c.rx, c.ry)) return false;
           if (!isInsideInnerTerrainBounds(c.ex, c.ey) || isInsideHqSafeZone(c.ex, c.ey)) return false;
+          if (miniBlocked && (!isRightHalf(c.rx, c.ry) || miniBlocked.has(c.rx + ',' + c.ry) || miniBlocked.has(c.ex + ',' + c.ey))) return false;
           if (grid[c.ry][c.rx] || grid[c.ey][c.ex]) return false;
           if (shapeSet.has(c.ex + ',' + c.ey)) return false;
           if (rampEntries.has(c.rx + ',' + c.ry) || rampEntries.has(c.ex + ',' + c.ey)) return false;

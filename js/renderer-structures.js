@@ -791,6 +791,11 @@ window.ZS = window.ZS || {};
     const cy = ty + 0.5;
     const isSil = !!window.ZS_SILHOUETTE_MODE;
 
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawMountedUnit &&
+        ZS.MiniatureBg.tryDrawMountedUnit(ctx, unit, tx, ty, baseZ, state, powered, zScale)) {
+      return;
+    }
+
     if (!isNodeAnimatingOrFlashing(unit)) {
       const tintBucket = getTintBucket(state, isSil);
       const mountTopZ = baseZ + getMountedVisualTopZ(unit.id);
@@ -2445,6 +2450,10 @@ window.ZS = window.ZS || {};
       const aim = st.aimAngle != null ? st.aimAngle : 0.8;
 
       if (id === 'command_hq') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const hqLv = Math.max(1, Math.min(5, st.level || state.hqLevel || 1));
         const hqTopZ = [38, 34, 42, 52, 60][hqLv - 1];
         const stamp = ensureStructureStamp(`hq|${hqLv}|${tintBucket}`, hqTopZ, tintBucket, isSil, (sctx) => {
@@ -2459,6 +2468,14 @@ window.ZS = window.ZS || {};
       if (id === 'barricade_wall') {
         const mask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
         const hasMount = lv >= 2 && !!st.mounted;
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, mask)) {
+          if (hasMount) {
+            const mBaseZ = lv >= 3 ? 25.4 : 15.2;
+            drawMountedUnit(ctx, st.mounted, tx, ty, mBaseZ, state, powered, timeSec, zScale);
+          }
+          return;
+        }
         const wallTopZ = hasMount ? (lv >= 3 ? 29.0 : 18.6) : topZ;
         const stamp = ensureStructureStamp(`wall|${lv}|${mask}|${hasMount ? 1 : 0}|${tintBucket}`, wallTopZ, tintBucket, isSil, (sctx) => {
           drawWallContactShadow(sctx, 0, 0, mask, lv, isSil, 1.0);
@@ -2475,6 +2492,10 @@ window.ZS = window.ZS || {};
 
       if (id === 'tactical_gate') {
         const mask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, mask)) {
+          return;
+        }
         const alongY = Boolean((mask & 5) && !(mask & 10));
         const normMask = alongY ? 5 : 10;
         const stamp = ensureStructureStamp(`gate|${lv}|${alongY ? 1 : 0}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
@@ -2486,6 +2507,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'razor_pad') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const thrust = getTrapThrustAmount(st, tx, ty, state, timeSec);
         if (thrust <= 0.001) {
           if (lv <= 2) {
@@ -2508,6 +2533,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'battery_bank') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          return;
+        }
         const ratio = Math.max(0, Math.min(1, state.powerCap > 0 ? state.power / state.powerCap : 0.78));
         const hasCharge = ratio > 0.01;
         const chargeBucket = !hasCharge ? 0 : Math.max(1, Math.min(10, Math.round(ratio * 10)));
@@ -2524,6 +2553,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'solar_array') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const solarOff = !!(state.isNight || !powered || (st.empStunTimer || 0) > 0);
         const stamp = ensureStructureStamp(`solar|${lv}|${solarOff ? 1 : 0}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
@@ -2534,6 +2567,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'field_tent' || id === 'shelter_pod' || id === 'supply_workshop' || id === 'research_lab') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          return;
+        }
         const effTier = id === 'shelter_pod' ? 3 : lv;
         const stampKey = id === 'shelter_pod' ? `housing|3|${tintBucket}` : `${id}|${effTier}|${tintBucket}`;
         const stamp = ensureStructureStamp(stampKey, topZ, tintBucket, isSil, (sctx) => {
@@ -2554,6 +2591,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'missile_pod' || id === 'led_floodlight' || id === 'arcade_neon') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          return;
+        }
         const keyLv = id === 'missile_pod' ? lv : 1;
         const stamp = ensureStructureStamp(`${id}|${keyLv}|${isUnpowered ? 1 : 0}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
@@ -2564,6 +2605,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'gas_heater' || id === 'urban_planter' || id === 'vending_machine' || id === 'lounge_set') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          return;
+        }
         const stamp = ensureStructureStamp(`${id}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
           drawFullStaticStructBody(sctx, id, lv, 0, 0, false, false, P, steelCol, maxAccent, 1.0);
@@ -2573,6 +2618,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'wind_turbine') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          return;
+        }
         const stamp = ensureStructureStamp(`wind|${lv}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
           drawWindTurbineStatic(sctx, 0, 0, lv, P, 1.0);
@@ -2585,6 +2634,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'vulcan_turret') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const stamp = ensureStructureStamp(`vulcan|${lv}|${isUnpowered ? 1 : 0}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
           drawVulcanStatic(sctx, 0, 0, lv, isUnpowered, steelCol, 1.0);
@@ -2595,6 +2648,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'emp_coil') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const stamp = ensureStructureStamp(`emp|${lv}|${isUnpowered ? 1 : 0}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
           drawEmpCoilStatic(sctx, 0, 0, lv, isUnpowered, steelCol, maxAccent, 1.0);
@@ -2605,6 +2662,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'rifle_bunker') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const hasCrew = st.isPreview || (st.crew || 0) > 0;
         const bStamp = ensureStructureStamp(`bunker_b|${lv}|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
@@ -2622,6 +2683,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'shotgun_post') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const hasCrew = st.isPreview || (st.crew || 0) > 0;
         const bStamp = ensureStructureStamp(`shotgun_b|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
@@ -2639,6 +2704,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'sniper_tower') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          return;
+        }
         const hasCrew = st.isPreview || (st.crew || 0) > 0;
         const bStamp = ensureStructureStamp(`sniper_b|${lv}|${tintBucket}`, 54, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
@@ -2656,6 +2725,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'repair_bay') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          return;
+        }
         if (lv <= 1) {
           const stamp = ensureStructureStamp(`repair|1|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
             drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
@@ -2681,6 +2754,10 @@ window.ZS = window.ZS || {};
       }
 
       if (id === 'boss_trophy') {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          return;
+        }
         const stamp = ensureStructureStamp(`boss_trophy|${tintBucket}`, topZ, tintBucket, isSil, (sctx) => {
           drawStructGroundShadow(sctx, 0, 0, def, isSil, 1.0);
           drawBossTrophyStatic(sctx, 0, 0, 1.0);
@@ -2691,17 +2768,20 @@ window.ZS = window.ZS || {};
       }
     }
 
+    const hasBlenderSprite = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.hasStructureSprite && ZS.MiniatureBg.hasStructureSprite(id);
     // Soft ground shadow (live fallback / HQ / animating / flashing / preview)
-    if (id === 'command_hq') {
-      drawHqContactShadow(ctx, tx, ty, Math.max(1, Math.min(5, st.level || state.hqLevel || 1)), isSil, zScale);
-    } else if (id === 'barricade_wall') {
-      const wMask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
-      drawWallContactShadow(ctx, tx, ty, wMask, lv, isSil, zScale);
-    } else if (id === 'tactical_gate') {
-      const gMask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
-      drawGateContactShadow(ctx, tx, ty, gMask, lv, isSil, zScale);
-    } else {
-      drawStructGroundShadow(ctx, tx, ty, def, isSil, zScale);
+    if (!hasBlenderSprite) {
+      if (id === 'command_hq') {
+        drawHqContactShadow(ctx, tx, ty, Math.max(1, Math.min(5, st.level || state.hqLevel || 1)), isSil, zScale);
+      } else if (id === 'barricade_wall') {
+        const wMask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
+        drawWallContactShadow(ctx, tx, ty, wMask, lv, isSil, zScale);
+      } else if (id === 'tactical_gate') {
+        const gMask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
+        drawGateContactShadow(ctx, tx, ty, gMask, lv, isSil, zScale);
+      } else {
+        drawStructGroundShadow(ctx, tx, ty, def, isSil, zScale);
+      }
     }
 
     // Build placement drop OR collapse drop + landing squash
@@ -2760,6 +2840,10 @@ window.ZS = window.ZS || {};
 
     switch (id) {
       case 'command_hq': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          break;
+        }
         drawHqByLevel(ctx, st, tx, ty, state, timeSec, zScale);
         break;
       }
@@ -2767,6 +2851,15 @@ window.ZS = window.ZS || {};
       case 'barricade_wall': {
         const mask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
         const hasMount = lv >= 2 && !!st.mounted;
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, mask)) {
+          if (hasMount) {
+            const mBaseZ = lv >= 3 ? 25.4 : 15.2;
+            drawMountedUnit(ctx, st.mounted, tx, ty, mBaseZ, state, powered, timeSec, zScale);
+            Iso.setEntityFlash(st.hitFlash || 0);
+          }
+          break;
+        }
         drawConnectedWallTile(ctx, tx, ty, mask, lv, hasMount, P, steelCol, maxAccent, zScale);
         if (hasMount) {
           drawWallDeck(ctx, lv, tx, ty, zScale);
@@ -2779,16 +2872,28 @@ window.ZS = window.ZS || {};
 
       case 'tactical_gate': {
         const mask = st.previewMask != null ? st.previewMask : getWallConnectMask(state.structGrid, tx, ty);
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, mask)) {
+          break;
+        }
         drawTacticalGateTile(ctx, tx, ty, mask, lv, P, steelCol, zScale);
         break;
       }
 
       case 'razor_pad': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          break;
+        }
         drawRazorPadTile(ctx, st, tx, ty, lv, P, state, timeSec, zScale);
         break;
       }
 
       case 'rifle_bunker': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          break;
+        }
         drawRifleBunkerBack(ctx, tx, ty, lv, zScale);
         if (st.isPreview || (st.crew || 0) > 0) {
           drawOperatorFigure(ctx, tx + 0.5, ty + 0.5, 2.2, '#55684F', '#3E4D3A', st.aimAngle != null ? st.aimAngle : 0.8, zScale, false, lv >= 3);
@@ -2798,6 +2903,10 @@ window.ZS = window.ZS || {};
       }
 
       case 'shotgun_post': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          break;
+        }
         drawShotgunPostBack(ctx, tx, ty, zScale);
         if (st.isPreview || (st.crew || 0) > 0) {
           drawOperatorFigure(ctx, tx + 0.5, ty + 0.44, 1.8, '#3A4654', '#2F3945', st.aimAngle != null ? st.aimAngle : 0.8, zScale, false, false);
@@ -2807,6 +2916,10 @@ window.ZS = window.ZS || {};
       }
 
       case 'sniper_tower': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          break;
+        }
         drawSniperTowerBack(ctx, tx, ty, lv, steelCol, zScale);
         if (st.isPreview || (st.crew || 0) > 0) {
           drawOperatorFigure(ctx, tx + 0.5, ty + 0.5, 25.0, '#3D4D42', '#2F3B33', st.aimAngle != null ? st.aimAngle : 0.8, zScale, true, false);
@@ -2816,18 +2929,30 @@ window.ZS = window.ZS || {};
       }
 
       case 'vulcan_turret': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          break;
+        }
         drawVulcanStatic(ctx, tx, ty, lv, isUnpowered, steelCol, zScale);
         drawVulcanBarrels(ctx, tx, ty, lv, isUnpowered, st.aimAngle != null ? st.aimAngle : 0.8, P, zScale);
         break;
       }
 
       case 'emp_coil': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0)) {
+          break;
+        }
         drawEmpCoilStatic(ctx, tx, ty, lv, isUnpowered, steelCol, maxAccent, zScale);
         drawEmpCoilOrb(ctx, tx, ty, isUnpowered, P, timeSec, zScale);
         break;
       }
 
       case 'wind_turbine': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          break;
+        }
         const wCell = state.terrainGrid && state.terrainGrid[ty] && state.terrainGrid[ty][tx];
         const rotorSpeed = wCell && wCell.kind === 'wind' ? (wCell.tier === 2 ? 3.8 : 3.25) : 2.6;
         const bladeAngle = st.isPreview ? 0.45 + (tx + ty) * 0.4 : timeSec * rotorSpeed + (tx + ty);
@@ -2837,6 +2962,10 @@ window.ZS = window.ZS || {};
       }
 
       case 'battery_bank': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          break;
+        }
         const ratio = st.isPreview ? 0.78 : Math.max(0, Math.min(1, state.powerCap > 0 ? state.power / state.powerCap : 0.78));
         const ledColor = ratio > 0.35 ? P.power : ratio > 0.05 ? P.healthMid : P.danger;
         const hasCharge = ratio > 0.01;
@@ -2845,6 +2974,10 @@ window.ZS = window.ZS || {};
       }
 
       case 'repair_bay': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          break;
+        }
         if (lv <= 1) {
           drawFullStaticStructBody(ctx, id, 1, tx, ty, isUnpowered, false, P, steelCol, maxAccent, zScale);
         } else if (lv === 2) {
@@ -2858,12 +2991,20 @@ window.ZS = window.ZS || {};
       }
 
       case 'boss_trophy': {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          break;
+        }
         drawBossTrophyStatic(ctx, tx, ty, zScale);
         drawBossTrophyOrb(ctx, st, tx, ty, timeSec, zScale);
         break;
       }
 
       default: {
+        if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawStructure &&
+            ZS.MiniatureBg.tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, 0, timeSec)) {
+          break;
+        }
         const defaultSolarOff = id === 'solar_array'
           ? !!(state.isNight || !powered || (st.empStunTimer || 0) > 0)
           : !powered;
