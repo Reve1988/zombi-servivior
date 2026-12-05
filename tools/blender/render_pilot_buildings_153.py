@@ -1280,10 +1280,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1346,7 +1346,15 @@ def main():
             print(f"[PilotBldg] Rendering sniper Lv.{lv} (8 dirs)...", flush=True)
             manifest.update(sniper_builder_153.render_sniper_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-    single_family_modes = ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3")
+    if only_mode == "combat_fix":
+        for lv in (2, 3):
+            print(f"[PilotBldg] Rendering rifle Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(rifle_builder_153.render_rifle_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+        for lv in (2, 3):
+            print(f"[PilotBldg] Rendering shotgun Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(shotgun_builder_153.render_shotgun_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    single_family_modes = ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)

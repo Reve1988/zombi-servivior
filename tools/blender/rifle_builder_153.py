@@ -196,7 +196,7 @@ def add_chibi_soldier(
 
     # Two-handed firearm stance along local +X (y=-0.018 slightly offset for natural right-hand carry)
     wy = -0.018
-    wz = 0.152
+    wz = 0.218 if weapon_kind in ("bunker_rifle", "bunker_heavy_rifle") else 0.152
     p(kit.box(f"{name}_ArmR", (0.082, 0.034, 0.034), (0.045, -0.066, wz), rot=(0.0, 0.12, 0.35), mat=mats["olive_metal"], bevel=0.008, segs=1))
     p(kit.box(f"{name}_ArmL", (0.092, 0.034, 0.034), (0.075, 0.048, wz), rot=(0.0, 0.10, -0.58), mat=mats["olive_metal"], bevel=0.008, segs=1))
     p(kit.box(f"{name}_GloveR", (0.030, 0.028, 0.028), (0.082, wy - 0.010, wz - 0.005), mat=mats["glove_tan"], bevel=0.008, segs=1))
@@ -209,6 +209,23 @@ def add_chibi_soldier(
         p(kit.box(f"{name}_RMag", (0.022, 0.018, 0.048), (0.120, wy, wz - 0.028), rot=(0.0, -0.18, 0.0), mat=mats["dark_steel"], bevel=0.002, segs=1))
         p(kit.box(f"{name}_RGuard", (0.078, 0.024, 0.024), (0.188, wy, wz + 0.010), mat=mats["dark_olive"], bevel=0.004, segs=1))
         p(kit.cyl(f"{name}_RBarrel", r=0.008, depth=0.110, loc=(0.255, wy, wz + 0.012), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["gunmetal"], verts=8))
+
+    elif weapon_kind in ("bunker_rifle", "bunker_heavy_rifle"):
+        is_hvy = (weapon_kind == "bunker_heavy_rifle")
+        p(kit.box(f"{name}_BRStock", (0.062, 0.022, 0.034), (0.044, wy, wz + 0.002), mat=mats["dark_steel"], bevel=0.004, segs=1))
+        p(kit.box(f"{name}_BRRec", (0.095, 0.026, 0.032), (0.115, wy, wz + 0.006), mat=mats["gunmetal"], bevel=0.004, segs=1))
+        p(kit.box(f"{name}_BRMag", (0.022, 0.018, 0.046), (0.125, wy, wz - 0.026), rot=(0.0, -0.16, 0.0), mat=mats["dark_steel"], bevel=0.002, segs=1))
+        p(kit.box(f"{name}_BRGuard", (0.092 if is_hvy else 0.082, 0.024 if is_hvy else 0.022, 0.024 if is_hvy else 0.022), (0.200, wy, wz + 0.008), mat=mats["dark_olive"], bevel=0.004, segs=1))
+        bar_len = 0.240 if is_hvy else 0.220
+        bar_x = 0.200 + 0.040 + bar_len * 0.5
+        p(kit.cyl(f"{name}_BRBar", r=0.0105 if is_hvy else 0.009, depth=bar_len, loc=(bar_x, wy, wz + 0.010), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["gunmetal"], verts=10))
+        fs_x = bar_x + bar_len * 0.5 - 0.032
+        p(kit.box(f"{name}_BRSight", (0.010, 0.008, 0.020), (fs_x, wy, wz + 0.022), mat=mats["gunmetal"], bevel=0.001, segs=1))
+        mz_x = bar_x + bar_len * 0.5 + 0.012
+        if is_hvy:
+            p(kit.box(f"{name}_BRMuz", (0.030, 0.018, 0.018), (mz_x, wy, wz + 0.010), mat=mats["steel_grey"], bevel=0.003, segs=1))
+        else:
+            p(kit.cyl(f"{name}_BRMuz", r=0.012, depth=0.026, loc=(mz_x, wy, wz + 0.010), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["dark_steel"], verts=10))
 
     elif weapon_kind in ("shotgun_pump", "shotgun_drum"):
         p(kit.box(f"{name}_SStock", (0.065, 0.024, 0.036), (0.045, wy, wz), mat=mats["dark_steel"], bevel=0.004, segs=1))
@@ -296,7 +313,8 @@ def render_rifle_level_dirs(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, ou
         # Rotating interior pivot with 2 chibi riflemen elevated above floor deck
         yaw_piv = bpy.data.objects.new("Rfl1YawPivot", None)
         bpy.context.scene.collection.objects.link(yaw_piv)
-        yaw_piv.location = (0.0, 0.0, pad_z + 0.052)
+        z_piv = pad_z + 0.052
+        yaw_piv.location = (0.0, 0.0, z_piv)
         add_chibi_soldier("Rfl1SolA", yaw_piv, (0.065, 0.085, 0.0), "rifle", mats, amber_visor=False, local_yaw=0.0, scale=1.06)
         add_chibi_soldier("Rfl1SolB", yaw_piv, (-0.070, -0.065, 0.0), "rifle", mats, amber_visor=False, local_yaw=-math.pi * 0.5, scale=1.06)
         prefix = "rifle_d"
@@ -304,42 +322,44 @@ def render_rifle_level_dirs(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, ou
     elif lv == 2:
         pad_z = shared.add_foundation_pad(0.98, 0.070, mats, lv=2)
         shared.add_stencil("02", "vert", (-0.04, -0.508, 0.038), mats["stencil_white"])
-        for idx, (bx, by, rz) in enumerate(((-0.39, -0.37, 0.78), (0.39, -0.37, -0.78), (0.39, 0.37, 0.78))):
+        for idx, (bx, by, rz) in enumerate(((-0.39, -0.37, 0.78), (0.39, -0.37, -0.78), (0.39, 0.37, 0.78), (-0.39, 0.37, -0.78))):
             for tier in range(2):
                 shared.add_sandbag(f"Rfl2CorBag_{idx}_{tier}", 0.155, 0.102, 0.046, (bx, by, pad_z + 0.022 + tier * 0.040), rz, mats["sandbag"], 3600 + idx * 9 + tier)
-        kit.cyl("Rfl2TurretRing", r=0.355, depth=0.028, loc=(0.0, 0.0, pad_z + 0.014), mat=mats["dark_steel"], verts=24)
 
-        # Rotating upper concrete pillbox casemate (d0..d7)
+        # Band 1 — Fixed Lower Concrete Wall (pad_z .. pad_z + 0.226)
+        hq_kit._chamfer_prism("Rfl2Skirt", 0.68, 0.68, 0.66, 0.66, 0.072, pad_z, 0.095, mats["olive_metal"], bevel=0.008, segs=2)
+        hq_kit._chamfer_prism("Rfl2LowerHull", 0.66, 0.66, 0.64, 0.64, 0.145, pad_z + 0.068, 0.092, mats["concrete_pad"], bevel=0.012, segs=2)
+        hq_kit._chamfer_prism("Rfl2SillLip", 0.655, 0.655, 0.655, 0.655, 0.016, pad_z + 0.210, 0.094, mats["dark_steel"], bevel=0.004, segs=1)
+        kit.box("Rfl2DoorFrame", (0.19, 0.030, 0.190), (-0.02, -0.326, pad_z + 0.095), mat=mats["dark_steel"], bevel=0.005, segs=1)
+        kit.box("Rfl2DoorLeaf", (0.15, 0.020, 0.166), (-0.02, -0.334, pad_z + 0.090), mat=mats["steel_grey"], bevel=0.004, segs=1)
+        kit.box("Rfl2DoorSlot", (0.062, 0.012, 0.018), (-0.02, -0.342, pad_z + 0.132), mat=mats["dark_steel"], bevel=0.002, segs=1)
+
+        # Band 2 — Deeply Recessed Wrap-Around Firing Slit (pad_z + 0.226 .. pad_z + 0.324)
+        kit.box("Rfl2IntFloor", (0.56, 0.56, 0.020), (0.0, 0.0, pad_z + 0.216), mat=mats["interior_dark"], bevel=0.002, segs=1)
+        kit.box("Rfl2IntCeil", (0.56, 0.56, 0.020), (0.0, 0.0, pad_z + 0.328), mat=mats["interior_dark"], bevel=0.002, segs=1)
+        for px, py in ((-0.258, -0.258), (0.258, -0.258), (0.258, 0.258), (-0.258, 0.258)):
+            kit.box(f"Rfl2Pier_{px:.2f}_{py:.2f}", (0.050, 0.050, 0.108), (px, py, pad_z + 0.275), rot=(0.0, 0.0, math.pi * 0.25), mat=mats["dark_steel"], bevel=0.005, segs=1)
+        kit.box("Rfl2HoodE", (0.042, 0.44, 0.018), (0.324, 0.0, pad_z + 0.320), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.box("Rfl2HoodW", (0.042, 0.44, 0.018), (-0.324, 0.0, pad_z + 0.320), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.box("Rfl2HoodS", (0.44, 0.042, 0.018), (0.0, -0.324, pad_z + 0.320), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.box("Rfl2HoodN", (0.44, 0.042, 0.018), (0.0, 0.324, pad_z + 0.320), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        shared.add_point_light("Rfl2IntPtA", (0.11, -0.11, pad_z + 0.285), color=(1.0, 0.62, 0.20), energy=0.90, radius=0.06)
+        shared.add_point_light("Rfl2IntPtB", (-0.11, 0.11, pad_z + 0.285), color=(1.0, 0.62, 0.20), energy=0.70, radius=0.06)
+
+        # Band 3 — Fixed Upper Concrete Header & Roof (ZERO round objects)
+        hq_kit._chamfer_prism("Rfl2UpperHead", 0.65, 0.65, 0.62, 0.62, 0.042, pad_z + 0.324, 0.090, mats["concrete_pad"], bevel=0.010, segs=2)
+        hq_kit._chamfer_prism("Rfl2RoofCap", 0.56, 0.56, 0.56, 0.56, 0.026, pad_z + 0.362, 0.082, mats["roof_metal"], bevel=0.006, segs=2)
+        kit.box("Rfl2Crate", (0.135, 0.088, 0.048), (-0.08, 0.10, pad_z + 0.412), mat=mats["olive_metal"], bevel=0.005, segs=1)
+        kit.box("Rfl2Hatch", (0.115, 0.105, 0.024), (0.08, -0.06, pad_z + 0.400), mat=mats["steel_grey"], bevel=0.004, segs=1)
+        kit.cyl("Rfl2Whip", r=0.007, depth=0.24, loc=(0.15, 0.14, pad_z + 0.505), mat=mats["steel_grey"], verts=8)
+
+        # Rotating Interior Squad (rifles emerge through active slit)
         yaw_piv = bpy.data.objects.new("Rfl2YawPivot", None)
         bpy.context.scene.collection.objects.link(yaw_piv)
-        yaw_piv.location = (0.0, 0.0, pad_z + 0.022)
-        p = lambda o: parent_obj(o, yaw_piv)
-
-        _chamfer_parented("Rfl2Skirt", 0.65, 0.65, 0.63, 0.63, 0.10, 0.0, 0.095, mats["olive_metal"], yaw_piv, bevel=0.008)
-        _chamfer_parented("Rfl2Hull", 0.63, 0.63, 0.58, 0.58, 0.34, 0.03, 0.092, mats["concrete_pad"], yaw_piv, bevel=0.014)
-        _chamfer_parented("Rfl2Cap", 0.54, 0.54, 0.54, 0.54, 0.036, 0.365, 0.082, mats["roof_metal"], yaw_piv, bevel=0.008)
-
-        # Local -Y chamfered steel door + flanking warm amber slits
-        p(kit.box("Rfl2DoorFrame", (0.20, 0.032, 0.23), (-0.02, -0.305, 0.115), mat=mats["dark_steel"], bevel=0.006, segs=1))
-        p(kit.box("Rfl2DoorLeaf", (0.16, 0.022, 0.20), (-0.02, -0.314, 0.110), mat=mats["steel_grey"], bevel=0.004, segs=1))
-        for sx in (-0.185, 0.145):
-            p(kit.box(f"Rfl2SlitFr_{sx:.2f}", (0.090, 0.026, 0.038), (sx, -0.295, 0.255), mat=mats["dark_steel"], bevel=0.003, segs=1))
-            p(kit.box(f"Rfl2SlitGl_{sx:.2f}", (0.072, 0.014, 0.020), (sx, -0.304, 0.255), mat=mats["amber"], bevel=0.002, segs=1))
-
-        # Local +X wide embrasure bay + warm interior + twin perforated machine guns
-        p(kit.box("Rfl2EmbFrame", (0.036, 0.40, 0.165), (0.305, 0.0, 0.185), mat=mats["dark_steel"], bevel=0.006, segs=1))
-        p(kit.box("Rfl2EmbGlow", (0.016, 0.35, 0.125), (0.312, 0.0, 0.185), mat=mats["amber"], bevel=0.002, segs=1))
-        p(kit.box("Rfl2EmbHood", (0.065, 0.41, 0.024), (0.320, 0.0, 0.270), mat=mats["dark_steel"], bevel=0.004, segs=1))
-        for by in (-0.095, 0.095):
-            p(kit.box(f"Rfl2MgBody_{by:.2f}", (0.12, 0.044, 0.044), (0.315, by, 0.175), mat=mats["gunmetal"], bevel=0.004, segs=1))
-            p(kit.cyl(f"Rfl2MgJacket_{by:.2f}", r=0.018, depth=0.145, loc=(0.405, by, 0.175), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["steel_grey"], verts=10))
-            p(kit.cyl(f"{'Rfl2MgBar'}_{by:.2f}", r=0.009, depth=0.105, loc=(0.505, by, 0.175), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["gunmetal"], verts=8))
-
-        # Rooftop vent, periscope hood, ammo crate & antenna
-        p(kit.cyl("Rfl2Vent", r=0.068, r2=0.055, depth=0.048, loc=(-0.10, -0.04, 0.425), mat=mats["steel_grey"], verts=14))
-        p(kit.box("Rfl2Peri", (0.095, 0.088, 0.055), (0.10, -0.05, 0.422), mat=mats["steel_grey"], bevel=0.006, segs=1))
-        p(kit.box("Rfl2Crate", (0.135, 0.088, 0.056), (-0.06, 0.135, 0.424), mat=mats["olive_metal"], bevel=0.005, segs=1))
-        p(kit.cyl("Rfl2Whip", r=0.008, depth=0.26, loc=(0.14, 0.16, 0.525), mat=mats["steel_grey"], verts=8))
+        z_piv = pad_z + 0.055
+        yaw_piv.location = (0.0, 0.0, z_piv)
+        add_chibi_soldier("Rfl2OpA", yaw_piv, (0.0, -0.088, 0.0), "bunker_rifle", mats, amber_visor=False, scale=0.94)
+        add_chibi_soldier("Rfl2OpB", yaw_piv, (0.0, +0.122, 0.0), "bunker_rifle", mats, amber_visor=False, scale=0.94)
         prefix = "rifle_lv2_d"
 
     else:  # lv == 3
@@ -347,56 +367,64 @@ def render_rifle_level_dirs(lv, setup_sprite_scene_fn, add_shadow_catcher_fn, ou
         shared.add_stencil("03", "vert", (-0.04, -0.518, 0.042), mats["stencil_white"])
         for idx, (bx, by, rz) in enumerate(((-0.39, -0.35, 0.45), (0.35, -0.39, -0.45), (0.39, 0.35, 0.45), (-0.35, 0.39, -0.45))):
             shared.add_sandbag(f"Rfl3CorBag_{idx}", 0.145, 0.095, 0.042, (bx, by, pad_z + 0.020), rz, mats["sandbag"], 3700 + idx * 7)
-        kit.cyl("Rfl3TurretRing", r=0.365, depth=0.028, loc=(0.0, 0.0, pad_z + 0.014), mat=mats["dark_steel"], verts=24)
 
+        # Band 1 — Fixed Heavy Armored Base (pad_z .. pad_z + 0.236)
+        hq_kit._chamfer_prism("Rfl3Plinth", 0.70, 0.70, 0.68, 0.68, 0.065, pad_z, 0.096, mats["dark_steel"], bevel=0.008, segs=2)
+        hq_kit._chamfer_prism("Rfl3LowerHull", 0.68, 0.68, 0.64, 0.64, 0.160, pad_z + 0.060, 0.092, mats["olive_metal"], bevel=0.012, segs=2)
+        hq_kit._chamfer_prism("Rfl3SillLip", 0.665, 0.665, 0.665, 0.665, 0.018, pad_z + 0.218, 0.094, mats["dark_steel"], bevel=0.005, segs=1)
+        kit.box("Rfl3DoorFr", (0.20, 0.032, 0.195), (-0.02, -0.332, pad_z + 0.098), mat=mats["dark_steel"], bevel=0.005, segs=1)
+        kit.box("Rfl3DoorLf", (0.16, 0.020, 0.170), (-0.02, -0.340, pad_z + 0.092), mat=mats["steel_grey"], bevel=0.003, segs=1)
+        for s_rot in (math.pi * 0.25, -math.pi * 0.25):
+            kit.box(f"Rfl3Latch_{s_rot:.2f}", (0.052, 0.010, 0.010), (-0.02, -0.348, pad_z + 0.098), rot=(0.0, s_rot, 0.0), mat=mats["dark_steel"], bevel=0.001, segs=1)
+
+        # Band 2 — Deeply Recessed Armored Firing Slit (pad_z + 0.236 .. pad_z + 0.336)
+        kit.box("Rfl3IntFloor", (0.58, 0.58, 0.020), (0.0, 0.0, pad_z + 0.226), mat=mats["interior_dark"], bevel=0.002, segs=1)
+        kit.box("Rfl3IntCeil", (0.58, 0.58, 0.020), (0.0, 0.0, pad_z + 0.340), mat=mats["interior_dark"], bevel=0.002, segs=1)
+        for px, py in ((-0.265, -0.265), (0.265, -0.265), (0.265, 0.265), (-0.265, 0.265)):
+            rib_ang = math.atan2(py, px)
+            kit.box(f"Rfl3Rib_{px:.2f}_{py:.2f}", (0.052, 0.052, 0.385), (px, py, pad_z + 0.198), rot=(0.0, 0.0, rib_ang), mat=mats["dark_steel"], bevel=0.005, segs=1, taper_top=(0.82, 0.82))
+        kit.box("Rfl3BrowE", (0.048, 0.45, 0.020), (0.330, 0.0, pad_z + 0.332), mat=mats["dark_steel"], bevel=0.004, segs=1)
+        kit.box("Rfl3BrowW", (0.048, 0.45, 0.020), (-0.330, 0.0, pad_z + 0.332), mat=mats["dark_steel"], bevel=0.004, segs=1)
+        kit.box("Rfl3BrowS", (0.45, 0.048, 0.020), (0.0, -0.330, pad_z + 0.332), mat=mats["dark_steel"], bevel=0.004, segs=1)
+        kit.box("Rfl3BrowN", (0.45, 0.048, 0.020), (0.0, 0.330, pad_z + 0.332), mat=mats["dark_steel"], bevel=0.004, segs=1)
+        shared.add_point_light("Rfl3IntPtA", (0.11, -0.11, pad_z + 0.295), color=(1.0, 0.62, 0.20), energy=1.00, radius=0.06)
+        shared.add_point_light("Rfl3IntPtB", (-0.11, 0.11, pad_z + 0.295), color=(1.0, 0.62, 0.20), energy=0.75, radius=0.06)
+
+        # Band 3 — Fixed Armored Roof (ZERO round objects: NO cupola, vent, or spotlight)
+        hq_kit._chamfer_prism("Rfl3UpperHead", 0.65, 0.65, 0.62, 0.62, 0.042, pad_z + 0.336, 0.088, mats["olive_metal"], bevel=0.008, segs=2)
+        hq_kit._chamfer_prism("Rfl3RoofCap", 0.60, 0.60, 0.60, 0.60, 0.026, pad_z + 0.376, 0.084, mats["dark_steel"], bevel=0.006, segs=2)
+        kit.box("Rfl3RoofDeck", (0.48, 0.48, 0.012), (0.0, 0.0, pad_z + 0.406), mat=mats["roof_metal"], bevel=0.002, segs=1)
+        kit.box("Rfl3ParaW", (0.040, 0.40, 0.050), (-0.225, 0.0, pad_z + 0.432), mat=mats["olive_metal"], bevel=0.004, segs=1)
+        kit.box("Rfl3ParaS", (0.40, 0.040, 0.050), (0.0, -0.225, pad_z + 0.432), mat=mats["olive_metal"], bevel=0.004, segs=1)
+        for si, sy in enumerate((-0.12, 0.0, 0.12)):
+            shared.add_sandbag(f"Rfl3RoofBag_{si}", 0.092, 0.120, 0.038, (0.205, sy, pad_z + 0.426), 0.0, mats["sandbag"], 3800 + si * 5)
+        kit.box("Rfl3Hatch", (0.14, 0.13, 0.024), (-0.07, -0.05, pad_z + 0.420), mat=mats["dark_steel"], bevel=0.004, segs=1)
+        kit.box("Rfl3EquipBox", (0.125, 0.086, 0.046), (0.05, 0.09, pad_z + 0.432), mat=mats["olive_metal"], bevel=0.004, segs=1)
+        for ai, (ax, ay, ah) in enumerate(((-0.14, 0.16, 0.22), (-0.08, 0.19, 0.28))):
+            kit.cyl(f"Rfl3Ant_{ai}", r=0.007, depth=ah, loc=(ax, ay, pad_z + 0.410 + ah * 0.5), mat=mats["steel_grey"], verts=8)
+
+        # Rotating Interior Squad (heavy infantry rifles emerge from inside firing slit)
         yaw_piv = bpy.data.objects.new("Rfl3YawPivot", None)
         bpy.context.scene.collection.objects.link(yaw_piv)
-        yaw_piv.location = (0.0, 0.0, pad_z + 0.022)
-        p = lambda o: parent_obj(o, yaw_piv)
-
-        _chamfer_parented("Rfl3Hull", 0.65, 0.65, 0.55, 0.55, 0.40, 0.0, 0.088, mats["olive_metal"], yaw_piv, bevel=0.012)
-        for ang in (math.pi * 0.25, math.pi * 0.75, -math.pi * 0.75, -math.pi * 0.25):
-            rx, ry = math.cos(ang) * 0.395, math.sin(ang) * 0.395
-            p(kit.box(f"Rfl3Rib_{ang:.2f}", (0.068, 0.068, 0.41), (rx, ry, 0.205), rot=(0.0, 0.0, ang), mat=mats["dark_steel"], bevel=0.006, segs=1, taper_top=(0.82, 0.82)))
-
-        # Local -Y 4-spoke vault blast door + wide upper warm amber visor slit
-        p(kit.box("Rfl3DoorFr", (0.20, 0.032, 0.22), (-0.02, -0.310, 0.110), mat=mats["dark_steel"], bevel=0.005, segs=1))
-        p(kit.box("Rfl3DoorLf", (0.16, 0.020, 0.19), (-0.02, -0.318, 0.105), mat=mats["steel_grey"], bevel=0.003, segs=1))
-        p(kit.cyl("Rfl3Wheel", r=0.036, depth=0.014, loc=(-0.02, -0.330, 0.115), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["dark_steel"], verts=12))
-        p(kit.box("Rfl3VisorFr", (0.24, 0.028, 0.056), (-0.02, -0.285, 0.295), mat=mats["dark_steel"], bevel=0.004, segs=1))
-        p(kit.box("Rfl3VisorGl", (0.20, 0.016, 0.032), (-0.02, -0.295, 0.295), mat=mats["amber"], bevel=0.002, segs=1))
-
-        # Local +X stepped 3-port armor mantlet + glowing embrasure + 3 heavy autocannon barrels
-        p(kit.box("Rfl3MantFr", (0.048, 0.42, 0.185), (0.305, 0.0, 0.205), mat=mats["dark_steel"], bevel=0.008, segs=1))
-        p(kit.box("Rfl3MantGl", (0.020, 0.36, 0.130), (0.316, 0.0, 0.205), mat=mats["amber"], bevel=0.002, segs=1))
-        for by in (-0.105, 0.0, 0.105):
-            p(kit.box(f"Rfl3Rec_{by:.2f}", (0.11, 0.044, 0.046), (0.330, by, 0.195), mat=mats["gunmetal"], bevel=0.004, segs=1))
-            p(kit.cyl(f"Rfl3Shroud_{by:.2f}", r=0.020, depth=0.165, loc=(0.435, by, 0.195), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["steel_grey"], verts=12))
-            p(kit.cyl(f"Rfl3Bar_{by:.2f}", r=0.011, depth=0.115, loc=(0.545, by, 0.195), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["gunmetal"], verts=10))
-            p(kit.cyl(f"Rfl3Muz_{by:.2f}", r=0.016, depth=0.028, loc=(0.605, by, 0.195), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["steel_grey"], verts=10))
-
-        # Roof cornice, parapet, cupola, mushroom vent, caged spotlight, twin antennas
-        _chamfer_parented("Rfl3RoofCap", 0.59, 0.59, 0.59, 0.59, 0.036, 0.400, 0.084, mats["dark_steel"], yaw_piv, bevel=0.008)
-        p(kit.box("Rfl3RoofDeck", (0.48, 0.48, 0.014), (0.0, 0.0, 0.438), mat=mats["roof_metal"], bevel=0.002, segs=1))
-        p(kit.box("Rfl3ParaW", (0.042, 0.42, 0.068), (-0.23, 0.0, 0.468), mat=mats["olive_metal"], bevel=0.004, segs=1))
-        p(kit.box("Rfl3ParaS", (0.42, 0.042, 0.068), (0.0, -0.23, 0.468), mat=mats["olive_metal"], bevel=0.004, segs=1))
-        for si, sy in enumerate((-0.12, 0.0, 0.12)):
-            sbg = shared.add_sandbag(f"Rfl3RoofBag_{si}", 0.092, 0.120, 0.038, (0.21, sy, 0.455), 0.0, mats["sandbag"], 3800 + si * 5)
-            sbg.parent = yaw_piv
-        # Commander cupola
-        p(kit.cyl("Rfl3Cupola", r=0.105, r2=0.090, depth=0.078, loc=(-0.09, -0.05, 0.478), mat=mats["olive_metal"], verts=16))
-        p(kit.box("Rfl3CupVisor", (0.045, 0.056, 0.034), (-0.01, -0.05, 0.485), mat=mats["amber"], bevel=0.003, segs=1))
-        p(kit.cyl("Rfl3Vent", r=0.058, r2=0.046, depth=0.042, loc=(0.06, 0.06, 0.460), mat=mats["steel_grey"], verts=14))
-        p(kit.cyl("Rfl3SpotCan", r=0.038, depth=0.052, loc=(0.14, -0.10, 0.475), rot=(0.0, math.pi * 0.42, 0.0), mat=mats["dark_steel"], verts=12))
-        p(kit.cyl("Rfl3SpotLen", r=0.032, depth=0.012, loc=(0.165, -0.10, 0.472), rot=(0.0, math.pi * 0.42, 0.0), mat=mats["amber"], verts=12))
-        for ai, (ax, ay, ah) in enumerate(((-0.14, 0.16, 0.24), (-0.08, 0.19, 0.30))):
-            p(kit.cyl(f"Rfl3Ant_{ai}", r=0.007, depth=ah, loc=(ax, ay, 0.44 + ah * 0.5), mat=mats["steel_grey"], verts=8))
+        z_piv = pad_z + 0.065
+        yaw_piv.location = (0.0, 0.0, z_piv)
+        add_chibi_soldier("Rfl3OpA", yaw_piv, (0.0, -0.088, 0.0), "bunker_heavy_rifle", mats, amber_visor=True, pauldrons=True, scale=0.94)
+        add_chibi_soldier("Rfl3OpB", yaw_piv, (0.0, +0.122, 0.0), "bunker_heavy_rifle", mats, amber_visor=True, pauldrons=True, scale=0.94)
         prefix = "rifle_lv3_d"
 
     add_shadow_catcher_fn(size=2.5)
     out = {}
     for d_idx in range(8):
-        yaw_piv.rotation_euler = (0.0, 0.0, -d_idx * (math.pi * 0.25))
+        ang = -d_idx * (math.pi * 0.25)
+        if lv == 1:
+            yaw_piv.location = (0.0, 0.0, z_piv)
+        else:
+            if lv == 2:
+                fwd_r = 0.145 if (d_idx % 2 == 0) else 0.170
+            else:
+                fwd_r = 0.145 if (d_idx % 2 == 0) else 0.172
+            yaw_piv.location = (math.cos(ang) * fwd_r, math.sin(ang) * fwd_r, z_piv)
+        yaw_piv.rotation_euler = (0.0, 0.0, ang)
         bpy.context.view_layer.update()
         key = f"{prefix}{d_idx}"
         bpy.context.scene.render.filepath = os.path.join(out_dir, f"{key}.webp")
