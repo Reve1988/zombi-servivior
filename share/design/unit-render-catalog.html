@@ -3,15 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <base href="../../" />
   <title>OUTPOST ZERO — 유닛 · 시설 4x 렌더링 도감</title>
   <style>
     :root {
       --bg-page: #0a0f18;
       --bg-panel: #121a27;
       --bg-card: #162030;
-      --bg-stage-ground: #3b3832;
-      --bg-stage-night: #080e1a;
       --bg-stage-sil: #dce3ec;
       --border-soft: rgba(148, 163, 184, 0.22);
       --border-gold: rgba(255, 201, 74, 0.52);
@@ -26,9 +23,7 @@
       --green: #4ade80;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -46,7 +41,6 @@
       font-size: 13px;
     }
 
-    /* Header */
     .catalog-header {
       padding: 20px 28px 16px;
       border-bottom: 1px solid var(--border-soft);
@@ -118,13 +112,11 @@
       color: var(--green);
     }
 
-    /* Sticky Controls */
     .controls-bar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(12, 18, 28, 0.95);
-      backdrop-filter: blur(10px);
+      background: rgba(12, 18, 28, 0.96);
       border-bottom: 1px solid var(--border-soft);
       padding: 12px 28px;
       display: flex;
@@ -160,7 +152,6 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
     .ctrl-btn:hover {
@@ -229,7 +220,6 @@
       cursor: pointer;
     }
 
-    /* Main Grid */
     .catalog-main {
       padding: 22px 28px 60px;
       max-width: 1760px;
@@ -242,6 +232,7 @@
 
     .section-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
@@ -285,13 +276,12 @@
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
 
     .unit-card:hover {
       transform: translateY(-2px);
       border-color: var(--border-gold);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
     }
 
     .unit-card.is-powered {
@@ -300,14 +290,12 @@
 
     .unit-card.is-powered:hover {
       border-color: var(--border-power);
-      box-shadow: 0 10px 26px rgba(94, 242, 255, 0.14);
     }
 
     .unit-card.is-enemy:hover {
       border-color: var(--border-danger);
     }
 
-    /* Card Stage */
     .stage-box {
       position: relative;
       height: 196px;
@@ -318,19 +306,27 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .stage-box.theme-ground {
+    .stage-box.theme-ground,
+    .modal-preview-stage.theme-ground,
+    .sheet-cell-stage.theme-ground {
       background: radial-gradient(circle at 50% 62%, #595348 0%, #3d3932 62%, #292622 100%);
     }
 
-    .stage-box.theme-night {
+    .stage-box.theme-night,
+    .modal-preview-stage.theme-night,
+    .sheet-cell-stage.theme-night {
       background: radial-gradient(circle at 50% 55%, #16233d 0%, #0a1222 70%, #050811 100%);
     }
 
-    .stage-box.theme-sil {
+    .stage-box.theme-sil,
+    .modal-preview-stage.theme-sil,
+    .sheet-cell-stage.theme-sil {
       background: var(--bg-stage-sil);
     }
 
-    .stage-box.theme-checker {
+    .stage-box.theme-checker,
+    .modal-preview-stage.theme-checker,
+    .sheet-cell-stage.theme-checker {
       background-color: #1c2430;
       background-image:
         linear-gradient(45deg, #252f3f 25%, transparent 25%),
@@ -341,27 +337,68 @@
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;
     }
 
-    .stage-canvas, .stage-img {
-      display: block;
-      max-width: none;
+    .sprite-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .stage-img {
+    .unit-sprite {
+      background-repeat: no-repeat;
+      background-size: 800% 300%;
+      image-rendering: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bldg-sprite {
+      display: block;
       object-fit: contain;
       image-rendering: auto;
+      position: relative;
+      z-index: 2;
     }
 
-    .sil-mode .stage-canvas,
-    .sil-mode .stage-img,
-    .theme-sil .stage-canvas,
-    .theme-sil .stage-img {
+    .sil-mode .unit-sprite,
+    .sil-mode .bldg-sprite {
       filter: brightness(0.06) contrast(1.25);
+    }
+
+    .tile-guide-svg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    .tile-guide-hidden .tile-guide-svg {
+      display: none;
+    }
+
+    .ground-load-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(16, 23, 35, 0.92);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ground-load-btn:hover {
+      background: rgba(255, 201, 74, 0.2);
     }
 
     .stage-corner-badge {
       position: absolute;
       top: 8px;
       left: 8px;
+      z-index: 3;
       padding: 3px 8px;
       border-radius: 6px;
       background: rgba(10, 15, 24, 0.82);
@@ -376,6 +413,7 @@
       position: absolute;
       top: 8px;
       right: 8px;
+      z-index: 3;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -393,6 +431,7 @@
       position: absolute;
       bottom: 8px;
       right: 8px;
+      z-index: 3;
       padding: 2px 7px;
       border-radius: 5px;
       background: rgba(10, 15, 24, 0.78);
@@ -401,7 +440,6 @@
       pointer-events: none;
     }
 
-    /* Card Body */
     .card-body {
       padding: 12px 14px 14px;
       display: flex;
@@ -499,7 +537,6 @@
       overflow: hidden;
     }
 
-    /* Empty state */
     .empty-state {
       padding: 48px 20px;
       text-align: center;
@@ -515,7 +552,6 @@
       inset: 0;
       z-index: 100;
       background: rgba(5, 8, 14, 0.82);
-      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -677,14 +713,14 @@
       </div>
       <div>
         <h1>OUTPOST ZERO — 유닛 · 시설 렌더링 도감</h1>
-        <p class="title-sub">4x 슈퍼샘플링 Blender 미니어처 (최대 확대 2.50x 대응) 및 전술 바닥·지하 B1 통합 카탈로그</p>
+        <p class="title-sub">사전 렌더링된 4x Blender WebP 이미지 기반 초경량 뷰어 (실시간 3D 연산 없음 · 즉시 열람 가능)</p>
       </div>
     </div>
 
     <div class="header-metrics">
-      <div id="pill-load-status" class="metric-pill">
-        <span>에셋 로딩:</span>
-        <strong id="val-load-status">0 / 174</strong>
+      <div class="metric-pill ok">
+        <span>렌더링 방식:</span>
+        <strong>WebP + CSS 스프라이트</strong>
       </div>
       <div class="metric-pill">
         <span>기준 배율:</span>
@@ -777,30 +813,22 @@
     </div>
   </div>
 
-  <!-- Game Data & Render Manifests (file:// safe, no ES modules) -->
-  <script src="js/data.js"></script>
-  <script src="js/iso.js"></script>
-  <script src="js/miniature-pilot-map.js"></script>
-  <script src="js/miniature-pilot-terrain.js"></script>
-  <script src="js/miniature-pilot-buildings.js"></script>
-  <script src="js/miniature-pilot-units.js"></script>
-  <script src="js/miniature-bg.js"></script>
-  <script src="js/renderer-core.js"></script>
-  <script src="js/renderer-structures.js"></script>
-  <script src="js/renderer-entities.js"></script>
-  <script src="js/renderer-overlay.js"></script>
-  <script src="js/renderer-underground.js"></script>
+  <!-- Pure Static Data & Manifests Only (no game engine, no canvas loop, no double preload) -->
+  <script src="../../js/data.js"></script>
+  <script src="../../js/miniature-pilot-buildings.js"></script>
+  <script src="../../js/miniature-pilot-units.js"></script>
+  <script src="../../js/miniature-pilot-terrain.js"></script>
 
   <script>
     (function () {
+      const ASSET_PREFIX = '../../';
       const DATA = ZS.DATA;
       const BLDGS = ZS.MINIATURE_PILOT_BUILDINGS || {};
       const TERRAIN = ZS.MINIATURE_PILOT_TERRAIN || {};
       const UNITS = ZS.MINIATURE_PILOT_UNITS || {};
-      const PILOT = ZS.MINIATURE_PILOT || {};
 
       const ui = {
-        tab: 'all',
+        tab: 'core',
         search: '',
         zoom: 1.6,
         dir: 'auto',
@@ -808,72 +836,24 @@
         showGrid: true,
         theme: 'ground',
         variants: {},
+        groundLoaded: false,
         modalEntry: null
       };
 
       const WALK_CYCLE = [0, 1, 2, 1];
       const DIR_NAMES = ['0° 우하', '45° 하', '90° 좌하', '135° 좌', '180° 좌상', '225° 상', '270° 우상', '315° 우'];
 
-      // Image preload pool (never call toDataURL on WebP canvases for strict file:// safety)
-      const imgPool = new Map();
-      let loadTotal = 0;
-      let loadDone = 0;
-      let loadFail = 0;
-
-      function ensureImg(src) {
-        if (!src) return null;
-        if (imgPool.has(src)) return imgPool.get(src);
-        const rec = { img: new Image(), ready: false, failed: false, src };
-        loadTotal += 1;
-        rec.img.onload = () => {
-          if (rec.ready) return;
-          rec.ready = true;
-          loadDone += 1;
-          updateLoadPill();
-        };
-        rec.img.onerror = () => {
-          if (rec.failed) return;
-          rec.failed = true;
-          loadFail += 1;
-          updateLoadPill();
-        };
-        rec.img.src = src;
-        imgPool.set(src, rec);
-        return rec;
-      }
-
-      function updateLoadPill() {
-        const el = document.getElementById('val-load-status');
-        const pill = document.getElementById('pill-load-status');
-        if (!el) return;
-        el.textContent = `${loadDone} / ${loadTotal}` + (loadFail > 0 ? ` (실패 ${loadFail})` : '');
-        if (pill) pill.classList.toggle('ok', loadDone === loadTotal && loadFail === 0 && loadTotal > 0);
-      }
-
-      // Eagerly register all 174 WebP assets for accurate status reporting
-      if (PILOT.ground && PILOT.ground.src) ensureImg(PILOT.ground.src);
-      if (PILOT.backdrops) {
-        if (PILOT.backdrops.day) ensureImg(PILOT.backdrops.day);
-        if (PILOT.backdrops.night) ensureImg(PILOT.backdrops.night);
-      }
-      Object.values(TERRAIN).forEach((m) => ensureImg(m.src));
-      Object.values(BLDGS).forEach((m) => ensureImg(m.src));
-      Object.values(UNITS).forEach((m) => ensureImg(m.src));
-      updateLoadPill();
-
-      // Build unified entries catalog from live manifests + ZS.DATA
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
         { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 8방위 포탑/초소 및 16-마스크 진화형 방벽' },
-        { id: 'infra', title: '본부 · 인프라 · 장식 · 바닥재', note: '19종 · Lv.1~5 사령부, 발전/거주/연구/수리, 장식 및 4종 바닥 타일' },
-        { id: 'terrain', title: '모듈형 지형', note: '35종 · 7264×3832 보드 지면, 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' },
-        { id: 'b1', title: '지하 B1 설비', note: '25종 · 지하 B1 룸 전용 시설 및 가젯' }
+        { id: 'infra', title: '본부 · 인프라 · 장식', note: '15종 · Lv.1~5 사령부, 발전/거주/연구/수리 및 장식' },
+        { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
       ];
 
       function buildEntries() {
         const list = [];
 
-        // 1. Infected (7)
+        // 1. Infected Units (7)
         const zOrder = ['walker', 'runner', 'brute', 'spitter', 'leaper', 'shocker', 'boss'];
         const zNotes = {
           walker: '표준 보행 감염체 · 정면 돌진형 팔 뻗기 실루엣',
@@ -955,7 +935,7 @@
           });
         });
 
-        // 3. HQ + Infra + Decor + Floor Tiles (19)
+        // 3. HQ + Infra + Decor (15)
         const hqVariants = (DATA.HQ_LEVELS || []).map((h) => ({ label: `Lv.${h.level}`, key: `hq_lv${h.level}` }));
         ui.variants['bldg:command_hq'] = 'hq_lv3';
         list.push({
@@ -985,8 +965,8 @@
             id: 'wind_turbine',
             animatedRotor: true,
             variants: [
-              { label: 'Lv.1~2', key: 'wind_f0', rotorPrefix: 'wind_f' },
-              { label: 'Lv.3', key: 'wind_lv3_f0', rotorPrefix: 'wind_lv3_f' }
+              { label: 'Lv.1~2', key: 'wind_f0' },
+              { label: 'Lv.3', key: 'wind_lv3_f0' }
             ],
             def: 'wind_lv3_f0'
           },
@@ -1064,35 +1044,19 @@
           });
         });
 
-        ['asphalt', 'steel_deck', 'lounge_tile', 'hazard_mat'].forEach((fid) => {
-          const item = DATA.ITEMS[fid];
-          if (!item) return;
-          list.push({
-            key: `floor:${fid}`,
-            id: fid,
-            section: 'infra',
-            kind: 'floor',
-            name: item.name,
-            requiresPower: false,
-            desc: item.desc || '',
-            badges: [{ text: '2D 벡터 바닥 타일', cls: '' }, ...(item.cozy ? [{ text: `안락함 +${item.cozy}`, cls: '' }] : [])]
-          });
+        // 4. Modular Terrain (35)
+        list.push({
+          key: 'terrain:ground_board',
+          id: 'ground',
+          section: 'terrain',
+          kind: 'ground_board',
+          name: '전체 보드 지면',
+          requiresPower: false,
+          src: 'assets/miniature/pilot153/ground.webp',
+          desc: '26×26 전장 전체 4x 프리렌더 지면 베이스 (7264×3832 WebP). 클릭 시 지연 로드됩니다.',
+          badges: [{ text: '7264×3832', cls: '' }, { text: '4x Ground', cls: '' }]
         });
 
-        // 4. Modular Terrain (35)
-        if (PILOT.ground) {
-          list.push({
-            key: 'terrain:ground_board',
-            id: 'ground',
-            section: 'terrain',
-            kind: 'ground_board',
-            name: '전체 보드 지면',
-            requiresPower: false,
-            src: PILOT.ground.src,
-            desc: '26×26 전장 전체 4x 프리렌더 지면 베이스 (7264×3832 WebP 직결 블릿).',
-            badges: [{ text: '7264×3832', cls: '' }, { text: '4x Ground', cls: '' }]
-          });
-        }
         Object.keys(TERRAIN).forEach((tKey) => {
           const meta = TERRAIN[tKey];
           const label =
@@ -1113,138 +1077,75 @@
           });
         });
 
-        // 5. B1 Underground Gadgets (25)
-        Object.entries(DATA.ITEMS).forEach(([id, item]) => {
-          if (item.domain !== 'underground' || !id.startsWith('b1_')) return;
-          const badges = [{ text: item.requiredRole ? `룸: ${item.requiredRole}` : 'B1 공용', cls: '' }];
-          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
-          list.push({
-            key: `b1:${id}`,
-            id,
-            section: 'b1',
-            kind: 'b1',
-            name: item.name,
-            requiresPower: !!item.requiresPower,
-            desc: item.desc || '',
-            badges
-          });
-        });
-
         return list;
       }
 
       const ENTRIES = buildEntries();
       const ENTRY_MAP = new Map(ENTRIES.map((e) => [e.key, e]));
 
-      // Render Tabs
       function renderTabs() {
-        const counts = { all: ENTRIES.length };
+        const counts = { core: 0 };
         SECTIONS.forEach((s) => { counts[s.id] = 0; });
-        ENTRIES.forEach((e) => { counts[e.section] += 1; });
+        ENTRIES.forEach((e) => {
+          counts[e.section] += 1;
+          if (e.section !== 'terrain') counts.core += 1;
+        });
 
-        const tabs = [{ id: 'all', title: '전체' }, ...SECTIONS];
-        const group = document.getElementById('tab-group');
-        group.innerHTML = tabs
+        const tabs = [{ id: 'core', title: '유닛 · 전투 · 기지' }, ...SECTIONS];
+        document.getElementById('tab-group').innerHTML = tabs
           .map((t) => `<button class="ctrl-btn ${ui.tab === t.id ? 'active' : ''}" type="button" data-tab="${t.id}">${t.title} (${counts[t.id]})</button>`)
           .join('');
       }
 
-      // Draw helpers
-      function drawIsoTileGuide(ctx, cx, cy, zScale) {
-        const hw = 34 * zScale;
-        const hh = 17 * zScale;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - hh * 2);
-        ctx.lineTo(cx + hw, cy - hh);
-        ctx.lineTo(cx, cy);
-        ctx.lineTo(cx - hw, cy - hh);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawCenteredSprite(canvas, img, sx, sy, sw, sh, logW, logH, originX, originY, zoom, drawGrid, cssW, cssH, forceSilhouette) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-        const w = cssW || canvas.clientWidth || 268;
-        const h = cssH || canvas.clientHeight || 196;
-        const tw = Math.max(1, Math.round(w * dpr));
-        const th = Math.max(1, Math.round(h * dpr));
-        if (canvas.width !== tw || canvas.height !== th) {
-          canvas.width = tw;
-          canvas.height = th;
-        }
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'medium';
-
-        // Keep tallest sprites inside 1.0x view while letting 2.5x showcase crisp 4x pixels
-        const baseScale = Math.min(zoom, (w * 0.88) / Math.max(68, logW) * (zoom / 1.0));
-        const sc = zoom * Math.min(1.0, (h * 0.78) / Math.max(82, logH));
-        const cx = w * 0.5;
-        const baseAnchorY = h * 0.72 + (17 * Math.min(sc, zoom));
-        const anchorY = Math.min(h - 14, Math.max(originY * sc + 10, baseAnchorY));
-
-        if (drawGrid && logW <= 260) {
-          drawIsoTileGuide(ctx, cx, anchorY, sc);
-        }
-
-        if (img && img.complete && img.naturalWidth > 0) {
-          ctx.drawImage(img, sx, sy, sw, sh, cx - originX * sc, anchorY - originY * sc, logW * sc, logH * sc);
-        }
-        canvas.classList.toggle('sil-mode', !!forceSilhouette);
-      }
-
-      function resolveDirIndex(nowMs) {
+      function resolveDirIndex(tickStep) {
         if (ui.dir !== 'auto') return Number(ui.dir) & 7;
-        return Math.floor(nowMs / 750) % 8;
+        return Math.floor(tickStep / 3) % 8;
       }
 
-      function resolveFrameIndex(nowMs) {
+      function resolveFrameIndex(tickStep) {
         if (!ui.anim) return 1;
-        return WALK_CYCLE[Math.floor(nowMs / 170) % 4];
+        return WALK_CYCLE[tickStep % 4];
       }
 
-      function resolveRotorFrame(nowMs) {
+      function resolveRotorFrame(tickStep) {
         if (!ui.anim) return 0;
-        return Math.floor(nowMs / 140) % 4;
+        return tickStep % 4;
       }
 
-      function getActiveSpriteKey(entry, nowMs) {
+      function getActiveSpriteKey(entry, tickStep) {
         if (entry.kind === 'terrain') return entry.id;
         if (entry.animatedRotor) {
           const sel = ui.variants[entry.key] || entry.defaultSpriteKey;
           const prefix = sel.startsWith('wind_lv3') ? 'wind_lv3_f' : 'wind_f';
-          return prefix + resolveRotorFrame(nowMs);
+          return prefix + resolveRotorFrame(tickStep);
         }
         if (entry.rotatable) {
-          return `${entry.prefix}_d${resolveDirIndex(nowMs)}`;
+          return `${entry.prefix}_d${resolveDirIndex(tickStep)}`;
         }
         return ui.variants[entry.key] || entry.defaultSpriteKey;
       }
 
-      function getCardResolutionText(entry, key) {
-        if (entry.kind === 'infected') {
-          const r = imgPool.get(entry.uMeta.src);
-          return r && r.ready ? `셀 ${entry.uMeta.cellW}×${entry.uMeta.cellH} (${r.img.naturalWidth}×${r.img.naturalHeight})` : `셀 ${entry.uMeta.cellW}×${entry.uMeta.cellH}`;
-        }
-        if (entry.kind === 'ground_board') {
-          const r = imgPool.get(entry.src);
-          return r && r.ready ? `${r.img.naturalWidth}×${r.img.naturalHeight}` : '7264×3832';
-        }
-        if (entry.kind === 'floor' || entry.kind === 'b1') return '2D 실시간 벡터';
-        const meta = entry.kind === 'terrain' ? TERRAIN[key] : BLDGS[key];
-        if (!meta) return '';
-        const r = imgPool.get(meta.src);
-        return r && r.ready ? `${r.img.naturalWidth}×${r.img.naturalHeight} (4x)` : `논리 ${meta.logW}×${meta.logH}`;
+      function calcSpriteDisplaySize(logW, logH, zoom, stageH) {
+        const fit = Math.min(1.0, (stageH * 0.78) / Math.max(82, logH));
+        const sc = zoom * fit;
+        return {
+          w: Math.round(logW * sc),
+          h: Math.round(logH * sc),
+          sc
+        };
       }
 
-      function createCardElement(entry) {
+      function isoGuideHtml(sc) {
+        const gw = Math.round(68 * sc);
+        const gh = Math.round(34 * sc);
+        return `<svg class="tile-guide-svg" width="${gw}" height="${gh}" viewBox="0 0 68 34" aria-hidden="true"><polygon points="34,1 67,17 34,33 1,17" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.2" stroke-dasharray="4 3"></polygon></svg>`;
+      }
+
+      function unitBgPos(dir, frame) {
+        return `${((dir / 7) * 100).toFixed(4)}% ${((frame / 2) * 100).toFixed(4)}%`;
+      }
+
+      function createCardElement(entry, tickStep) {
         const card = document.createElement('article');
         card.className = 'unit-card' + (entry.requiresPower ? ' is-powered' : '') + (entry.isEnemy ? ' is-enemy' : '');
         card.dataset.key = entry.key;
@@ -1254,20 +1155,40 @@
           : '';
         const kindLabel =
           entry.kind === 'infected' ? '감염체' :
-          entry.kind === 'floor' ? '바닥재' :
-          entry.kind === 'b1' ? '지하 B1' :
           entry.kind === 'terrain' || entry.kind === 'ground_board' ? '지형' :
           (entry.rotatable ? '8방위 회전' : 'Blender 4x');
 
-        let stageMediaHtml = `<canvas class="stage-canvas" data-entry="${entry.key}"></canvas>`;
-        if (entry.kind === 'floor') {
-          const url = ZS.Renderer && ZS.Renderer.renderItemThumbnail ? ZS.Renderer.renderItemThumbnail(entry.id, 136) : '';
-          stageMediaHtml = `<img class="stage-img" data-entry="${entry.key}" src="${url}" alt="${entry.name}" style="width:120px;height:120px;" />`;
-        } else if (entry.kind === 'b1') {
-          const url = ZS.Renderer && ZS.Renderer.renderB1GadgetThumbnail ? ZS.Renderer.renderB1GadgetThumbnail(entry.id, 136) : '';
-          stageMediaHtml = `<img class="stage-img" data-entry="${entry.key}" src="${url}" alt="${entry.name}" style="width:120px;height:120px;" />`;
+        let stageHtml = '';
+        let resText = '';
+
+        if (entry.kind === 'infected') {
+          const u = entry.uMeta;
+          const sz = calcSpriteDisplaySize(u.logW, u.logH, ui.zoom, 196);
+          const dir = resolveDirIndex(tickStep);
+          const frame = resolveFrameIndex(tickStep);
+          stageHtml = `
+            <div class="sprite-anchor">
+              ${isoGuideHtml(sz.sc)}
+              <div class="unit-sprite" data-unit-entry="${entry.key}" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + u.src}');background-position:${unitBgPos(dir, frame)};"></div>
+            </div>
+          `;
+          resText = `셀 ${u.cellW}×${u.cellH} (4x)`;
         } else if (entry.kind === 'ground_board') {
-          stageMediaHtml = `<img class="stage-img" data-entry="${entry.key}" src="${entry.src}" alt="${entry.name}" style="width:92%;height:88%;" />`;
+          stageHtml = ui.groundLoaded
+            ? `<img class="bldg-sprite" src="${ASSET_PREFIX + entry.src}" alt="${entry.name}" style="max-width:92%;max-height:88%;" />`
+            : `<button class="ground-load-btn" type="button" data-load-ground="1">전체 지면 원본 보기 (7264×3832)</button>`;
+          resText = '7264×3832 (4x)';
+        } else {
+          const skey = getActiveSpriteKey(entry, tickStep);
+          const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+          const sz = calcSpriteDisplaySize(meta.logW, meta.logH, ui.zoom, 196);
+          stageHtml = `
+            <div class="sprite-anchor">
+              ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
+              <img class="bldg-sprite" data-bldg-entry="${entry.key}" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${entry.name}" style="width:${sz.w}px;height:${sz.h}px;" />
+            </div>
+          `;
+          resText = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
         }
 
         const variantHtml = entry.variants
@@ -1281,11 +1202,11 @@
           .join('');
 
         card.innerHTML = `
-          <div class="stage-box theme-${ui.theme}">
-            ${stageMediaHtml}
+          <div class="stage-box theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+            ${stageHtml}
             <span class="stage-corner-badge">${kindLabel}</span>
             ${powerBadgeHtml}
-            <span class="stage-res-badge" data-res-for="${entry.key}">${getCardResolutionText(entry, ui.variants[entry.key] || entry.defaultSpriteKey)}</span>
+            <span class="stage-res-badge">${resText}</span>
           </div>
           <div class="card-body">
             <div class="card-title-row">
@@ -1300,12 +1221,16 @@
         return card;
       }
 
-      const activeCanvases = new Map();
+      let animStep = 0;
 
       function renderCatalog() {
         const q = ui.search.trim().toLowerCase();
         const filtered = ENTRIES.filter((e) => {
-          if (ui.tab !== 'all' && e.section !== ui.tab) return false;
+          if (ui.tab === 'core') {
+            if (e.section === 'terrain') return false;
+          } else if (e.section !== ui.tab) {
+            return false;
+          }
           if (!q) return true;
           return e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || (e.desc || '').toLowerCase().includes(q);
         });
@@ -1313,7 +1238,6 @@
         document.getElementById('val-visible-count').textContent = String(filtered.length);
         const main = document.getElementById('catalog-main');
         main.innerHTML = '';
-        activeCanvases.clear();
 
         if (filtered.length === 0) {
           main.innerHTML = `<div class="empty-state">검색 조건에 해당하는 유닛 또는 시설이 없습니다.</div>`;
@@ -1334,52 +1258,68 @@
           `;
           const grid = document.createElement('div');
           grid.className = 'card-grid';
-          items.forEach((entry) => {
-            const card = createCardElement(entry);
-            grid.appendChild(card);
-            const cv = card.querySelector('canvas.stage-canvas');
-            if (cv) activeCanvases.set(entry.key, { canvas: cv, entry, resEl: card.querySelector('[data-res-for]') });
-          });
+          items.forEach((entry) => grid.appendChild(createCardElement(entry, animStep)));
           secEl.appendChild(grid);
           main.appendChild(secEl);
         });
-
-        syncThemeVisuals();
       }
 
-      function syncThemeVisuals() {
+      function applyCardZoomAndTheme() {
         document.querySelectorAll('.stage-box, .modal-preview-stage, .sheet-cell-stage').forEach((box) => {
-          box.classList.remove('theme-ground', 'theme-night', 'theme-sil', 'theme-checker', 'sil-mode');
+          box.classList.remove('theme-ground', 'theme-night', 'theme-sil', 'theme-checker', 'sil-mode', 'tile-guide-hidden');
           box.classList.add('theme-' + ui.theme);
           if (ui.theme === 'sil') box.classList.add('sil-mode');
+          if (!ui.showGrid) box.classList.add('tile-guide-hidden');
         });
-        const imgScale = (ui.zoom / 1.6).toFixed(2);
-        document.querySelectorAll('.unit-card img.stage-img').forEach((im) => {
-          const key = im.dataset.entry;
-          if (key && key.startsWith('terrain:')) return;
-          im.style.transform = `scale(${imgScale})`;
+
+        document.querySelectorAll('[data-unit-entry]').forEach((el) => {
+          const entry = ENTRY_MAP.get(el.dataset.unitEntry);
+          if (!entry) return;
+          const sz = calcSpriteDisplaySize(entry.uMeta.logW, entry.uMeta.logH, ui.zoom, 196);
+          el.style.width = `${sz.w}px`;
+          el.style.height = `${sz.h}px`;
+        });
+
+        document.querySelectorAll('[data-bldg-entry]').forEach((img) => {
+          const entry = ENTRY_MAP.get(img.dataset.bldgEntry);
+          if (!entry) return;
+          const skey = getActiveSpriteKey(entry, animStep);
+          const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+          if (!meta) return;
+          const sz = calcSpriteDisplaySize(meta.logW, meta.logH, ui.zoom, 196);
+          img.style.width = `${sz.w}px`;
+          img.style.height = `${sz.h}px`;
         });
       }
 
-      // Modal detail sheet viewer
-      function buildSpriteMiniBox(img, sx, sy, sw, sh, logW, logH, originX, originY, label) {
-        const cell = document.createElement('div');
-        cell.className = 'sheet-cell';
-        const stg = document.createElement('div');
-        stg.className = 'sheet-cell-stage theme-' + ui.theme + (ui.theme === 'sil' ? ' sil-mode' : '');
-        const cv = document.createElement('canvas');
-        cv.style.width = '136px';
-        cv.style.height = '112px';
-        stg.appendChild(cv);
-        const lbl = document.createElement('div');
-        lbl.className = 'sheet-cell-label';
-        lbl.textContent = label;
-        cell.appendChild(stg);
-        cell.appendChild(lbl);
-        requestAnimationFrame(() => {
-          drawCenteredSprite(cv, img, sx, sy, sw, sh, logW, logH, originX, originY, 1.05, ui.showGrid, 136, 112, ui.theme === 'sil');
-        });
-        return cell;
+      function buildCssUnitCell(uMeta, dir, frame, label) {
+        const sz = calcSpriteDisplaySize(uMeta.logW, uMeta.logH, 1.05, 112);
+        return `
+          <div class="sheet-cell">
+            <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+              <div class="sprite-anchor">
+                ${isoGuideHtml(sz.sc)}
+                <div class="unit-sprite" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + uMeta.src}');background-position:${unitBgPos(dir, frame)};"></div>
+              </div>
+            </div>
+            <div class="sheet-cell-label">${label}</div>
+          </div>
+        `;
+      }
+
+      function buildImgCell(meta, label) {
+        const sz = calcSpriteDisplaySize(meta.logW, meta.logH, 1.05, 112);
+        return `
+          <div class="sheet-cell">
+            <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+              <div class="sprite-anchor">
+                ${isoGuideHtml(sz.sc)}
+                <img class="bldg-sprite" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${label}" style="width:${sz.w}px;height:${sz.h}px;" />
+              </div>
+            </div>
+            <div class="sheet-cell-label">${label}</div>
+          </div>
+        `;
       }
 
       function openDetailModal(entry) {
@@ -1388,71 +1328,60 @@
         document.getElementById('modal-id').textContent = entry.id;
         const body = document.getElementById('modal-body');
 
-        let previewHtml = `<canvas id="modal-hero-canvas" style="width:100%;height:100%;"></canvas>`;
-        if (entry.kind === 'floor') {
-          const url = ZS.Renderer.renderItemThumbnail(entry.id, 180);
-          previewHtml = `<img class="stage-img" src="${url}" alt="${entry.name}" style="width:170px;height:170px;" />`;
-        } else if (entry.kind === 'b1') {
-          const url = ZS.Renderer.renderB1GadgetThumbnail(entry.id, 180);
-          previewHtml = `<img class="stage-img" src="${url}" alt="${entry.name}" style="width:170px;height:170px;" />`;
-        } else if (entry.kind === 'ground_board') {
-          previewHtml = `<img class="stage-img" src="${entry.src}" alt="${entry.name}" style="max-width:96%;max-height:96%;" />`;
-        }
-
-        const chips = (entry.badges || []).map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`).join('');
-        body.innerHTML = `
-          <div class="modal-hero">
-            <div class="modal-preview-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''}">
-              ${previewHtml}
-              <span class="stage-res-badge" id="modal-hero-res">2.50x 프리뷰</span>
-            </div>
-            <div class="modal-meta">
-              <div class="stat-chips">${chips}</div>
-              <p class="modal-desc">${entry.desc || ''}</p>
-              <div id="modal-extra-stats" class="stat-chips"></div>
-            </div>
-          </div>
-          <div id="modal-sheet-wrap"></div>
-        `;
-
-        const extraEl = document.getElementById('modal-extra-stats');
+        let previewHtml = '';
         if (entry.kind === 'infected') {
-          const rec = ensureImg(entry.uMeta.src);
-          extraEl.innerHTML = `
-            <span class="stat-chip">공격력 ${entry.zDef.damage}</span>
-            <span class="stat-chip">공격속도 ${entry.zDef.attackRate}/s</span>
-            <span class="stat-chip">아틀라스 ${rec && rec.ready ? rec.img.naturalWidth + '×' + rec.img.naturalHeight : '로딩 중'}</span>
+          const u = entry.uMeta;
+          const sz = calcSpriteDisplaySize(u.logW, u.logH, 2.5, 270);
+          previewHtml = `
+            <div class="sprite-anchor">
+              ${isoGuideHtml(sz.sc)}
+              <div id="modal-hero-unit" class="unit-sprite" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + u.src}');background-position:${unitBgPos(resolveDirIndex(animStep), resolveFrameIndex(animStep))};"></div>
+            </div>
+          `;
+        } else if (entry.kind === 'ground_board') {
+          previewHtml = `<img class="bldg-sprite" src="${ASSET_PREFIX + entry.src}" alt="${entry.name}" style="max-width:96%;max-height:96%;" />`;
+        } else {
+          const skey = getActiveSpriteKey(entry, animStep);
+          const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+          const sz = calcSpriteDisplaySize(meta.logW, meta.logH, 2.5, 270);
+          previewHtml = `
+            <div class="sprite-anchor">
+              ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
+              <img id="modal-hero-img" class="bldg-sprite" src="${ASSET_PREFIX + meta.src}" alt="${entry.name}" style="width:${sz.w}px;height:${sz.h}px;" />
+            </div>
           `;
         }
 
-        const wrap = document.getElementById('modal-sheet-wrap');
+        const chips = (entry.badges || []).map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`).join('');
+        let extraHtml = '';
         if (entry.kind === 'infected') {
           const u = entry.uMeta;
-          const rec = ensureImg(u.src);
-          wrap.innerHTML = `<h4 class="sheet-title">8방위 × 3프레임 전체 포즈 시트 (24포즈 · 셀 ${u.cellW}×${u.cellH}px)</h4>`;
-          const grid = document.createElement('div');
-          grid.className = 'sheet-grid';
+          extraHtml = `
+            <span class="stat-chip">공격력 ${entry.zDef.damage}</span>
+            <span class="stat-chip">공격속도 ${entry.zDef.attackRate}/s</span>
+            <span class="stat-chip">아틀라스 ${u.cols * u.cellW}×${u.rows * u.cellH}</span>
+          `;
+        }
+
+        let sheetHtml = '';
+        if (entry.kind === 'infected') {
+          const u = entry.uMeta;
+          const cells = [];
           for (let f = 0; f < 3; f++) {
             for (let d = 0; d < 8; d++) {
-              grid.appendChild(buildSpriteMiniBox(rec.img, d * u.cellW, f * u.cellH, u.cellW, u.cellH, u.logW, u.logH, u.originX, u.originY, `F${f} · ${DIR_NAMES[d]}`));
+              cells.push(buildCssUnitCell(u, d, f, `F${f} · ${DIR_NAMES[d]}`));
             }
           }
-          wrap.appendChild(grid);
+          sheetHtml = `<h4 class="sheet-title">8방위 × 3프레임 전체 포즈 시트 (24포즈 · 셀 ${u.cellW}×${u.cellH}px)</h4><div class="sheet-grid">${cells.join('')}</div>`;
         } else if (entry.rotatable) {
-          wrap.innerHTML = `<h4 class="sheet-title">8방위 전체 회전 시트 (d0 ~ d7)</h4>`;
-          const grid = document.createElement('div');
-          grid.className = 'sheet-grid';
+          const cells = [];
           for (let d = 0; d < 8; d++) {
             const k = `${entry.prefix}_d${d}`;
-            const m = BLDGS[k];
-            const rec = m ? ensureImg(m.src) : null;
-            if (rec) grid.appendChild(buildSpriteMiniBox(rec.img, 0, 0, rec.img.naturalWidth || m.logW * 4, rec.img.naturalHeight || m.logH * 4, m.logW, m.logH, m.originX, m.originY, `d${d} (${DIR_NAMES[d]})`));
+            if (BLDGS[k]) cells.push(buildImgCell(BLDGS[k], `d${d} (${DIR_NAMES[d]})`));
           }
-          wrap.appendChild(grid);
+          sheetHtml = `<h4 class="sheet-title">8방위 전체 회전 시트 (d0 ~ d7)</h4><div class="sheet-grid">${cells.join('')}</div>`;
         } else if (entry.id === 'barricade_wall') {
-          wrap.innerHTML = `<h4 class="sheet-title">진화 단계별 전체 연결 마스크 (Lv.1 / Lv.2 / Lv.3 · m0 ~ m15 · 48종)</h4>`;
-          const grid = document.createElement('div');
-          grid.className = 'sheet-grid';
+          const cells = [];
           [
             { lv: 'Lv.1', p: 'wall_lv1_m' },
             { lv: 'Lv.2', p: 'wall_m' },
@@ -1460,28 +1389,34 @@
           ].forEach((tier) => {
             for (let mask = 0; mask < 16; mask++) {
               const k = `${tier.p}${mask}`;
-              const m = BLDGS[k];
-              const rec = m ? ensureImg(m.src) : null;
-              if (rec) grid.appendChild(buildSpriteMiniBox(rec.img, 0, 0, rec.img.naturalWidth || m.logW * 4, rec.img.naturalHeight || m.logH * 4, m.logW, m.logH, m.originX, m.originY, `${tier.lv} · m${mask}`));
+              if (BLDGS[k]) cells.push(buildImgCell(BLDGS[k], `${tier.lv} · m${mask}`));
             }
           });
-          wrap.appendChild(grid);
+          sheetHtml = `<h4 class="sheet-title">진화 단계별 전체 연결 마스크 (Lv.1 / Lv.2 / Lv.3 · m0 ~ m15 · 48종)</h4><div class="sheet-grid">${cells.join('')}</div>`;
         } else if (entry.variants) {
-          wrap.innerHTML = `<h4 class="sheet-title">단계 · 변형 전체 시트 (${entry.variants.length}종)</h4>`;
-          const grid = document.createElement('div');
-          grid.className = 'sheet-grid';
           const listKeys = entry.id === 'wind_turbine'
             ? ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
             : entry.id === 'tactical_gate'
             ? ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
             : entry.variants.map((v) => v.key);
-          listKeys.forEach((k) => {
-            const m = BLDGS[k];
-            const rec = m ? ensureImg(m.src) : null;
-            if (rec) grid.appendChild(buildSpriteMiniBox(rec.img, 0, 0, rec.img.naturalWidth || m.logW * 4, rec.img.naturalHeight || m.logH * 4, m.logW, m.logH, m.originX, m.originY, k));
-          });
-          wrap.appendChild(grid);
+          const cells = listKeys.filter((k) => BLDGS[k]).map((k) => buildImgCell(BLDGS[k], k));
+          sheetHtml = `<h4 class="sheet-title">단계 · 변형 전체 시트 (${cells.length}종)</h4><div class="sheet-grid">${cells.join('')}</div>`;
         }
+
+        body.innerHTML = `
+          <div class="modal-hero">
+            <div class="modal-preview-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+              ${previewHtml}
+              <span class="stage-res-badge">2.50x 프리뷰</span>
+            </div>
+            <div class="modal-meta">
+              <div class="stat-chips">${chips}</div>
+              <p class="modal-desc">${entry.desc || ''}</p>
+              <div class="stat-chips">${extraHtml}</div>
+            </div>
+          </div>
+          <div id="modal-sheet-wrap">${sheetHtml}</div>
+        `;
 
         document.getElementById('detail-modal').classList.add('open');
       }
@@ -1491,55 +1426,47 @@
         document.getElementById('detail-modal').classList.remove('open');
       }
 
-      // Animation loop redraws live card & modal preview canvases cleanly
-      function tick(nowMs) {
-        const dir = resolveDirIndex(nowMs);
-        const frame = resolveFrameIndex(nowMs);
-        const isSil = ui.theme === 'sil';
+      function updateAnimatedSprites() {
+        if (document.hidden) return;
+        const dir = resolveDirIndex(animStep);
+        const frame = resolveFrameIndex(animStep);
+        const pos = unitBgPos(dir, frame);
 
-        activeCanvases.forEach(({ canvas, entry, resEl }) => {
-          if (entry.kind === 'infected') {
-            const u = entry.uMeta;
-            const rec = ensureImg(u.src);
-            if (rec && rec.ready) {
-              drawCenteredSprite(canvas, rec.img, dir * u.cellW, frame * u.cellH, u.cellW, u.cellH, u.logW, u.logH, u.originX, u.originY, ui.zoom, ui.showGrid, 0, 0, isSil);
-              if (resEl) resEl.textContent = `셀 ${u.cellW}×${u.cellH} (${rec.img.naturalWidth}×${rec.img.naturalHeight})`;
-            }
-          } else {
-            const skey = getActiveSpriteKey(entry, nowMs);
-            const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
-            if (!meta) return;
-            const rec = ensureImg(meta.src);
-            if (rec && rec.ready) {
-              drawCenteredSprite(canvas, rec.img, 0, 0, rec.img.naturalWidth, rec.img.naturalHeight, meta.logW, meta.logH, meta.originX, meta.originY, ui.zoom, ui.showGrid, 0, 0, isSil);
-              if (resEl) resEl.textContent = `${rec.img.naturalWidth}×${rec.img.naturalHeight} (4x)`;
-            }
-          }
+        document.querySelectorAll('[data-unit-entry]').forEach((el) => {
+          if (el.style.backgroundPosition !== pos) el.style.backgroundPosition = pos;
         });
 
-        const modalCanvas = document.getElementById('modal-hero-canvas');
-        if (ui.modalEntry && modalCanvas) {
-          const e = ui.modalEntry;
-          if (e.kind === 'infected') {
-            const u = e.uMeta;
-            const rec = ensureImg(u.src);
-            if (rec && rec.ready) {
-              drawCenteredSprite(modalCanvas, rec.img, dir * u.cellW, frame * u.cellH, u.cellW, u.cellH, u.logW, u.logH, u.originX, u.originY, 2.5, ui.showGrid, 358, 268, isSil);
-            }
-          } else if (e.kind === 'bldg' || e.kind === 'terrain') {
-            const skey = getActiveSpriteKey(e, nowMs);
-            const meta = e.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
-            const rec = meta ? ensureImg(meta.src) : null;
-            if (rec && rec.ready) {
-              drawCenteredSprite(modalCanvas, rec.img, 0, 0, rec.img.naturalWidth, rec.img.naturalHeight, meta.logW, meta.logH, meta.originX, meta.originY, 2.5, ui.showGrid, 358, 268, isSil);
+        document.querySelectorAll('[data-bldg-entry]').forEach((img) => {
+          const entry = ENTRY_MAP.get(img.dataset.bldgEntry);
+          if (!entry || (!entry.rotatable && !entry.animatedRotor)) return;
+          const skey = getActiveSpriteKey(entry, animStep);
+          const meta = BLDGS[skey];
+          if (!meta) return;
+          const target = ASSET_PREFIX + meta.src;
+          if (img.getAttribute('src') !== target) img.setAttribute('src', target);
+        });
+
+        if (ui.modalEntry) {
+          const heroUnit = document.getElementById('modal-hero-unit');
+          if (heroUnit) heroUnit.style.backgroundPosition = pos;
+          const heroImg = document.getElementById('modal-hero-img');
+          if (heroImg && (ui.modalEntry.rotatable || ui.modalEntry.animatedRotor)) {
+            const meta = BLDGS[getActiveSpriteKey(ui.modalEntry, animStep)];
+            if (meta && heroImg.getAttribute('src') !== ASSET_PREFIX + meta.src) {
+              heroImg.setAttribute('src', ASSET_PREFIX + meta.src);
             }
           }
         }
-
-        requestAnimationFrame(tick);
       }
 
-      // Event wiring
+      // Lightweight 220ms tick (~4.5Hz): zero CPU load when paused & fixed dir
+      setInterval(() => {
+        if (!ui.anim && ui.dir !== 'auto') return;
+        animStep += 1;
+        updateAnimatedSprites();
+      }, 220);
+
+      // Events
       document.getElementById('tab-group').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-tab]');
         if (!btn) return;
@@ -1558,11 +1485,12 @@
         if (!btn) return;
         ui.zoom = Number(btn.dataset.zoom) || 1.6;
         document.querySelectorAll('#zoom-group .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        syncThemeVisuals();
+        applyCardZoomAndTheme();
       });
 
       document.getElementById('dir-select').addEventListener('change', (e) => {
         ui.dir = e.target.value;
+        updateAnimatedSprites();
       });
 
       document.getElementById('btn-anim').addEventListener('click', (e) => {
@@ -1571,6 +1499,7 @@
         btn.classList.toggle('active', ui.anim);
         btn.setAttribute('aria-pressed', ui.anim ? 'true' : 'false');
         document.getElementById('lbl-anim').textContent = ui.anim ? '재생 중' : '일시정지';
+        updateAnimatedSprites();
       });
 
       document.getElementById('btn-grid').addEventListener('click', (e) => {
@@ -1578,6 +1507,7 @@
         const btn = e.currentTarget;
         btn.classList.toggle('active', ui.showGrid);
         btn.setAttribute('aria-pressed', ui.showGrid ? 'true' : 'false');
+        applyCardZoomAndTheme();
       });
 
       document.getElementById('theme-group').addEventListener('click', (e) => {
@@ -1585,10 +1515,17 @@
         if (!btn) return;
         ui.theme = btn.dataset.theme;
         document.querySelectorAll('#theme-group .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
-        syncThemeVisuals();
+        applyCardZoomAndTheme();
       });
 
       document.getElementById('catalog-main').addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('[data-load-ground]');
+        if (loadBtn) {
+          e.stopPropagation();
+          ui.groundLoaded = true;
+          renderCatalog();
+          return;
+        }
         const vBtn = e.target.closest('.v-pill');
         if (vBtn) {
           e.stopPropagation();
@@ -1596,6 +1533,20 @@
           ui.variants[entryKey] = vBtn.dataset.vkey;
           const bar = vBtn.closest('.variant-bar');
           if (bar) bar.querySelectorAll('.v-pill').forEach((b) => b.classList.toggle('active', b === vBtn));
+          const card = vBtn.closest('.unit-card');
+          const entry = ENTRY_MAP.get(entryKey);
+          if (card && entry) {
+            const img = card.querySelector('[data-bldg-entry]');
+            const meta = BLDGS[getActiveSpriteKey(entry, animStep)];
+            if (img && meta) {
+              const sz = calcSpriteDisplaySize(meta.logW, meta.logH, ui.zoom, 196);
+              img.setAttribute('src', ASSET_PREFIX + meta.src);
+              img.style.width = `${sz.w}px`;
+              img.style.height = `${sz.h}px`;
+              const resBadge = card.querySelector('.stage-res-badge');
+              if (resBadge) resBadge.textContent = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
+            }
+          }
           return;
         }
         const card = e.target.closest('.unit-card');
@@ -1614,7 +1565,6 @@
 
       renderTabs();
       renderCatalog();
-      requestAnimationFrame(tick);
     })();
   </script>
 </body>
