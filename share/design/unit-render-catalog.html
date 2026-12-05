@@ -1081,7 +1081,7 @@
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
         { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 벙커·초소·감시탑(Lv.1~3), 8방위 포탑 및 16-마스크 진화형 방벽' },
-        { id: 'infra', title: '본부 · 인프라 · 장식', note: '15종 · 지휘본부(Lv.1~5), 발전/배터리(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 수리 및 장식' },
+        { id: 'infra', title: '본부 · 인프라 · 장식', note: '12종 · 지휘본부(Lv.1~5), 발전/배터리(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 수리 및 장식' },
         { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
       ];
 
@@ -1216,7 +1216,7 @@
           });
         });
 
-        // 3. HQ + Infra + Decor (15)
+        // 3. HQ + Infra + Decor (12)
         const hqVariants = normalizeVariants([
           { id: 'hq_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전지휘소', key: 'hq_lv1' },
           { id: 'hq_lv2', label: 'Lv.2', fullLabel: 'Lv.2 전술지휘소', key: 'hq_lv2' },
@@ -1324,13 +1324,10 @@
             ],
             defKey: 'repair_bay'
           },
-          { id: 'gas_heater', defKey: 'gas_heater' },
           { id: 'led_floodlight', defKey: 'led_floodlight' },
           { id: 'urban_planter', defKey: 'urban_planter' },
           { id: 'boss_trophy', defKey: 'boss_trophy' },
-          { id: 'vending_machine', defKey: 'vending_machine' },
-          { id: 'lounge_set', defKey: 'lounge_set' },
-          { id: 'arcade_neon', defKey: 'arcade_neon' }
+          { id: 'lounge_set', defKey: 'lounge_set' }
         ];
 
         infraDefs.forEach((cfg) => {
