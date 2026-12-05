@@ -551,7 +551,7 @@ window.ZS = window.ZS || {};
     const zScale = Iso.cam.zoom;
     const isSil = !!window.ZS_SILHOUETTE_MODE;
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'low';
+    ctx.imageSmoothingQuality = 'medium';
 
     // Optional mild camera shake ONLY on Airstrike, Boss spawn, and HQ hit (#8 + accessibility toggle)
     const shakeActive =
@@ -598,6 +598,8 @@ window.ZS = window.ZS || {};
       bgCache.canvas.height = Math.max(1, Math.round(h * bgDpr));
       const bctx = bgCache.ctx || (bgCache.ctx = bgCache.canvas.getContext('2d'));
       bctx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+      bctx.imageSmoothingEnabled = true;
+      bctx.imageSmoothingQuality = 'medium';
       bctx.clearRect(0, 0, w, h);
       const miniBgImg = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() ? ZS.MiniatureBg.getBackdropImage(isNightBg) : null;
       if (miniBgImg) {
@@ -621,30 +623,63 @@ window.ZS = window.ZS || {};
         (uiState.mode === 'build' || uiState.mode === 'move' || uiState.mode === 'remove')) ||
       uiState.activeSkill === 'airstrike';
 
-    // 2 & 3. World-Baked Static Terrain, Island Slab, Natural Decals, Quarantine Border & Floor Tiles
-    const tc = ensureTerrainCache(N, meta, state, P, isSil);
-    const dstX = (tc.worldMinX - Iso.cam.x) * zScale + w * 0.5;
-    const dstY = (tc.worldMinY - Iso.cam.y) * zScale + h * 0.5;
-    const dstW = tc.worldW * zScale;
-    const dstH = tc.worldH * zScale;
-    const visX0 = Math.max(0, dstX);
-    const visY0 = Math.max(0, dstY);
-    const visX1 = Math.min(w, dstX + dstW);
-    const visY1 = Math.min(h, dstY + dstH);
-    if (visX1 > visX0 && visY1 > visY0) {
-      const invX = tc.canvas.width / dstW;
-      const invY = tc.canvas.height / dstH;
-      ctx.drawImage(
-        tc.canvas,
-        (visX0 - dstX) * invX,
-        (visY0 - dstY) * invY,
-        (visX1 - visX0) * invX,
-        (visY1 - visY0) * invY,
-        visX0,
-        visY0,
-        visX1 - visX0,
-        visY1 - visY0
-      );
+    // 2 & 3. Ground Plane & Surface Floor Tiles (direct native-res blit for Blender ground to avoid cache downsampling)
+    const miniIslandImg = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() ? ZS.MiniatureBg.getIslandImage() : null;
+    if (miniIslandImg) {
+      const worldMinX = -N * (Iso.TILE_W * 0.5) - 24;
+      const worldMinY = -24;
+      const worldW = Math.ceil(N * Iso.TILE_W + 48);
+      const worldH = Math.ceil((N + 0.4) * Iso.TILE_H + 60);
+      const dstX = (worldMinX - Iso.cam.x) * zScale + w * 0.5;
+      const dstY = (worldMinY - Iso.cam.y) * zScale + h * 0.5;
+      const dstW = worldW * zScale;
+      const dstH = worldH * zScale;
+      const visX0 = Math.max(0, dstX);
+      const visY0 = Math.max(0, dstY);
+      const visX1 = Math.min(w, dstX + dstW);
+      const visY1 = Math.min(h, dstY + dstH);
+      if (visX1 > visX0 && visY1 > visY0) {
+        const iw = miniIslandImg.naturalWidth || worldW;
+        const ih = miniIslandImg.naturalHeight || worldH;
+        const invX = iw / dstW;
+        const invY = ih / dstH;
+        ctx.drawImage(
+          miniIslandImg,
+          (visX0 - dstX) * invX,
+          (visY0 - dstY) * invY,
+          (visX1 - visX0) * invX,
+          (visY1 - visY0) * invY,
+          visX0,
+          visY0,
+          visX1 - visX0,
+          visY1 - visY0
+        );
+      }
+    } else {
+      const tc = ensureTerrainCache(N, meta, state, P, isSil);
+      const dstX = (tc.worldMinX - Iso.cam.x) * zScale + w * 0.5;
+      const dstY = (tc.worldMinY - Iso.cam.y) * zScale + h * 0.5;
+      const dstW = tc.worldW * zScale;
+      const dstH = tc.worldH * zScale;
+      const visX0 = Math.max(0, dstX);
+      const visY0 = Math.max(0, dstY);
+      const visX1 = Math.min(w, dstX + dstW);
+      const visY1 = Math.min(h, dstY + dstH);
+      if (visX1 > visX0 && visY1 > visY0) {
+        const invX = tc.canvas.width / dstW;
+        const invY = tc.canvas.height / dstH;
+        ctx.drawImage(
+          tc.canvas,
+          (visX0 - dstX) * invX,
+          (visY0 - dstY) * invY,
+          (visX1 - visX0) * invX,
+          (visY1 - visY0) * invY,
+          visX0,
+          visY0,
+          visX1 - visX0,
+          visY1 - visY0
+        );
+      }
     }
 
     // Apply day warm-afternoon vs night cool-moonlight ambient tint to matte voxel surfaces
@@ -652,6 +687,27 @@ window.ZS = window.ZS || {};
       Iso.setSceneTint('#6F9CE8', 0.085 * state.nightAlpha);
     } else {
       Iso.setSceneTint('#FFE8BA', 0.055);
+    }
+
+    // Crisp live-resolution surface floor tiles when drawing ground directly
+    if (miniIslandImg && state.floorGrid) {
+      const fg = state.floorGrid;
+      const tGridFloor = state.terrainGrid;
+      const fPadX = 64 * zScale;
+      const fPadY = 36 * zScale;
+      for (let y = 0; y < N; y++) {
+        const fRow = fg[y];
+        if (!fRow) continue;
+        const tRow = tGridFloor && tGridFloor[y];
+        for (let x = 0; x < N; x++) {
+          const fid = fRow[x];
+          if (!fid) continue;
+          const tCell = tRow && tRow[x];
+          if (tCell && (tCell.kind === 'rock' || tCell.kind === 'ramp' || tCell.kind === 'plateau')) continue;
+          if (!isGridVisible(x + 0.5, y + 0.5, fPadX, fPadY, fPadY, w, h)) continue;
+          drawFloorTile(ctx, x, y, fid, zScale);
+        }
+      }
     }
 
     // Lightweight edit grid overlay (build/move/remove/airstrike without rebaking terrain)

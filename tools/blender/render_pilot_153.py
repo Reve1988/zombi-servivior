@@ -28,8 +28,8 @@ OUT_DIR = os.path.join(REPO, "assets", "miniature", "pilot153")
 JS_OUT = os.path.join(REPO, "js", "miniature-pilot-map.js")
 ASSET_REL = "assets/miniature/pilot153/"
 
-GROUND_SCALE = 2.0
-SPRITE_SCALE = 2.0
+GROUND_SCALE = 4.0
+SPRITE_SCALE = 4.0
 MASK_RES = 8  # mask pixels per tile
 
 
@@ -438,8 +438,8 @@ def render_backdrops(opts):
         scene = bpy.context.scene
         kit.setup_render(scene, 96)
         scene.render.film_transparent = False
-        scene.render.resolution_x = 1600
-        scene.render.resolution_y = 900
+        scene.render.resolution_x = 2560
+        scene.render.resolution_y = 1440
         mat, nb, bsdf = kit.new_material("Backdrop")
         co = nb.coord("Object")
         mp = nb.new("ShaderNodeMapping")
@@ -465,7 +465,7 @@ def render_backdrops(opts):
         cam.location = (0, 0, 10)
         scene.camera = cam
         scene.view_settings.look = "None"
-        kit.set_output(scene, "WEBP", 82, False)
+        kit.set_output(scene, "WEBP", 88, False)
         path = os.path.join(OUT_DIR, f"backdrop_{key}.webp")
         scene.render.filepath = path
         bpy.ops.render.render(write_still=True)
@@ -528,7 +528,7 @@ def main():
         kit.set_resolution(scene, GROUND_SCALE)
         set_pass(ground, groups, None, sc)
         path = os.path.join(OUT_DIR, "ground.webp")
-        render_to(scene, path, "WEBP", 88)
+        render_to(scene, path, "WEBP", 92)
         ground_entry = {"src": ASSET_REL + "ground.webp", "scale": GROUND_SCALE,
                         "wx": kit.WORLD_MIN_X, "wy": kit.WORLD_MIN_Y, "ww": kit.WORLD_W, "wh": kit.WORLD_H}
     if opts["only"] in (None, "sprites"):

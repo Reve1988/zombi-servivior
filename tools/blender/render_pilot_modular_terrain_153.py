@@ -29,7 +29,7 @@ REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 OUT_DIR = os.path.join(REPO, "assets", "miniature", "pilot153", "terrain")
 JS_OUT = os.path.join(REPO, "js", "miniature-pilot-terrain.js")
 ASSET_REL = "assets/miniature/pilot153/terrain/"
-SPRITE_SCALE = 2
+SPRITE_SCALE = 4
 
 
 def setup_sprite_scene(log_w, log_h, origin_y, samples=96):
@@ -38,7 +38,7 @@ def setup_sprite_scene(log_w, log_h, origin_y, samples=96):
     scene = bpy.context.scene
     kit.setup_render(scene, samples=samples)
     kit.setup_lights(scene)
-    kit.set_output(scene, fmt="WEBP", quality=88, rgba=True)
+    kit.set_output(scene, fmt="WEBP", quality=92, rgba=True)
 
     scene.render.resolution_x = int(log_w * SPRITE_SCALE)
     scene.render.resolution_y = int(log_h * SPRITE_SCALE)

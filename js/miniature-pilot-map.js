@@ -262,7 +262,7 @@ ZS.MINIATURE_PILOT = {
  },
  "ground": {
   "src": "assets/miniature/pilot153/ground.webp",
-  "scale": 2.0,
+  "scale": 4.0,
   "wx": -908.0,
   "wy": -24.0,
   "ww": 1816,

@@ -24,7 +24,7 @@ REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 OUT_DIR = os.path.join(REPO, "assets", "miniature", "pilot153", "units")
 JS_OUT = os.path.join(REPO, "js", "miniature-pilot-units.js")
 ASSET_REL = "assets/miniature/pilot153/units/"
-SPRITE_SCALE = 2  # 2x supersampled WebP RGBA
+SPRITE_SCALE = 4  # 4x supersampled WebP RGBA (crisp at maxZoom 2.50 + HiDPI)
 
 
 SPECS = {
@@ -306,7 +306,7 @@ def render_archetype_sheet(z_type):
     out_path = os.path.join(OUT_DIR, f"{z_type}.webp")
     scene.render.image_settings.file_format = "WEBP"
     scene.render.image_settings.color_mode = "RGBA"
-    scene.render.image_settings.quality = 90
+    scene.render.image_settings.quality = 92
     out_img.filepath_raw = out_path
     out_img.file_format = "WEBP"
     out_img.save()
