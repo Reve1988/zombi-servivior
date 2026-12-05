@@ -22,6 +22,7 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 import miniature_kit as kit  # noqa: E402
+import hq_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -559,89 +560,7 @@ def _add_roof_dish(loc, yaw_rad, mats, scale=1.0):
 
 
 def render_hq_level(lv):
-    log_w, log_h, origin_x, origin_y = 148, 168, 74, 114
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    # Reinforced concrete foundation plinth + corner steps
-    plinth_w = 0.84 + min(0.08, (lv - 1) * 0.02)
-    kit.box("HqFoundation", (plinth_w, plinth_w, 0.065), (0.0, 0.0, 0.032), mat=mats["hesco"], bevel=0.018, segs=2)
-    kit.box("HqBaseSteel", (plinth_w + 0.04, plinth_w + 0.04, 0.028), (0.0, 0.0, 0.014), mat=mats["steel"], bevel=0.008, segs=2)
-
-    # Corner burlap sandbag revetments (more around perimeter at higher tiers)
-    bag_locs = [(-0.34, -0.34), (0.34, -0.34), (0.34, 0.34), (-0.34, 0.34)]
-    for idx, (bx, by) in enumerate(bag_locs):
-        create_sandbag(f"HqCornerBag_{idx}", (0.16, 0.13, 0.065), (bx, by, 0.095), (0.0, 0.0, math.pi * 0.25 * idx), mats["sandbag"], 700 + lv * 31 + idx)
-
-    # Main armored bunker core (scales smoothly Lv1 -> Lv5)
-    core_w = 0.56 + (lv - 1) * 0.038
-    core_d = 0.54 + (lv - 1) * 0.035
-    core_h = 0.30 + (lv - 1) * 0.045
-    kit.box("HqCoreHull", (core_w, core_d, core_h), (0.0, 0.0, 0.065 + core_h * 0.5), mat=mats["olive"], bevel=0.022, segs=2, taper_top=(0.94, 0.94))
-    kit.box("HqCoreRoofPlate", (core_w * 0.96, core_d * 0.96, 0.04), (0.0, 0.0, 0.065 + core_h + 0.015), mat=mats["steel"], bevel=0.010, segs=2)
-
-    # Warm amber command observation slits on front (+X, -Y) bunker faces (zero cyan!)
-    slit_z = 0.065 + core_h * 0.62
-    kit.box("HqSlitFrontX", (0.025, core_d * 0.48, 0.042), (core_w * 0.485, 0.0, slit_z), mat=mats["gunmetal"], bevel=0.004, segs=1)
-    kit.box("HqSlitAmberX", (0.016, core_d * 0.40, 0.024), (core_w * 0.495, 0.0, slit_z), mat=mats["amber"], bevel=0.002, segs=1)
-    kit.box("HqSlitFrontY", (core_w * 0.48, 0.025, 0.042), (0.0, -core_d * 0.485, slit_z), mat=mats["gunmetal"], bevel=0.004, segs=1)
-    kit.box("HqSlitAmberY", (core_w * 0.40, 0.016, 0.024), (0.0, -core_d * 0.495, slit_z), mat=mats["amber"], bevel=0.002, segs=1)
-
-    # Heavy blast entrance frame at front SE (-Y)
-    kit.box("HqDoorFrame", (0.20, 0.04, 0.18), (0.0, -core_d * 0.49, 0.15), mat=mats["steel"], bevel=0.006, segs=2)
-    kit.box("HqDoorTrim", (0.16, 0.02, 0.024), (0.0, -core_d * 0.505, 0.22), mat=mats["hazard"], bevel=0.002, segs=1)
-
-    roof_z = 0.065 + core_h + 0.035
-
-    # Lv1-2 compact field crates / HVAC on roof; Lv3+ upper command superstructure
-    if lv <= 2:
-        kit.box("HqRoofHvac", (0.20, 0.16, 0.08), (-0.08, 0.08, roof_z + 0.04), mat=mats["steel"], bevel=0.008, segs=2)
-        kit.box("HqCrate", (0.14, 0.12, 0.07), (0.12, 0.10, roof_z + 0.035), mat=mats["hesco"], bevel=0.006, segs=2)
-        if lv == 2:
-            _add_roof_dish((0.12, -0.10, roof_z), 0.4, mats, scale=0.9)
-    else:
-        up_w = 0.36 + (lv - 3) * 0.045
-        up_d = 0.34 + (lv - 3) * 0.040
-        up_h = 0.18 + (lv - 3) * 0.040
-        kit.box("HqUpperDeck", (up_w, up_d, up_h), (-0.03, 0.03, roof_z + up_h * 0.5), mat=mats["hesco"], bevel=0.016, segs=2, taper_top=(0.94, 0.94))
-        kit.box("HqUpperCap", (up_w * 0.98, up_d * 0.98, 0.035), (-0.03, 0.03, roof_z + up_h + 0.012), mat=mats["steel"], bevel=0.008, segs=2)
-        up_slit_z = roof_z + up_h * 0.62
-        kit.box("HqUpAmberX", (0.018, up_d * 0.44, 0.022), (-0.03 + up_w * 0.48, 0.03, up_slit_z), mat=mats["amber"], bevel=0.002, segs=1)
-        kit.box("HqUpAmberY", (up_w * 0.44, 0.018, 0.022), (-0.03, 0.03 - up_d * 0.48, up_slit_z), mat=mats["amber"], bevel=0.002, segs=1)
-
-        # Roof autocannon cupola (Lv3+)
-        top_z = roof_z + up_h + 0.03
-        kit.cyl("HqCupolaBase", r=0.11, r2=0.095, depth=0.05, loc=(-0.03, 0.03, top_z + 0.025), mat=mats["gunmetal"], verts=14)
-        kit.box("HqCupolaPod", (0.16, 0.14, 0.09), (-0.03, 0.03, top_z + 0.085), mat=mats["olive"], bevel=0.014, segs=2)
-        for bo in (-0.032, 0.032):
-            kit.cyl(f"HqBarrel_{bo}", r=0.012, depth=0.22, loc=(0.11, 0.03 + bo, top_z + 0.085), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["gunmetal"], verts=10)
-        _add_roof_dish((up_w * 0.34, -up_d * 0.25, roof_z), 0.2, mats, scale=1.05)
-
-    # Corner heavy armor buttresses + steel parapet at Lv4-5
-    if lv >= 4:
-        for sx in (-1.0, 1.0):
-            for sy in (-1.0, 1.0):
-                kit.box(f"HqButtress_{sx}_{sy}", (0.14, 0.14, core_h * 0.85), (sx * core_w * 0.45, sy * core_d * 0.45, 0.065 + core_h * 0.42), mat=mats["steel"], bevel=0.010, segs=2)
-        _add_roof_dish((-0.24, 0.20, roof_z), -0.6, mats, scale=0.95)
-    if lv >= 5:
-        for side_y in (-core_d * 0.47, core_d * 0.47):
-            kit.box(f"HqParapetY_{side_y}", (core_w * 0.96, 0.04, 0.075), (0.0, side_y, roof_z + 0.035), mat=mats["steel"], bevel=0.006, segs=1)
-        for side_x in (-core_w * 0.47, core_w * 0.47):
-            kit.box(f"HqParapetX_{side_x}", (0.04, core_d * 0.96, 0.075), (side_x, 0.0, roof_z + 0.035), mat=mats["steel"], bevel=0.006, segs=1)
-
-    # Main comms mast + amber warning beacon on top (no cyan!)
-    mast_x, mast_y = -core_w * 0.30, core_d * 0.28
-    mast_h = 0.26 + lv * 0.07
-    mast_base = roof_z if lv <= 2 else roof_z + 0.18 + (lv - 3) * 0.04
-    kit.cyl("HqMast", r=0.014, r2=0.009, depth=mast_h, loc=(mast_x, mast_y, mast_base + mast_h * 0.5), mat=mats["steel"], verts=10)
-    kit.cyl("HqBeacon", r=0.024, depth=0.032, loc=(mast_x, mast_y, mast_base + mast_h + 0.014), mat=mats["amber"], verts=12)
-
-    add_shadow_catcher(size=2.8)
-    key = f"hq_lv{lv}"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return hq_builder_153.render_hq_level_detailed(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_tactical_gate(orient):
@@ -1560,9 +1479,16 @@ def main():
             only_mode = argv[idx + 1]
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    manifest = load_existing_manifest() if only_mode in ("step4", "step5", "step7") else {}
+    manifest = load_existing_manifest() if only_mode in ("step4", "step5", "step7", "hq") else {}
+    if only_mode == "hq" and len(manifest) < 120:
+        raise RuntimeError(f"Expected >=120 existing manifest entries for --only hq, found {len(manifest)}")
 
-    if only_mode not in ("step4", "step5", "step7"):
+    if only_mode == "hq":
+        for lv in range(1, 6):
+            print(f"[PilotBldg] Rendering hq_lv{lv}...", flush=True)
+            manifest[f"hq_lv{lv}"] = render_hq_level(lv)
+
+    if only_mode not in ("step4", "step5", "step7", "hq"):
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
             manifest[f"wall_m{mask}"] = render_wall_mask(mask)
@@ -1575,7 +1501,7 @@ def main():
             print(f"[PilotBldg] Rendering missile_d{d}...", flush=True)
             manifest[f"missile_d{d}"] = render_missile_dir(d)
 
-    if only_mode not in ("step5", "step7"):
+    if only_mode not in ("step5", "step7", "hq"):
         for lv in range(1, 6):
             print(f"[PilotBldg] Rendering hq_lv{lv}...", flush=True)
             manifest[f"hq_lv{lv}"] = render_hq_level(lv)

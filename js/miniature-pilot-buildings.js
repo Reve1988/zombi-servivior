@@ -226,38 +226,38 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "hq_lv1": {
     "src": "assets/miniature/pilot153/buildings/hq_lv1.webp",
-    "logW": 148,
-    "logH": 168,
-    "originX": 74,
-    "originY": 114
+    "logW": 130,
+    "logH": 124,
+    "originX": 65,
+    "originY": 98
   },
   "hq_lv2": {
     "src": "assets/miniature/pilot153/buildings/hq_lv2.webp",
-    "logW": 148,
-    "logH": 168,
-    "originX": 74,
-    "originY": 114
+    "logW": 130,
+    "logH": 124,
+    "originX": 65,
+    "originY": 98
   },
   "hq_lv3": {
     "src": "assets/miniature/pilot153/buildings/hq_lv3.webp",
-    "logW": 148,
-    "logH": 168,
-    "originX": 74,
-    "originY": 114
+    "logW": 130,
+    "logH": 124,
+    "originX": 65,
+    "originY": 98
   },
   "hq_lv4": {
     "src": "assets/miniature/pilot153/buildings/hq_lv4.webp",
-    "logW": 148,
-    "logH": 168,
-    "originX": 74,
-    "originY": 114
+    "logW": 130,
+    "logH": 124,
+    "originX": 65,
+    "originY": 98
   },
   "hq_lv5": {
     "src": "assets/miniature/pilot153/buildings/hq_lv5.webp",
-    "logW": 148,
-    "logH": 168,
-    "originX": 74,
-    "originY": 114
+    "logW": 130,
+    "logH": 124,
+    "originX": 65,
+    "originY": 98
   },
   "gate_ns": {
     "src": "assets/miniature/pilot153/buildings/gate_ns.webp",

@@ -395,10 +395,12 @@ ZS.MiniatureBg = (function () {
     if (R && Array.isArray(R.emissiveList)) {
       if (st.id === 'command_hq') {
         const hqLv = Math.max(1, Math.min(5, st.level || (state && state.hqLevel) || 1));
-        const beaconZ = [28, 30, 36, 44, 52][hqLv - 1];
+        const beaconZ = [42, 47, 52, 55, 60][hqLv - 1];
+        const bx = hqLv <= 2 ? tx + 0.27 : tx + 0.29;
+        const by = hqLv <= 2 ? ty + 0.73 : ty + 0.29;
         R.emissiveList.push({
           kind: 'dot',
-          p: ZS.Iso.gridToScreen(tx + 0.35, ty + 0.36, beaconZ),
+          p: ZS.Iso.gridToScreen(bx, by, beaconZ),
           r: 8 * zScale,
           hex: '#F59E0B',
           alpha: 0.18
