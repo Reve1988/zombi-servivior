@@ -348,9 +348,9 @@ ZS.MiniatureBg = (function () {
     }
     if (id === 'battery_bank') return lv <= 1 ? 'battery_lv1' : lv >= 3 ? 'battery_lv3' : 'battery_bank';
     if (id === 'shelter_pod') return 'field_tent_lv3';
-    if (id === 'field_tent') return lv >= 3 ? 'field_tent_lv3' : 'field_tent';
-    if (id === 'supply_workshop') return lv >= 2 ? 'supply_workshop_lv2' : 'supply_workshop';
-    if (id === 'research_lab') return lv >= 2 ? 'research_lab_lv2' : 'research_lab';
+    if (id === 'field_tent') return lv <= 1 ? 'field_tent' : lv === 2 ? 'field_tent_lv2' : lv === 3 ? 'field_tent_lv3' : 'field_tent_lv4';
+    if (id === 'supply_workshop') return lv <= 1 ? 'supply_workshop' : lv === 2 ? 'supply_workshop_lv2' : lv === 3 ? 'supply_workshop_lv3' : 'supply_workshop_lv4';
+    if (id === 'research_lab') return lv <= 1 ? 'research_lab' : lv === 2 ? 'research_lab_lv2' : lv === 3 ? 'research_lab_lv3' : 'research_lab_lv4';
     if (id === 'repair_bay') return lv >= 3 ? 'repair_bay_lv3' : 'repair_bay';
     if (BLENDER_BUILDING_IDS.has(id)) return id;
     return null;

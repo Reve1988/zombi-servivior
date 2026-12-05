@@ -1038,11 +1038,17 @@
         battery_bank: 'Lv.2 군용축전지',
         battery_lv3: 'Lv.3 전력저장소',
         field_tent: 'Lv.1 야전텐트',
+        field_tent_lv2: 'Lv.2 임시막사',
         field_tent_lv3: 'Lv.3 군용막사',
+        field_tent_lv4: 'Lv.4 통합막사',
         supply_workshop: 'Lv.1 임시보급소',
-        supply_workshop_lv2: 'Lv.3 군수보급소',
+        supply_workshop_lv2: 'Lv.2 야전보급소',
+        supply_workshop_lv3: 'Lv.3 군수보급소',
+        supply_workshop_lv4: 'Lv.4 통합보급소',
         research_lab: 'Lv.1 간이연구소',
-        research_lab_lv2: 'Lv.3 군사연구소',
+        research_lab_lv2: 'Lv.2 야전연구소',
+        research_lab_lv3: 'Lv.3 군사연구소',
+        research_lab_lv4: 'Lv.4 첨단국방연구소',
         repair_bay: 'Lv.1~2 정비 베이',
         repair_bay_lv3: 'Lv.3 나노 드론 정비소',
         gate_lv1_ew: 'Lv.1 가로 통문 (EW)',
@@ -1277,9 +1283,9 @@
             overrideDesc: 'Lv.1 야전텐트 → Lv.2 임시막사 → Lv.3 군용막사 → Lv.4 통합막사까지 4단계 진화.',
             variants: [
               { id: 'tent_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전텐트', key: 'field_tent' },
-              { id: 'tent_lv2', label: 'Lv.2', fullLabel: 'Lv.2 임시막사', key: 'field_tent', note: '외형 분리 예정' },
+              { id: 'tent_lv2', label: 'Lv.2', fullLabel: 'Lv.2 임시막사', key: 'field_tent_lv2' },
               { id: 'tent_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군용막사', key: 'field_tent_lv3' },
-              { id: 'tent_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합막사', key: 'field_tent_lv3', note: '외형 분리 예정' }
+              { id: 'tent_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합막사', key: 'field_tent_lv4' }
             ],
             defId: 'tent_lv1',
             defKey: 'field_tent'
@@ -1290,9 +1296,9 @@
             overrideDesc: 'Lv.1 임시보급소 → Lv.2 야전보급소 → Lv.3 군수보급소 → Lv.4 통합보급소까지 4단계 진화.',
             variants: [
               { id: 'supply_lv1', label: 'Lv.1', fullLabel: 'Lv.1 임시보급소', key: 'supply_workshop' },
-              { id: 'supply_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전보급소', key: 'supply_workshop', note: '외형 분리 예정' },
-              { id: 'supply_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군수보급소', key: 'supply_workshop_lv2' },
-              { id: 'supply_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합보급소', key: 'supply_workshop_lv2', note: '외형 분리 예정' }
+              { id: 'supply_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전보급소', key: 'supply_workshop_lv2' },
+              { id: 'supply_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군수보급소', key: 'supply_workshop_lv3' },
+              { id: 'supply_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합보급소', key: 'supply_workshop_lv4' }
             ],
             defId: 'supply_lv1',
             defKey: 'supply_workshop'
@@ -1303,9 +1309,9 @@
             overrideDesc: 'Lv.1 간이연구소 → Lv.2 야전연구소 → Lv.3 군사연구소 → Lv.4 첨단국방연구소까지 4단계 진화.',
             variants: [
               { id: 'lab_lv1', label: 'Lv.1', fullLabel: 'Lv.1 간이연구소', key: 'research_lab' },
-              { id: 'lab_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전연구소', key: 'research_lab', note: '외형 분리 예정' },
-              { id: 'lab_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군사연구소', key: 'research_lab_lv2' },
-              { id: 'lab_lv4', label: 'Lv.4', fullLabel: 'Lv.4 첨단국방연구소', key: 'research_lab_lv2', note: '외형 분리 예정' }
+              { id: 'lab_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전연구소', key: 'research_lab_lv2' },
+              { id: 'lab_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군사연구소', key: 'research_lab_lv3' },
+              { id: 'lab_lv4', label: 'Lv.4', fullLabel: 'Lv.4 첨단국방연구소', key: 'research_lab_lv4' }
             ],
             defId: 'lab_lv1',
             defKey: 'research_lab'

@@ -24,6 +24,10 @@ sys.path.insert(0, SCRIPT_DIR)
 import miniature_kit as kit  # noqa: E402
 import hq_builder_153  # noqa: E402
 import solar_builder_153  # noqa: E402
+import battery_builder_153  # noqa: E402
+import barracks_builder_153  # noqa: E402
+import workshop_builder_153  # noqa: E402
+import lab_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -839,101 +843,43 @@ def render_wind_turbine_frame(f_idx):
 
 
 def render_battery_bank():
-    log_w, log_h, origin_x, origin_y = 120, 124, 60, 78
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("BattPad", (0.82, 0.82, 0.055), (0.0, 0.0, 0.027), mat=mats["hesco"], bevel=0.014, segs=2)
-    for idx, bx in enumerate((-0.17, 0.17)):
-        kit.box(f"BattRack_{idx}", (0.26, 0.56, 0.36), (bx, 0.0, 0.23), mat=mats["steel"], bevel=0.016, segs=2)
-        kit.box(f"BattRoof_{idx}", (0.24, 0.52, 0.03), (bx, 0.0, 0.42), mat=mats["gunmetal"], bevel=0.008, segs=2)
-        kit.box(f"BattMeter_{idx}", (0.02, 0.14, 0.22), (bx + 0.128, -0.10, 0.25), mat=mats["cyan"], bevel=0.003, segs=1)
-        kit.box(f"BattMeterFront_{idx}", (0.14, 0.02, 0.22), (bx, -0.278, 0.25), mat=mats["cyan"], bevel=0.003, segs=1)
-    # Overhead copper busbars linking twin ESS cabinets
-    for by in (-0.16, 0.16):
-        kit.cyl(f"BattBus_{by}", r=0.018, depth=0.38, loc=(0.0, by, 0.45), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["copper"], verts=10)
-
-    add_shadow_catcher(size=2.4)
-    key = "battery_bank"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return battery_builder_153.render_battery_level_detailed(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_field_tent():
-    log_w, log_h, origin_x, origin_y = 124, 124, 62, 78
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
+    return barracks_builder_153.render_barracks_level_detailed(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
-    kit.box("TentPad", (0.84, 0.84, 0.045), (0.0, 0.0, 0.022), mat=mats["hesco"], bevel=0.014, segs=2)
-    # Quonset dome canvas shelter (half-cylinder along Y axis + end caps)
-    kit.cyl("TentArch", r=0.33, r2=0.33, depth=0.66, loc=(-0.03, 0.0, 0.12), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["olive"], verts=18, smooth=True)
-    kit.box("TentBaseWall", (0.64, 0.68, 0.16), (-0.03, 0.0, 0.12), mat=mats["olive"], bevel=0.016, segs=2)
-    # Rib straps + warm amber recessed doorway & side window
-    for ry in (-0.22, 0.0, 0.22):
-        kit.cyl(f"TentRib_{ry}", r=0.338, depth=0.025, loc=(-0.03, ry, 0.12), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["steel"], verts=18)
-    kit.box("TentDoorFrame", (0.20, 0.04, 0.22), (-0.03, -0.345, 0.15), mat=mats["gunmetal"], bevel=0.008, segs=2)
-    kit.box("TentDoorGlow", (0.14, 0.02, 0.17), (-0.03, -0.358, 0.14), mat=mats["amber"], bevel=0.003, segs=1)
-    kit.box("TentWinGlow", (0.02, 0.20, 0.07), (0.295, 0.0, 0.19), mat=mats["amber"], bevel=0.003, segs=1)
-    # Perimeter sandbags & crate outside
-    for k, (bx, by, rz) in enumerate(((-0.37, -0.20, math.pi * 0.5), (-0.37, 0.20, math.pi * 0.5), (0.34, 0.22, math.pi * 0.5))):
-        create_sandbag(f"TentBag_{k}", (0.18, 0.13, 0.068), (bx, by, 0.072), (0.0, 0.0, rz), mats["sandbag"], 1500 + k)
-    kit.box("TentCrate", (0.16, 0.14, 0.11), (0.34, -0.22, 0.10), mat=mats["wood"], bevel=0.008, segs=2)
 
-    add_shadow_catcher(size=2.4)
-    key = "field_tent"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+def render_field_tent_lv2():
+    return barracks_builder_153.render_barracks_level_detailed(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+
+
+def render_field_tent_lv4():
+    return barracks_builder_153.render_barracks_level_detailed(4, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_supply_workshop():
-    log_w, log_h, origin_x, origin_y = 124, 128, 62, 82
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
+    return workshop_builder_153.render_workshop_level_detailed(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
-    kit.box("ShopPad", (0.86, 0.86, 0.050), (0.0, 0.0, 0.025), mat=mats["hesco"], bevel=0.014, segs=2)
-    kit.box("ShopShed", (0.58, 0.54, 0.34), (-0.08, 0.08, 0.22), mat=mats["steel"], bevel=0.016, segs=2)
-    kit.box("ShopRoof", (0.68, 0.64, 0.045), (-0.05, 0.06, 0.415), rot=(0.08, 0.08, 0.0), mat=mats["olive"], bevel=0.010, segs=2)
-    kit.box("ShopShutter", (0.32, 0.04, 0.22), (-0.08, -0.195, 0.16), mat=mats["gunmetal"], bevel=0.006, segs=2)
-    kit.box("ShopHaz", (0.34, 0.025, 0.03), (-0.08, -0.21, 0.28), mat=mats["hazard"], bevel=0.003, segs=1)
-    # Outdoor wood pallet + ammo crates + crane jib
-    kit.box("ShopPallet", (0.26, 0.24, 0.04), (0.27, -0.22, 0.07), mat=mats["wood"], bevel=0.005, segs=1)
-    kit.box("ShopCrate1", (0.18, 0.16, 0.13), (0.27, -0.22, 0.155), mat=mats["olive"], bevel=0.008, segs=2)
-    kit.box("ShopCrate2", (0.14, 0.14, 0.10), (0.27, 0.08, 0.10), mat=mats["wood"], bevel=0.006, segs=2)
 
-    add_shadow_catcher(size=2.5)
-    key = "supply_workshop"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+def render_supply_workshop_lv3():
+    return workshop_builder_153.render_workshop_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+
+
+def render_supply_workshop_lv4():
+    return workshop_builder_153.render_workshop_level_detailed(4, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_research_lab():
-    log_w, log_h, origin_x, origin_y = 124, 132, 62, 84
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
+    return lab_builder_153.render_lab_level_detailed(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
-    kit.box("LabPad", (0.86, 0.86, 0.050), (0.0, 0.0, 0.025), mat=mats["hesco"], bevel=0.014, segs=2)
-    kit.box("LabModule", (0.64, 0.60, 0.36), (0.0, 0.0, 0.23), mat=mats["white_paint"], bevel=0.020, segs=2, taper_top=(0.95, 0.95))
-    kit.box("LabRoofTrim", (0.66, 0.62, 0.045), (0.0, 0.0, 0.425), mat=mats["steel"], bevel=0.010, segs=2)
-    # Violet RP bio-analysis viewports (no cyan!)
-    kit.box("LabWinX", (0.025, 0.32, 0.10), (0.315, 0.0, 0.25), mat=mats["rp_purple"], bevel=0.004, segs=1)
-    kit.box("LabWinY", (0.32, 0.025, 0.10), (0.0, -0.295, 0.25), mat=mats["rp_purple"], bevel=0.004, segs=1)
-    # Roof dome & small telemetry dish
-    kit.cyl("LabDomeBase", r=0.14, r2=0.12, depth=0.05, loc=(-0.10, 0.08, 0.47), mat=mats["gunmetal"], verts=14)
-    kit.cyl("LabDomeGlow", r=0.09, r2=0.05, depth=0.06, loc=(-0.10, 0.08, 0.515), mat=mats["rp_purple"], verts=14)
-    _add_roof_dish((0.16, -0.10, 0.445), 0.3, mats, scale=0.85)
 
-    add_shadow_catcher(size=2.5)
-    key = "research_lab"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+def render_research_lab_lv3():
+    return lab_builder_153.render_lab_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+
+
+def render_research_lab_lv4():
+    return lab_builder_153.render_lab_level_detailed(4, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_repair_bay():
@@ -1268,108 +1214,23 @@ def render_wind_lv3_frame(f_idx):
 
 
 def render_battery_lv1():
-    log_w, log_h, origin_x, origin_y = 120, 124, 60, 78
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("Batt1Pad", (0.68, 0.68, 0.045), (0.0, 0.0, 0.022), mat=mats["hesco"], bevel=0.012, segs=2)
-    kit.box("Batt1Box", (0.38, 0.46, 0.24), (0.0, 0.0, 0.16), mat=mats["steel"], bevel=0.016, segs=2)
-    kit.box("Batt1Cap", (0.34, 0.42, 0.03), (0.0, 0.0, 0.29), mat=mats["gunmetal"], bevel=0.006, segs=1)
-    kit.box("Batt1GlowX", (0.02, 0.18, 0.10), (0.188, 0.0, 0.17), mat=mats["cyan"], bevel=0.003, segs=1)
-    kit.box("Batt1GlowY", (0.18, 0.02, 0.10), (0.0, -0.228, 0.17), mat=mats["cyan"], bevel=0.003, segs=1)
-
-    add_shadow_catcher(size=2.3)
-    key = "battery_lv1"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return battery_builder_153.render_battery_level_detailed(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_battery_lv3():
-    log_w, log_h, origin_x, origin_y = 124, 136, 62, 90
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("Batt3Pad", (0.88, 0.88, 0.06), (0.0, 0.0, 0.03), mat=mats["alloy_dark"], bevel=0.016, segs=2)
-    for k, (bx, by) in enumerate(((-0.20, -0.18), (0.20, -0.18), (0.0, 0.18))):
-        kit.cyl(f"CoreCol_{k}", r=0.14, r2=0.12, depth=0.46, loc=(bx, by, 0.28), mat=mats["steel"], verts=12)
-        kit.cyl(f"CoreGlow_{k}", r=0.15, depth=0.22, loc=(bx, by, 0.28), mat=mats["cyan"], verts=16, smooth=True)
-        kit.cyl(f"CoreCap_{k}", r=0.155, depth=0.05, loc=(bx, by, 0.52), mat=mats["copper"], verts=14)
-    kit.cyl("Batt3CrownRing", r=0.26, depth=0.025, loc=(0.0, 0.0, 0.44), mat=mats["copper"], verts=18)
-
-    add_shadow_catcher(size=2.5)
-    key = "battery_lv3"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return battery_builder_153.render_battery_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_field_tent_lv3():
-    log_w, log_h, origin_x, origin_y = 128, 140, 64, 92
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("BarrackPad", (0.88, 0.88, 0.05), (0.0, 0.0, 0.025), mat=mats["hesco"], bevel=0.014, segs=2)
-    kit.box("BarrackL1", (0.68, 0.62, 0.26), (0.0, 0.0, 0.175), mat=mats["olive"], bevel=0.016, segs=2)
-    kit.box("BarrackL2", (0.58, 0.50, 0.22), (-0.04, 0.04, 0.415), mat=mats["steel"], bevel=0.016, segs=2)
-    kit.box("BarrackRoof", (0.60, 0.52, 0.035), (-0.04, 0.04, 0.54), mat=mats["gunmetal"], bevel=0.008, segs=1)
-    # Warm amber windows (zero cyan!)
-    for lz in (0.19, 0.42):
-        kit.box(f"BarrackWinX_{lz}", (0.02, 0.28, 0.07), (0.335 if lz < 0.3 else 0.245, 0.0, lz), mat=mats["amber"], bevel=0.003, segs=1)
-        kit.box(f"BarrackWinY_{lz}", (0.28, 0.02, 0.07), (0.0, -0.305 if lz < 0.3 else -0.205, lz), mat=mats["amber"], bevel=0.003, segs=1)
-
-    add_shadow_catcher(size=2.5)
-    key = "field_tent_lv3"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return barracks_builder_153.render_barracks_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_supply_workshop_lv2():
-    log_w, log_h, origin_x, origin_y = 128, 136, 64, 88
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("DepotPad", (0.88, 0.88, 0.05), (0.0, 0.0, 0.025), mat=mats["hesco"], bevel=0.014, segs=2)
-    kit.box("DepotHall", (0.70, 0.64, 0.38), (-0.04, 0.04, 0.235), mat=mats["steel"], bevel=0.016, segs=2)
-    kit.box("DepotRoof", (0.74, 0.68, 0.05), (-0.04, 0.04, 0.445), mat=mats["olive"], bevel=0.010, segs=2)
-    kit.box("DepotHvac", (0.24, 0.20, 0.09), (-0.14, 0.14, 0.51), mat=mats["gunmetal"], bevel=0.008, segs=2)
-    for sx in (-0.18, 0.10):
-        kit.box(f"DepotDoor_{sx}", (0.20, 0.03, 0.24), (sx, -0.285, 0.17), mat=mats["gunmetal"], bevel=0.005, segs=1)
-        kit.box(f"DepotHaz_{sx}", (0.22, 0.02, 0.028), (sx, -0.298, 0.30), mat=mats["hazard"], bevel=0.002, segs=1)
-    kit.box("DepotCrate", (0.20, 0.20, 0.16), (0.31, -0.24, 0.13), mat=mats["wood"], bevel=0.008, segs=2)
-
-    add_shadow_catcher(size=2.5)
-    key = "supply_workshop_lv2"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return workshop_builder_153.render_workshop_level_detailed(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_research_lab_lv2():
-    log_w, log_h, origin_x, origin_y = 128, 140, 64, 92
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("Lab2Pad", (0.88, 0.88, 0.05), (0.0, 0.0, 0.025), mat=mats["hesco"], bevel=0.014, segs=2)
-    kit.box("Lab2Base", (0.72, 0.68, 0.34), (0.0, 0.0, 0.22), mat=mats["white_paint"], bevel=0.020, segs=2)
-    kit.box("Lab2Upper", (0.48, 0.44, 0.18), (-0.06, 0.06, 0.46), mat=mats["steel"], bevel=0.014, segs=2)
-    kit.box("Lab2WinX", (0.025, 0.38, 0.11), (0.355, 0.0, 0.24), mat=mats["rp_purple"], bevel=0.004, segs=1)
-    kit.box("Lab2WinY", (0.38, 0.025, 0.11), (0.0, -0.335, 0.24), mat=mats["rp_purple"], bevel=0.004, segs=1)
-    for dy in (-0.10, 0.14):
-        kit.cyl(f"Lab2Dome_{dy}", r=0.10, r2=0.05, depth=0.07, loc=(-0.12, dy, 0.58), mat=mats["rp_purple"], verts=14)
-    _add_roof_dish((0.18, -0.14, 0.39), 0.3, mats, scale=1.15)
-
-    add_shadow_catcher(size=2.5)
-    key = "research_lab_lv2"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return lab_builder_153.render_lab_level_detailed(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_repair_bay_lv3():
@@ -1416,9 +1277,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "battery", "tent", "supply", "lab", "infra4")
     os.makedirs(OUT_DIR, exist_ok=True)
-    manifest = load_existing_manifest() if only_mode in ("step4", "step5", "step7", "hq", "solar") else {}
-    if only_mode in ("hq", "solar") and len(manifest) < 120:
+    manifest = load_existing_manifest() if only_mode in partial_modes else {}
+    if only_mode in ("hq", "solar", "battery", "tent", "supply", "lab", "infra4") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1431,7 +1293,43 @@ def main():
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
 
-    if only_mode not in ("step4", "step5", "step7", "hq", "solar"):
+    if only_mode in ("battery", "infra4"):
+        for key, fn in (("battery_lv1", render_battery_lv1), ("battery_bank", render_battery_bank), ("battery_lv3", render_battery_lv3)):
+            print(f"[PilotBldg] Rendering {key}...", flush=True)
+            manifest[key] = fn()
+
+    if only_mode in ("tent", "infra4"):
+        for key, fn in (
+            ("field_tent", render_field_tent),
+            ("field_tent_lv2", render_field_tent_lv2),
+            ("field_tent_lv3", render_field_tent_lv3),
+            ("field_tent_lv4", render_field_tent_lv4),
+        ):
+            print(f"[PilotBldg] Rendering {key}...", flush=True)
+            manifest[key] = fn()
+
+    if only_mode in ("supply", "infra4"):
+        for key, fn in (
+            ("supply_workshop", render_supply_workshop),
+            ("supply_workshop_lv2", render_supply_workshop_lv2),
+            ("supply_workshop_lv3", render_supply_workshop_lv3),
+            ("supply_workshop_lv4", render_supply_workshop_lv4),
+        ):
+            print(f"[PilotBldg] Rendering {key}...", flush=True)
+            manifest[key] = fn()
+
+    if only_mode in ("lab", "infra4"):
+        for key, fn in (
+            ("research_lab", render_research_lab),
+            ("research_lab_lv2", render_research_lab_lv2),
+            ("research_lab_lv3", render_research_lab_lv3),
+            ("research_lab_lv4", render_research_lab_lv4),
+        ):
+            print(f"[PilotBldg] Rendering {key}...", flush=True)
+            manifest[key] = fn()
+
+    single_family_modes = ("hq", "solar", "battery", "tent", "supply", "lab", "infra4")
+    if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
             manifest[f"wall_m{mask}"] = render_wall_mask(mask)
@@ -1444,7 +1342,7 @@ def main():
             print(f"[PilotBldg] Rendering missile_d{d}...", flush=True)
             manifest[f"missile_d{d}"] = render_missile_dir(d)
 
-    if only_mode not in ("step5", "step7", "hq", "solar"):
+    if only_mode not in ("step5", "step7") + single_family_modes:
         for lv in range(1, 6):
             print(f"[PilotBldg] Rendering hq_lv{lv}...", flush=True)
             manifest[f"hq_lv{lv}"] = render_hq_level(lv)
@@ -1474,7 +1372,7 @@ def main():
         print("[PilotBldg] Rendering solar_array...", flush=True)
         manifest["solar_array"] = render_solar_array()
 
-    if only_mode in (None, "step5") and only_mode not in ("hq", "solar"):
+    if only_mode in (None, "step5") and only_mode not in single_family_modes:
         for f_idx in range(4):
             print(f"[PilotBldg] Rendering wind_f{f_idx}...", flush=True)
             manifest[f"wind_f{f_idx}"] = render_wind_turbine_frame(f_idx)
@@ -1496,7 +1394,7 @@ def main():
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
 
-    if only_mode in (None, "step7") and only_mode not in ("hq", "solar"):
+    if only_mode in (None, "step7") and only_mode not in single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_lv1_m{mask}...", flush=True)
             manifest[f"wall_lv1_m{mask}"] = render_wall_lv1_mask(mask)
@@ -1520,9 +1418,15 @@ def main():
             ("solar_lv3", render_solar_lv3),
             ("battery_lv1", render_battery_lv1),
             ("battery_lv3", render_battery_lv3),
+            ("field_tent_lv2", render_field_tent_lv2),
             ("field_tent_lv3", render_field_tent_lv3),
+            ("field_tent_lv4", render_field_tent_lv4),
             ("supply_workshop_lv2", render_supply_workshop_lv2),
+            ("supply_workshop_lv3", render_supply_workshop_lv3),
+            ("supply_workshop_lv4", render_supply_workshop_lv4),
             ("research_lab_lv2", render_research_lab_lv2),
+            ("research_lab_lv3", render_research_lab_lv3),
+            ("research_lab_lv4", render_research_lab_lv4),
             ("repair_bay_lv3", render_repair_bay_lv3),
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)

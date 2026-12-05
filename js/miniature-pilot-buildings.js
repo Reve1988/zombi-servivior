@@ -492,31 +492,31 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "battery_bank": {
     "src": "assets/miniature/pilot153/buildings/battery_bank.webp",
-    "logW": 120,
-    "logH": 124,
-    "originX": 60,
-    "originY": 78
+    "logW": 124,
+    "logH": 102,
+    "originX": 62,
+    "originY": 74
   },
   "field_tent": {
     "src": "assets/miniature/pilot153/buildings/field_tent.webp",
-    "logW": 124,
-    "logH": 124,
-    "originX": 62,
-    "originY": 78
+    "logW": 128,
+    "logH": 128,
+    "originX": 64,
+    "originY": 100
   },
   "supply_workshop": {
     "src": "assets/miniature/pilot153/buildings/supply_workshop.webp",
-    "logW": 124,
+    "logW": 128,
     "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "originX": 64,
+    "originY": 100
   },
   "research_lab": {
     "src": "assets/miniature/pilot153/buildings/research_lab.webp",
-    "logW": 124,
+    "logW": 128,
     "logH": 132,
-    "originX": 62,
-    "originY": 84
+    "originX": 64,
+    "originY": 104
   },
   "repair_bay": {
     "src": "assets/miniature/pilot153/buildings/repair_bay.webp",
@@ -870,38 +870,38 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "battery_lv1": {
     "src": "assets/miniature/pilot153/buildings/battery_lv1.webp",
-    "logW": 120,
-    "logH": 124,
-    "originX": 60,
-    "originY": 78
+    "logW": 124,
+    "logH": 102,
+    "originX": 62,
+    "originY": 74
   },
   "battery_lv3": {
     "src": "assets/miniature/pilot153/buildings/battery_lv3.webp",
     "logW": 124,
-    "logH": 136,
+    "logH": 102,
     "originX": 62,
-    "originY": 90
+    "originY": 74
   },
   "field_tent_lv3": {
     "src": "assets/miniature/pilot153/buildings/field_tent_lv3.webp",
     "logW": 128,
-    "logH": 140,
+    "logH": 128,
     "originX": 64,
-    "originY": 92
+    "originY": 100
   },
   "supply_workshop_lv2": {
     "src": "assets/miniature/pilot153/buildings/supply_workshop_lv2.webp",
     "logW": 128,
-    "logH": 136,
+    "logH": 128,
     "originX": 64,
-    "originY": 88
+    "originY": 100
   },
   "research_lab_lv2": {
     "src": "assets/miniature/pilot153/buildings/research_lab_lv2.webp",
     "logW": 128,
-    "logH": 140,
+    "logH": 132,
     "originX": 64,
-    "originY": 92
+    "originY": 104
   },
   "repair_bay_lv3": {
     "src": "assets/miniature/pilot153/buildings/repair_bay_lv3.webp",
@@ -909,5 +909,47 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 140,
     "originX": 64,
     "originY": 92
+  },
+  "field_tent_lv2": {
+    "src": "assets/miniature/pilot153/buildings/field_tent_lv2.webp",
+    "logW": 128,
+    "logH": 128,
+    "originX": 64,
+    "originY": 100
+  },
+  "field_tent_lv4": {
+    "src": "assets/miniature/pilot153/buildings/field_tent_lv4.webp",
+    "logW": 128,
+    "logH": 128,
+    "originX": 64,
+    "originY": 100
+  },
+  "supply_workshop_lv3": {
+    "src": "assets/miniature/pilot153/buildings/supply_workshop_lv3.webp",
+    "logW": 128,
+    "logH": 128,
+    "originX": 64,
+    "originY": 100
+  },
+  "supply_workshop_lv4": {
+    "src": "assets/miniature/pilot153/buildings/supply_workshop_lv4.webp",
+    "logW": 128,
+    "logH": 128,
+    "originX": 64,
+    "originY": 100
+  },
+  "research_lab_lv3": {
+    "src": "assets/miniature/pilot153/buildings/research_lab_lv3.webp",
+    "logW": 128,
+    "logH": 132,
+    "originX": 64,
+    "originY": 104
+  },
+  "research_lab_lv4": {
+    "src": "assets/miniature/pilot153/buildings/research_lab_lv4.webp",
+    "logW": 128,
+    "logH": 132,
+    "originX": 64,
+    "originY": 104
   }
 };
