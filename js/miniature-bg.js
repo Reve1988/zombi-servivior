@@ -343,7 +343,7 @@ ZS.MiniatureBg = (function () {
       const wCell = state && state.terrainGrid && state.terrainGrid[ty] && state.terrainGrid[ty][tx];
       const speed = wCell && wCell.kind === 'wind' ? (wCell.tier === 2 ? 7.5 : 6.0) : 4.2;
       const phase = st.isPreview ? 0 : Math.floor(((timeSec || 0) * speed + tx + ty) % 4);
-      const prefix = lv >= 3 ? 'wind_lv3_f' : 'wind_f';
+      const prefix = lv <= 1 ? 'wind_f' : lv === 2 ? 'wind_lv2_f' : 'wind_lv3_f';
       return prefix + (((phase % 4) + 4) % 4);
     }
     if (id === 'battery_bank') return lv <= 1 ? 'battery_lv1' : lv >= 3 ? 'battery_lv3' : 'battery_bank';

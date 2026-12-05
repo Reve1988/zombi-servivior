@@ -31,6 +31,7 @@ import lab_builder_153  # noqa: E402
 import rifle_builder_153  # noqa: E402
 import shotgun_builder_153  # noqa: E402
 import sniper_builder_153  # noqa: E402
+import wind_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -1280,10 +1281,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1295,6 +1296,11 @@ def main():
         for key, fn in (("solar_lv1", render_solar_lv1), ("solar_array", render_solar_array), ("solar_lv3", render_solar_lv3)):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
+
+    if only_mode == "wind":
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering wind Lv.{lv} (4 frames)...", flush=True)
+            manifest.update(wind_builder_153.render_wind_level_frames(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
     if only_mode in ("battery", "infra4"):
         for key, fn in (("battery_lv1", render_battery_lv1), ("battery_bank", render_battery_bank), ("battery_lv3", render_battery_lv3)):
@@ -1354,7 +1360,7 @@ def main():
             print(f"[PilotBldg] Rendering shotgun Lv.{lv} (8 dirs)...", flush=True)
             manifest.update(shotgun_builder_153.render_shotgun_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-    single_family_modes = ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
+    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
@@ -1395,9 +1401,9 @@ def main():
         manifest["solar_array"] = render_solar_array()
 
     if only_mode in (None, "step5") and only_mode not in single_family_modes:
-        for f_idx in range(4):
-            print(f"[PilotBldg] Rendering wind_f{f_idx}...", flush=True)
-            manifest[f"wind_f{f_idx}"] = render_wind_turbine_frame(f_idx)
+        for lv in (1, 2):
+            print(f"[PilotBldg] Rendering wind Lv.{lv} (4 frames)...", flush=True)
+            manifest.update(wind_builder_153.render_wind_level_frames(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
         for key, fn in (
             ("battery_bank", render_battery_bank),
@@ -1431,9 +1437,8 @@ def main():
             print(f"[PilotBldg] Rendering gate_lv3_{orient}...", flush=True)
             manifest[f"gate_lv3_{orient}"] = render_gate_lv3(orient)
 
-        for f_idx in range(4):
-            print(f"[PilotBldg] Rendering wind_lv3_f{f_idx}...", flush=True)
-            manifest[f"wind_lv3_f{f_idx}"] = render_wind_lv3_frame(f_idx)
+        print("[PilotBldg] Rendering wind Lv.3 (4 frames)...", flush=True)
+        manifest.update(wind_builder_153.render_wind_level_frames(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
         for key, fn in (
             ("solar_lv1", render_solar_lv1),

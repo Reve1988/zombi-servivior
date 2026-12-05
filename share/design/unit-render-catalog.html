@@ -1026,14 +1026,18 @@
         solar_lv1: 'Lv.1 소형 태양광 발전기',
         solar_array: 'Lv.2 중형 태양광 발전기',
         solar_lv3: 'Lv.3 대형 태양광 발전기',
-        wind_f0: 'Lv.1~2 소형/중형 · 로터 F0',
-        wind_f1: 'Lv.1~2 소형/중형 · 로터 F1',
-        wind_f2: 'Lv.1~2 소형/중형 · 로터 F2',
-        wind_f3: 'Lv.1~2 소형/중형 · 로터 F3',
-        wind_lv3_f0: 'Lv.3 대형 · 로터 F0',
-        wind_lv3_f1: 'Lv.3 대형 · 로터 F1',
-        wind_lv3_f2: 'Lv.3 대형 · 로터 F2',
-        wind_lv3_f3: 'Lv.3 대형 · 로터 F3',
+        wind_f0: 'Lv.1 소형 풍력 발전기 · F0',
+        wind_f1: 'Lv.1 소형 풍력 발전기 · F1',
+        wind_f2: 'Lv.1 소형 풍력 발전기 · F2',
+        wind_f3: 'Lv.1 소형 풍력 발전기 · F3',
+        wind_lv2_f0: 'Lv.2 중형 풍력 발전기 · F0',
+        wind_lv2_f1: 'Lv.2 중형 풍력 발전기 · F1',
+        wind_lv2_f2: 'Lv.2 중형 풍력 발전기 · F2',
+        wind_lv2_f3: 'Lv.2 중형 풍력 발전기 · F3',
+        wind_lv3_f0: 'Lv.3 대형 풍력 발전기 · F0',
+        wind_lv3_f1: 'Lv.3 대형 풍력 발전기 · F1',
+        wind_lv3_f2: 'Lv.3 대형 풍력 발전기 · F2',
+        wind_lv3_f3: 'Lv.3 대형 풍력 발전기 · F3',
         battery_lv1: 'Lv.1 야전축전지',
         battery_bank: 'Lv.2 군용축전지',
         battery_lv3: 'Lv.3 전력저장소',
@@ -1277,7 +1281,7 @@
             animatedRotor: true,
             variants: [
               { id: 'wind_lv1', label: 'Lv.1', fullLabel: 'Lv.1 소형 풍력 발전기', key: 'wind_f0' },
-              { id: 'wind_lv2', label: 'Lv.2', fullLabel: 'Lv.2 중형 풍력 발전기', key: 'wind_f0', note: '외형 분리 예정' },
+              { id: 'wind_lv2', label: 'Lv.2', fullLabel: 'Lv.2 중형 풍력 발전기', key: 'wind_lv2_f0' },
               { id: 'wind_lv3', label: 'Lv.3', fullLabel: 'Lv.3 대형 풍력 발전기', key: 'wind_lv3_f0' }
             ],
             defId: 'wind_lv3',
@@ -1477,7 +1481,7 @@
         const selV = getSelectedVariant(entry);
         if (entry.animatedRotor) {
           const baseKey = selV ? selV.key : entry.defaultSpriteKey;
-          const prefix = baseKey.startsWith('wind_lv3') ? 'wind_lv3_f' : 'wind_f';
+          const prefix = baseKey.startsWith('wind_lv3') ? 'wind_lv3_f' : baseKey.startsWith('wind_lv2') ? 'wind_lv2_f' : 'wind_f';
           return prefix + resolveRotorFrame(tickStep);
         }
         if (entry.rotatable) {
@@ -1537,7 +1541,7 @@
         if (entry.rotatable && entry.variants) return `단계 · 회전 시트 보기 (${entry.variants.length}종 · 8방위)`;
         if (entry.rotatable) return '8방위 회전 시트 보기';
         if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
-        if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 8프레임)';
+        if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 12프레임)';
         if (entry.id === 'tactical_gate') return '단계 · 방향 시트 크게 보기 (6종)';
         if (entry.variants) return `단계 · 변형 시트 크게 보기 (${entry.variants.length}종)`;
         return '';
@@ -2089,7 +2093,7 @@
           const isStages = ui.windFilter !== 'frames';
           const items = (isStages
             ? entry.variants
-            : ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
+            : ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv2_f0', 'wind_lv2_f1', 'wind_lv2_f2', 'wind_lv2_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
                 .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }))
           ).filter((it) => BLDGS[it.key]);
           const maxLogW = Math.max(...items.map((it) => BLDGS[it.key].logW));
@@ -2100,12 +2104,12 @@
           const windFilterBtnsHtml = `
             <div class="btn-seg" role="group" aria-label="풍력발전기 시트 보기">
               <button class="ctrl-btn ${isStages ? 'active' : ''}" type="button" data-wind-filter="stages">단계 비교 (3종)</button>
-              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-wind-filter="frames">로터 프레임 (8종)</button>
+              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-wind-filter="frames">로터 프레임 (12종)</button>
             </div>
           `;
           sheetHtml = `
             <div class="sheet-toolbar">
-              <h4 class="sheet-title">${isStages ? '풍력발전기 단계 시트 (3종)' : '풍력발전기 로터 회전 시트 (8종)'}</h4>
+              <h4 class="sheet-title">${isStages ? '풍력발전기 단계 시트 (3종)' : '풍력발전기 로터 회전 시트 (12종)'}</h4>
               <div class="sheet-ctrl-group">${windFilterBtnsHtml}${scaleBtnsHtml}</div>
             </div>
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>

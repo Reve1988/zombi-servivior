@@ -464,31 +464,31 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "wind_f0": {
     "src": "assets/miniature/pilot153/buildings/wind_f0.webp",
-    "logW": 132,
-    "logH": 184,
-    "originX": 66,
-    "originY": 134
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
   },
   "wind_f1": {
     "src": "assets/miniature/pilot153/buildings/wind_f1.webp",
-    "logW": 132,
-    "logH": 184,
-    "originX": 66,
-    "originY": 134
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
   },
   "wind_f2": {
     "src": "assets/miniature/pilot153/buildings/wind_f2.webp",
-    "logW": 132,
-    "logH": 184,
-    "originX": 66,
-    "originY": 134
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
   },
   "wind_f3": {
     "src": "assets/miniature/pilot153/buildings/wind_f3.webp",
-    "logW": 132,
-    "logH": 184,
-    "originX": 66,
-    "originY": 134
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
   },
   "battery_bank": {
     "src": "assets/miniature/pilot153/buildings/battery_bank.webp",
@@ -829,30 +829,30 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   "wind_lv3_f0": {
     "src": "assets/miniature/pilot153/buildings/wind_lv3_f0.webp",
     "logW": 136,
-    "logH": 192,
+    "logH": 124,
     "originX": 68,
-    "originY": 142
+    "originY": 94
   },
   "wind_lv3_f1": {
     "src": "assets/miniature/pilot153/buildings/wind_lv3_f1.webp",
     "logW": 136,
-    "logH": 192,
+    "logH": 124,
     "originX": 68,
-    "originY": 142
+    "originY": 94
   },
   "wind_lv3_f2": {
     "src": "assets/miniature/pilot153/buildings/wind_lv3_f2.webp",
     "logW": 136,
-    "logH": 192,
+    "logH": 124,
     "originX": 68,
-    "originY": 142
+    "originY": 94
   },
   "wind_lv3_f3": {
     "src": "assets/miniature/pilot153/buildings/wind_lv3_f3.webp",
     "logW": 136,
-    "logH": 192,
+    "logH": 124,
     "originX": 68,
-    "originY": 142
+    "originY": 94
   },
   "solar_lv1": {
     "src": "assets/miniature/pilot153/buildings/solar_lv1.webp",
@@ -1287,5 +1287,33 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 164,
     "originX": 74,
     "originY": 132
+  },
+  "wind_lv2_f0": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv2_f0.webp",
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
+  },
+  "wind_lv2_f1": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv2_f1.webp",
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
+  },
+  "wind_lv2_f2": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv2_f2.webp",
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
+  },
+  "wind_lv2_f3": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv2_f3.webp",
+    "logW": 136,
+    "logH": 124,
+    "originX": 68,
+    "originY": 94
   }
 };
