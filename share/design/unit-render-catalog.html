@@ -1067,8 +1067,25 @@
         0: '단독 기둥 (m0)'
       };
 
+      const COMBAT_STAGE_PREFIXES = {
+        rifle: 'Lv.1 야전벙커',
+        rifle_lv2: 'Lv.2 전술벙커',
+        rifle_lv3: 'Lv.3 강화벙커',
+        shotgun: 'Lv.1 간이초소',
+        shotgun_lv2: 'Lv.2 경계초소',
+        shotgun_lv3: 'Lv.3 요새초소',
+        sniper: 'Lv.1 간이 저격 감시탑',
+        sniper_lv2: 'Lv.2 저격 감시탑',
+        sniper_lv3: 'Lv.3 정밀 저격 감시탑'
+      };
+
       function getStageLabel(key) {
         if (STAGE_LABELS[key]) return STAGE_LABELS[key];
+        const cm = /^(rifle|rifle_lv2|rifle_lv3|shotgun|shotgun_lv2|shotgun_lv3|sniper|sniper_lv2|sniper_lv3)_d([0-7])$/.exec(key);
+        if (cm) {
+          const dIdx = Number(cm[2]);
+          return `${COMBAT_STAGE_PREFIXES[cm[1]]} · d${dIdx} (${DIR_NAMES[dIdx]})`;
+        }
         const m = /^(wall_lv1|wall_lv3|wall)_m(\d+)$/.exec(key);
         if (m) {
           const lv = m[1] === 'wall_lv1' ? 'Lv.1' : m[1] === 'wall_lv3' ? 'Lv.3' : 'Lv.2';
@@ -1141,27 +1158,27 @@
             name: '벙커',
             defaultVariant: 'rifle_lv1',
             variants: [
-              { id: 'rifle_lv1', label: 'Lv.1 야전벙커', fullLabel: 'Lv.1 야전벙커', key: 'rifle_d1', rotPrefix: 'rifle' },
-              { id: 'rifle_lv2', label: 'Lv.2 전술벙커', fullLabel: 'Lv.2 전술벙커', key: 'rifle_d1', rotPrefix: 'rifle', note: '외형 분리 예정' },
-              { id: 'rifle_lv3', label: 'Lv.3 강화벙커', fullLabel: 'Lv.3 강화벙커', key: 'rifle_d1', rotPrefix: 'rifle', note: '외형 분리 예정' }
+              { id: 'rifle_lv1', label: 'Lv.1 야전벙커', fullLabel: 'Lv.1 야전벙커', key: 'rifle_d0', rotPrefix: 'rifle' },
+              { id: 'rifle_lv2', label: 'Lv.2 전술벙커', fullLabel: 'Lv.2 전술벙커', key: 'rifle_lv2_d0', rotPrefix: 'rifle_lv2' },
+              { id: 'rifle_lv3', label: 'Lv.3 강화벙커', fullLabel: 'Lv.3 강화벙커', key: 'rifle_lv3_d0', rotPrefix: 'rifle_lv3' }
             ]
           },
           shotgun_post: {
             name: '초소',
             defaultVariant: 'shotgun_lv1',
             variants: [
-              { id: 'shotgun_lv1', label: 'Lv.1 간이초소', fullLabel: 'Lv.1 간이초소', key: 'shotgun_d1', rotPrefix: 'shotgun' },
-              { id: 'shotgun_lv2', label: 'Lv.2 경계초소', fullLabel: 'Lv.2 경계초소', key: 'shotgun_d1', rotPrefix: 'shotgun', note: '외형 분리 예정' },
-              { id: 'shotgun_lv3', label: 'Lv.3 요새초소', fullLabel: 'Lv.3 요새초소', key: 'shotgun_d1', rotPrefix: 'shotgun', note: '외형 분리 예정' }
+              { id: 'shotgun_lv1', label: 'Lv.1 간이초소', fullLabel: 'Lv.1 간이초소', key: 'shotgun_d0', rotPrefix: 'shotgun' },
+              { id: 'shotgun_lv2', label: 'Lv.2 경계초소', fullLabel: 'Lv.2 경계초소', key: 'shotgun_lv2_d0', rotPrefix: 'shotgun_lv2' },
+              { id: 'shotgun_lv3', label: 'Lv.3 요새초소', fullLabel: 'Lv.3 요새초소', key: 'shotgun_lv3_d0', rotPrefix: 'shotgun_lv3' }
             ]
           },
           sniper_tower: {
             name: '감시탑',
             defaultVariant: 'sniper_lv1',
             variants: [
-              { id: 'sniper_lv1', label: 'Lv.1 간이 저격 감시탑', fullLabel: 'Lv.1 간이 저격 감시탑', key: 'sniper_d1', rotPrefix: 'sniper' },
-              { id: 'sniper_lv2', label: 'Lv.2 저격 감시탑', fullLabel: 'Lv.2 저격 감시탑', key: 'sniper_d1', rotPrefix: 'sniper', note: '외형 분리 예정' },
-              { id: 'sniper_lv3', label: 'Lv.3 정밀 저격 감시탑', fullLabel: 'Lv.3 정밀 저격 감시탑', key: 'sniper_d1', rotPrefix: 'sniper', note: '외형 분리 예정' }
+              { id: 'sniper_lv1', label: 'Lv.1 간이 저격 감시탑', fullLabel: 'Lv.1 간이 저격 감시탑', key: 'sniper_d0', rotPrefix: 'sniper' },
+              { id: 'sniper_lv2', label: 'Lv.2 저격 감시탑', fullLabel: 'Lv.2 저격 감시탑', key: 'sniper_lv2_d0', rotPrefix: 'sniper_lv2' },
+              { id: 'sniper_lv3', label: 'Lv.3 정밀 저격 감시탑', fullLabel: 'Lv.3 정밀 저격 감시탑', key: 'sniper_lv3_d0', rotPrefix: 'sniper_lv3' }
             ]
           }
         };

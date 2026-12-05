@@ -333,9 +333,9 @@ ZS.MiniatureBg = (function () {
       return (lv <= 1 ? 'gate_lv1_' : lv >= 3 ? 'gate_lv3_' : 'gate_') + ori;
     }
     if (id === 'razor_pad') return 'razor_pad';
-    if (id === 'rifle_bunker') return 'rifle_d' + quantizeDir8(aim);
-    if (id === 'shotgun_post') return 'shotgun_d' + quantizeDir8(aim);
-    if (id === 'sniper_tower') return 'sniper_d' + quantizeDir8(aim);
+    if (id === 'rifle_bunker') return (lv <= 1 ? 'rifle_d' : lv === 2 ? 'rifle_lv2_d' : 'rifle_lv3_d') + quantizeDir8(aim);
+    if (id === 'shotgun_post') return (lv <= 1 ? 'shotgun_d' : lv === 2 ? 'shotgun_lv2_d' : 'shotgun_lv3_d') + quantizeDir8(aim);
+    if (id === 'sniper_tower') return (lv <= 1 ? 'sniper_d' : lv === 2 ? 'sniper_lv2_d' : 'sniper_lv3_d') + quantizeDir8(aim);
     if (id === 'vulcan_turret') return 'vulcan_d' + quantizeDir8(aim);
     if (id === 'missile_pod') return 'missile_d' + quantizeDir8(aim);
     if (id === 'solar_array') return lv <= 1 ? 'solar_lv1' : lv >= 3 ? 'solar_lv3' : 'solar_array';
@@ -360,7 +360,8 @@ ZS.MiniatureBg = (function () {
     preload();
     if (!isBuildingsEnabled() || !BLDG_MANIFEST || !itemId) return '';
     const wallMask = (itemId === 'barricade_wall' || itemId === 'tactical_gate') ? 10 : 0;
-    const key = getStructureSpriteKey({ id: itemId, level: tierOpt || 1, aimAngle: 0.785, isPreview: true }, null, wallMask, 0, 0, 0);
+    const previewAim = (itemId === 'rifle_bunker' || itemId === 'shotgun_post' || itemId === 'sniper_tower') ? 0 : 0.785;
+    const key = getStructureSpriteKey({ id: itemId, level: tierOpt || 1, aimAngle: previewAim, isPreview: true }, null, wallMask, 0, 0, 0);
     const meta = key && BLDG_MANIFEST[key];
     return meta && meta.src ? meta.src : '';
   }

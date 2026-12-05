@@ -28,6 +28,9 @@ import battery_builder_153  # noqa: E402
 import barracks_builder_153  # noqa: E402
 import workshop_builder_153  # noqa: E402
 import lab_builder_153  # noqa: E402
+import rifle_builder_153  # noqa: E402
+import shotgun_builder_153  # noqa: E402
+import sniper_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -1277,10 +1280,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "battery", "tent", "supply", "lab", "infra4")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "battery", "tent", "supply", "lab", "infra4") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1328,7 +1331,22 @@ def main():
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
 
-    single_family_modes = ("hq", "solar", "battery", "tent", "supply", "lab", "infra4")
+    if only_mode in ("rifle", "combat3"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering rifle Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(rifle_builder_153.render_rifle_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("shotgun", "combat3"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering shotgun Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(shotgun_builder_153.render_shotgun_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("sniper", "combat3"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering sniper Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(sniper_builder_153.render_sniper_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    single_family_modes = ("hq", "solar", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
@@ -1354,17 +1372,13 @@ def main():
         print("[PilotBldg] Rendering razor_pad...", flush=True)
         manifest["razor_pad"] = render_razor_pad()
 
-        for d in range(8):
-            print(f"[PilotBldg] Rendering rifle_d{d}...", flush=True)
-            manifest[f"rifle_d{d}"] = render_rifle_bunker_dir(d)
-
-        for d in range(8):
-            print(f"[PilotBldg] Rendering shotgun_d{d}...", flush=True)
-            manifest[f"shotgun_d{d}"] = render_shotgun_post_dir(d)
-
-        for d in range(8):
-            print(f"[PilotBldg] Rendering sniper_d{d}...", flush=True)
-            manifest[f"sniper_d{d}"] = render_sniper_tower_dir(d)
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering rifle Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(rifle_builder_153.render_rifle_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+            print(f"[PilotBldg] Rendering shotgun Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(shotgun_builder_153.render_shotgun_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+            print(f"[PilotBldg] Rendering sniper Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(sniper_builder_153.render_sniper_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
         print("[PilotBldg] Rendering emp_coil...", flush=True)
         manifest["emp_coil"] = render_emp_coil()

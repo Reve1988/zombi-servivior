@@ -282,171 +282,171 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "rifle_d0": {
     "src": "assets/miniature/pilot153/buildings/rifle_d0.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "rifle_d1": {
     "src": "assets/miniature/pilot153/buildings/rifle_d1.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "rifle_d2": {
     "src": "assets/miniature/pilot153/buildings/rifle_d2.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "rifle_d3": {
     "src": "assets/miniature/pilot153/buildings/rifle_d3.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "rifle_d4": {
     "src": "assets/miniature/pilot153/buildings/rifle_d4.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "rifle_d5": {
     "src": "assets/miniature/pilot153/buildings/rifle_d5.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "rifle_d6": {
     "src": "assets/miniature/pilot153/buildings/rifle_d6.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "rifle_d7": {
     "src": "assets/miniature/pilot153/buildings/rifle_d7.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
   },
   "shotgun_d0": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d0.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "shotgun_d1": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d1.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "shotgun_d2": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d2.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "shotgun_d3": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d3.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "shotgun_d4": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d4.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "shotgun_d5": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d5.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "shotgun_d6": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d6.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "shotgun_d7": {
     "src": "assets/miniature/pilot153/buildings/shotgun_d7.webp",
-    "logW": 120,
-    "logH": 120,
-    "originX": 60,
-    "originY": 76
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
   },
   "sniper_d0": {
     "src": "assets/miniature/pilot153/buildings/sniper_d0.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "sniper_d1": {
     "src": "assets/miniature/pilot153/buildings/sniper_d1.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "sniper_d2": {
     "src": "assets/miniature/pilot153/buildings/sniper_d2.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "sniper_d3": {
     "src": "assets/miniature/pilot153/buildings/sniper_d3.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "sniper_d4": {
     "src": "assets/miniature/pilot153/buildings/sniper_d4.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "sniper_d5": {
     "src": "assets/miniature/pilot153/buildings/sniper_d5.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "sniper_d6": {
     "src": "assets/miniature/pilot153/buildings/sniper_d6.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "sniper_d7": {
     "src": "assets/miniature/pilot153/buildings/sniper_d7.webp",
-    "logW": 132,
-    "logH": 168,
-    "originX": 66,
-    "originY": 116
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   },
   "emp_coil": {
     "src": "assets/miniature/pilot153/buildings/emp_coil.webp",
@@ -951,5 +951,341 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 132,
     "originX": 64,
     "originY": 104
+  },
+  "rifle_lv2_d0": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d0.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv2_d1": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d1.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv2_d2": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d2.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv2_d3": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d3.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv2_d4": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d4.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv2_d5": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d5.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv2_d6": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d6.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv2_d7": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv2_d7.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d0": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d0.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d1": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d1.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d2": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d2.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d3": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d3.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d4": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d4.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d5": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d5.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d6": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d6.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "rifle_lv3_d7": {
+    "src": "assets/miniature/pilot153/buildings/rifle_lv3_d7.webp",
+    "logW": 128,
+    "logH": 122,
+    "originX": 64,
+    "originY": 92
+  },
+  "shotgun_lv2_d0": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d0.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv2_d1": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d1.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv2_d2": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d2.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv2_d3": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d3.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv2_d4": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d4.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv2_d5": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d5.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv2_d6": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d6.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv2_d7": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv2_d7.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d0": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d0.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d1": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d1.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d2": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d2.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d3": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d3.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d4": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d4.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d5": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d5.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d6": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d6.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "shotgun_lv3_d7": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_lv3_d7.webp",
+    "logW": 124,
+    "logH": 118,
+    "originX": 62,
+    "originY": 88
+  },
+  "sniper_lv2_d0": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d0.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv2_d1": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d1.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv2_d2": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d2.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv2_d3": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d3.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv2_d4": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d4.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv2_d5": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d5.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv2_d6": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d6.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv2_d7": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv2_d7.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d0": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d0.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d1": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d1.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d2": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d2.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d3": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d3.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d4": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d4.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d5": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d5.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d6": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d6.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
+  },
+  "sniper_lv3_d7": {
+    "src": "assets/miniature/pilot153/buildings/sniper_lv3_d7.webp",
+    "logW": 148,
+    "logH": 164,
+    "originX": 74,
+    "originY": 132
   }
 };
