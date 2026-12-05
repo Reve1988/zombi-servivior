@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="../../" />
+  <title>OUTPOST ZERO — 유닛 · 시설 4x 렌더링 도감</title>
+  <style>
+    :root {
+      --bg-page: #0a0f18;
+      --bg-panel: #121a27;
+      --bg-card: #162030;
+      --bg-stage-ground: #3b3832;
+      --bg-stage-night: #080e1a;
+      --bg-stage-sil: #dce3ec;
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --border-gold: rgba(255, 201, 74, 0.52);
+      --border-power: rgba(94, 242, 255, 0.62);
+      --border-danger: rgba(255, 77, 109, 0.55);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --gold: #ffc94a;
+      --power: #5ef2ff;
+      --danger: #ff4d6d;
+      --green: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 18% 0%, #172336 0%, var(--bg-page) 58%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Malgun Gothic', 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    /* Header */
+    .catalog-header {
+      padding: 20px 28px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: linear-gradient(180deg, rgba(22, 32, 48, 0.94) 0%, rgba(12, 18, 28, 0.96) 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #273449 0%, #141c29 100%);
+      border: 1px solid var(--border-gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--gold);
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .title-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 36, 0.9);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .metric-pill strong {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .metric-pill.ok strong {
+      color: var(--green);
+    }
+
+    /* Sticky Controls */
+    .controls-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 18, 28, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tab-group, .btn-seg {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #182334;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: #213047;
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(255, 201, 74, 0.16);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .search-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      height: 34px;
+      width: 220px;
+      padding: 0 12px 0 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #101826;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-gold);
+    }
+
+    .dir-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #182334;
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Main Grid */
+    .catalog-main {
+      padding: 22px 28px 60px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    .section-block {
+      margin-bottom: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .section-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+      gap: 14px;
+    }
+
+    .unit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .unit-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-gold);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+    }
+
+    .unit-card.is-powered {
+      border-color: rgba(94, 242, 255, 0.34);
+    }
+
+    .unit-card.is-powered:hover {
+      border-color: var(--border-power);
+      box-shadow: 0 10px 26px rgba(94, 242, 255, 0.14);
+    }
+
+    .unit-card.is-enemy:hover {
+      border-color: var(--border-danger);
+    }
+
+    /* Card Stage */
+    .stage-box {
+      position: relative;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-box.theme-ground {
+      background: radial-gradient(circle at 50% 62%, #595348 0%, #3d3932 62%, #292622 100%);
+    }
+
+    .stage-box.theme-night {
+      background: radial-gradient(circle at 50% 55%, #16233d 0%, #0a1222 70%, #050811 100%);
+    }
+
+    .stage-box.theme-sil {
+      background: var(--bg-stage-sil);
+    }
+
+    .stage-box.theme-checker {
+      background-color: #1c2430;
+      background-image:
+        linear-gradient(45deg, #252f3f 25%, transparent 25%),
+        linear-gradient(-45deg, #252f3f 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252f3f 75%),
+        linear-gradient(-45deg, transparent 75%, #252f3f 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .stage-canvas, .stage-img {
+      display: block;
+      max-width: none;
+    }
+
+    .stage-img {
+      object-fit: contain;
+      image-rendering: auto;
+    }
+
+    .sil-mode .stage-canvas,
+    .sil-mode .stage-img,
+    .theme-sil .stage-canvas,
+    .theme-sil .stage-img {
+      filter: brightness(0.06) contrast(1.25);
+    }
+
+    .stage-corner-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(10, 15, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    .stage-power-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(6, 22, 30, 0.88);
+      border: 1px solid rgba(94, 242, 255, 0.58);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--power);
+      pointer-events: none;
+    }
+
+    .stage-res-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(10, 15, 24, 0.78);
+      font-size: 12px;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    /* Card Body */
+    .card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .card-id {
+      font-size: 12px;
+      font-family: ui-monospace, Consolas, monospace;
+      color: var(--text-muted);
+    }
+
+    .variant-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .v-pill {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: #101723;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .v-pill:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+    }
+
+    .v-pill.active {
+      background: rgba(255, 201, 74, 0.18);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .stat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stat-chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(10, 15, 24, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .stat-chip.danger {
+      border-color: rgba(255, 77, 109, 0.36);
+      color: #fda4af;
+    }
+
+    .stat-chip.heal {
+      border-color: rgba(74, 222, 128, 0.34);
+      color: #86efac;
+    }
+
+    .stat-chip.power {
+      border-color: rgba(94, 242, 255, 0.42);
+      color: var(--power);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      border: 1px dashed var(--border-soft);
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Detail Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 14, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: min(1180px, 100%);
+      max-height: 92vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #162030;
+    }
+
+    .modal-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .modal-title-group h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #101723;
+      color: var(--text-main);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close:hover {
+      border-color: var(--border-danger);
+      color: var(--danger);
+    }
+
+    .modal-body {
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-hero {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .modal-hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .modal-preview-stage {
+      height: 270px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .sheet-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 10px;
+    }
+
+    .sheet-cell {
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      overflow: hidden;
+      background: #101723;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-cell-stage {
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sheet-cell-label {
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <header class="catalog-header">
+    <div class="title-wrap">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"></polygon>
+          <polyline points="3 7 12 12 21 7"></polyline>
+          <line x1="12" y1="22" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div>
+        <h1>OUTPOST ZERO — 유닛 · 시설 렌더링 도감</h1>
+        <p class="title-sub">4x 슈퍼샘플링 Blender 미니어처 (최대 확대 2.50x 대응) 및 전술 바닥·지하 B1 통합 카탈로그</p>
+      </div>
+    </div>
+
+    <div class="header-metrics">
+      <div id="pill-load-status" class="metric-pill">
+        <span>에셋 로딩:</span>
+        <strong id="val-load-status">0 / 174</strong>
+      </div>
+      <div class="metric-pill">
+        <span>기준 배율:</span>
+        <strong>4x Supersampled</strong>
+      </div>
+      <div class="metric-pill">
+        <span>표시 항목:</span>
+        <strong id="val-visible-count">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-bar" aria-label="렌더링 필터 및 뷰어 제어">
+    <div class="controls-row">
+      <div id="tab-group" class="tab-group"></div>
+
+      <div class="ctrl-group">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" class="search-input" type="search" placeholder="이름 또는 ID 검색..." aria-label="이름 또는 ID 검색" />
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <span class="ctrl-label">배율</span>
+        <div id="zoom-group" class="btn-seg">
+          <button class="ctrl-btn" type="button" data-zoom="1.0">1.0x 기본</button>
+          <button class="ctrl-btn active" type="button" data-zoom="1.6">1.6x 확대</button>
+          <button class="ctrl-btn" type="button" data-zoom="2.5">2.5x 최대확대</button>
+        </div>
+
+        <span class="ctrl-label" style="margin-left:8px;">방위</span>
+        <select id="dir-select" class="dir-select" aria-label="방위 선택">
+          <option value="auto">자동 회전 (8방위)</option>
+          <option value="0">0번 방위 (0° 우하)</option>
+          <option value="1">1번 방위 (45° 정면)</option>
+          <option value="2">2번 방위 (90° 좌하)</option>
+          <option value="3">3번 방위 (135° 좌측)</option>
+          <option value="4">4번 방위 (180° 좌상)</option>
+          <option value="5">5번 방위 (225° 후면)</option>
+          <option value="6">6번 방위 (270° 우상)</option>
+          <option value="7">7번 방위 (315° 우측)</option>
+        </select>
+
+        <button id="btn-anim" class="ctrl-btn active" type="button" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <span id="lbl-anim">재생 중</span>
+        </button>
+
+        <button id="btn-grid" class="ctrl-btn active" type="button" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 4 22 12 12 20 2 12"></polygon></svg>
+          <span>타일 격자</span>
+        </button>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">배경</span>
+        <div id="theme-group" class="btn-seg">
+          <button class="ctrl-btn active" type="button" data-theme="ground">디오라마 지면</button>
+          <button class="ctrl-btn" type="button" data-theme="night">야간 전술암</button>
+          <button class="ctrl-btn" type="button" data-theme="sil">실루엣 검정</button>
+          <button class="ctrl-btn" type="button" data-theme="checker">투명 체커</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="catalog-main" class="catalog-main"></main>
+
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="modal-title">상세 시트</h3>
+          <span id="modal-id" class="card-id"></span>
+        </div>
+        <button id="btn-close-modal" class="modal-close" type="button" aria-label="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Game Data & Render Manifests (file:// safe, no ES modules) -->
+  <script src="js/data.js"></script>
+  <script src="js/iso.js"></script>
+  <script src="js/miniature-pilot-map.js"></script>
+  <script src="js/miniature-pilot-terrain.js"></script>
+  <script src="js/miniature-pilot-buildings.js"></script>
+  <script src="js/miniature-pilot-units.js"></script>
+  <script src="js/miniature-bg.js"></script>
+  <script src="js/renderer-core.js"></script>
+  <script src="js/renderer-structures.js"></script>
+  <script src="js/renderer-entities.js"></script>
+  <script src="js/renderer-overlay.js"></script>
+  <script src="js/renderer-underground.js"></script>
+
+  <script>
+    (function () {
+      const DATA = ZS.DATA;
+      const BLDGS = ZS.MINIATURE_PILOT_BUILDINGS || {};
+      const TERRAIN = ZS.MINIATURE_PILOT_TERRAIN || {};
+      const UNITS = ZS.MINIATURE_PILOT_UNITS || {};
+      const PILOT = ZS.MINIATURE_PILOT || {};
+
+      const ui = {
+        tab: 'all',
+        search: '',
+        zoom: 1.6,
+        dir: 'auto',
+        anim: true,
+        showGrid: true,
+        theme: 'ground',
+        variants: {},
+        modalEntry: null
+      };
+
+      const WALK_CYCLE = [0, 1, 2, 1];
+      const DIR_NAMES = ['0° 우하', '45° 하', '90° 좌하', '135° 좌', '180° 좌상', '225° 상', '270° 우상', '315° 우'];
+
+      // Image preload pool (never call toDataURL on WebP canvases for strict file:// safety)
+      const imgPool = new Map();
+      let loadTotal = 0;
+      let loadDone = 0;
+      let loadFail = 0;
+
+      function ensureImg(src) {
+        if (!src) return null;
+        if (imgPool.has(src)) return imgPool.get(src);
+        const rec = { img: new Image(), ready: false, failed: false, src };
+        loadTotal += 1;
+        rec.img.onload = () => {
+          if (rec.ready) return;
+          rec.ready = true;
+          loadDone += 1;
+          updateLoadPill();
+        };
+        rec.img.onerror = () => {
+          if (rec.failed) return;
+          rec.failed = true;
+          loadFail += 1;
+          updateLoadPill();
+        };
+        rec.img.src = src;
+        imgPool.set(src, rec);
+        return rec;
+      }
+
+      function updateLoadPill() {
+        const el = document.getElementById('val-load-status');
+        const pill = document.getElementById('pill-load-status');
+        if (!el) return;
+        el.textContent = `${loadDone} / ${loadTotal}` + (loadFail > 0 ? ` (실패 ${loadFail})` : '');
+        if (pill) pill.classList.toggle('ok', loadDone === loadTotal && loadFail === 0 && loadTotal > 0);
+      }
+
+      // Eagerly register all 174 WebP assets for accurate status reporting
+      if (PILOT.ground && PILOT.ground.src) ensureImg(PILOT.ground.src);
+      if (PILOT.backdrops) {
+        if (PILOT.backdrops.day) ensureImg(PILOT.backdrops.day);
+        if (PILOT.backdrops.night) ensureImg(PILOT.backdrops.night);
+      }
+      Object.values(TERRAIN).forEach((m) => ensureImg(m.src));
+      Object.values(BLDGS).forEach((m) => ensureImg(m.src));
+      Object.values(UNITS).forEach((m) => ensureImg(m.src));
+      updateLoadPill();
+
+      // Build unified entries catalog from live manifests + ZS.DATA
+      const SECTIONS = [
+        { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
+        { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 8방위 포탑/초소 및 16-마스크 진화형 방벽' },
+        { id: 'infra', title: '본부 · 인프라 · 장식 · 바닥재', note: '19종 · Lv.1~5 사령부, 발전/거주/연구/수리, 장식 및 4종 바닥 타일' },
+        { id: 'terrain', title: '모듈형 지형', note: '35종 · 7264×3832 보드 지면, 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' },
+        { id: 'b1', title: '지하 B1 설비', note: '25종 · 지하 B1 룸 전용 시설 및 가젯' }
+      ];
+
+      function buildEntries() {
+        const list = [];
+
+        // 1. Infected (7)
+        const zOrder = ['walker', 'runner', 'brute', 'spitter', 'leaper', 'shocker', 'boss'];
+        const zNotes = {
+          walker: '표준 보행 감염체 · 정면 돌진형 팔 뻗기 실루엣',
+          runner: '고속 돌격형 · 전방 숙임 + 팔 뒤젖힘 포즈',
+          brute: '중장갑 저거너트 · 두꺼운 방탄 어깨판 및 높은 체력',
+          spitter: '산성 원거리 포격 · 등부 형광 산성 주머니(#C8F542)',
+          leaper: '4족 도약 암살형 · 낮게 웅크린 스파이크 등뼈 + 도약',
+          shocker: 'EMP 방전 특수형 · 배면 이중 테슬라 코일 로드(#B26BFF)',
+          boss: '알파 타이탄 보스 · 뿔/균열 발광 + 돌진 충격파'
+        };
+        zOrder.forEach((id) => {
+          const zDef = DATA.ZOMBIES[id];
+          const uMeta = UNITS[id];
+          if (!zDef || !uMeta) return;
+          list.push({
+            key: `unit:${id}`,
+            id,
+            section: 'infected',
+            kind: 'infected',
+            name: zDef.name,
+            requiresPower: false,
+            isEnemy: true,
+            uMeta,
+            zDef,
+            desc: zNotes[id] || '',
+            badges: [
+              { text: `HP ${zDef.hp}`, cls: 'danger' },
+              { text: `속도 ${zDef.speed}`, cls: '' },
+              { text: `크기 ${zDef.scale}x`, cls: '' }
+            ]
+          });
+        });
+
+        // 2. Defense & Combat Units (9)
+        const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'emp_coil', 'razor_pad', 'barricade_wall', 'tactical_gate'];
+        defIds.forEach((id) => {
+          const item = DATA.ITEMS[id];
+          if (!item) return;
+          let variants = null;
+          let rotatable = false;
+          if (id === 'barricade_wall') {
+            variants = [
+              { label: 'Lv.1 m15', key: 'wall_lv1_m15' },
+              { label: 'Lv.2 m15', key: 'wall_m15' },
+              { label: 'Lv.3 m15', key: 'wall_lv3_m15' },
+              { label: 'Lv.2 m10', key: 'wall_m10' },
+              { label: 'Lv.2 m0', key: 'wall_m0' }
+            ];
+            ui.variants[`bldg:${id}`] = 'wall_m15';
+          } else if (id === 'tactical_gate') {
+            variants = [
+              { label: 'Lv.1 EW', key: 'gate_lv1_ew' },
+              { label: 'Lv.2 EW', key: 'gate_ew' },
+              { label: 'Lv.3 EW', key: 'gate_lv3_ew' },
+              { label: 'Lv.2 NS', key: 'gate_ns' },
+              { label: 'Lv.3 NS', key: 'gate_lv3_ns' }
+            ];
+            ui.variants[`bldg:${id}`] = 'gate_ew';
+          } else if (['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod'].includes(id)) {
+            rotatable = true;
+          }
+          const badges = [{ text: `HP ${item.maxHp}`, cls: 'heal' }];
+          if (item.damage) badges.push({ text: `공격 ${item.damage}`, cls: '' });
+          if (item.range) badges.push({ text: `사거리 ${item.range}`, cls: '' });
+          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
+          list.push({
+            key: `bldg:${id}`,
+            id,
+            section: 'defense',
+            kind: 'bldg',
+            name: item.name,
+            requiresPower: !!item.requiresPower,
+            rotatable,
+            prefix: id.split('_')[0],
+            variants,
+            defaultSpriteKey: id === 'razor_pad' || id === 'emp_coil' ? id : (rotatable ? `${id.split('_')[0]}_d1` : 'wall_m15'),
+            desc: item.desc || '',
+            badges
+          });
+        });
+
+        // 3. HQ + Infra + Decor + Floor Tiles (19)
+        const hqVariants = (DATA.HQ_LEVELS || []).map((h) => ({ label: `Lv.${h.level}`, key: `hq_lv${h.level}` }));
+        ui.variants['bldg:command_hq'] = 'hq_lv3';
+        list.push({
+          key: 'bldg:command_hq',
+          id: 'command_hq',
+          section: 'infra',
+          kind: 'bldg',
+          name: '지휘 본부 (HQ)',
+          requiresPower: false,
+          variants: hqVariants,
+          defaultSpriteKey: 'hq_lv3',
+          desc: 'Lv.1 임시 지휘소 → Lv.5 오메가 시타델 사령부까지 5단계 외형 진화.',
+          badges: [{ text: '5단계 진화', cls: '' }, { text: '최대 HP 4600', cls: 'heal' }]
+        });
+
+        const infraDefs = [
+          {
+            id: 'solar_array',
+            variants: [
+              { label: 'Lv.1', key: 'solar_lv1' },
+              { label: 'Lv.2', key: 'solar_array' },
+              { label: 'Lv.3', key: 'solar_lv3' }
+            ],
+            def: 'solar_array'
+          },
+          {
+            id: 'wind_turbine',
+            animatedRotor: true,
+            variants: [
+              { label: 'Lv.1~2', key: 'wind_f0', rotorPrefix: 'wind_f' },
+              { label: 'Lv.3', key: 'wind_lv3_f0', rotorPrefix: 'wind_lv3_f' }
+            ],
+            def: 'wind_lv3_f0'
+          },
+          {
+            id: 'battery_bank',
+            variants: [
+              { label: 'Lv.1', key: 'battery_lv1' },
+              { label: 'Lv.2', key: 'battery_bank' },
+              { label: 'Lv.3', key: 'battery_lv3' }
+            ],
+            def: 'battery_bank'
+          },
+          {
+            id: 'field_tent',
+            variants: [
+              { label: 'Lv.1~2', key: 'field_tent' },
+              { label: 'Lv.3', key: 'field_tent_lv3' }
+            ],
+            def: 'field_tent'
+          },
+          {
+            id: 'supply_workshop',
+            variants: [
+              { label: 'Lv.1', key: 'supply_workshop' },
+              { label: 'Lv.2', key: 'supply_workshop_lv2' }
+            ],
+            def: 'supply_workshop'
+          },
+          {
+            id: 'research_lab',
+            variants: [
+              { label: 'Lv.1', key: 'research_lab' },
+              { label: 'Lv.2', key: 'research_lab_lv2' }
+            ],
+            def: 'research_lab'
+          },
+          {
+            id: 'repair_bay',
+            variants: [
+              { label: 'Lv.1~2', key: 'repair_bay' },
+              { label: 'Lv.3', key: 'repair_bay_lv3' }
+            ],
+            def: 'repair_bay'
+          },
+          { id: 'gas_heater', def: 'gas_heater' },
+          { id: 'led_floodlight', def: 'led_floodlight' },
+          { id: 'urban_planter', def: 'urban_planter' },
+          { id: 'boss_trophy', def: 'boss_trophy' },
+          { id: 'vending_machine', def: 'vending_machine' },
+          { id: 'lounge_set', def: 'lounge_set' },
+          { id: 'arcade_neon', def: 'arcade_neon' }
+        ];
+
+        infraDefs.forEach((cfg) => {
+          const item = DATA.ITEMS[cfg.id];
+          if (!item) return;
+          if (cfg.variants) ui.variants[`bldg:${cfg.id}`] = cfg.def;
+          const badges = [];
+          if (item.maxHp) badges.push({ text: `HP ${item.maxHp}`, cls: 'heal' });
+          if (item.powerCap) badges.push({ text: `전력용량 +${item.powerCap}`, cls: '' });
+          if (item.cozy) badges.push({ text: `안락함 +${item.cozy}`, cls: '' });
+          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
+          list.push({
+            key: `bldg:${cfg.id}`,
+            id: cfg.id,
+            section: 'infra',
+            kind: 'bldg',
+            name: item.name,
+            requiresPower: !!item.requiresPower,
+            animatedRotor: !!cfg.animatedRotor,
+            variants: cfg.variants || null,
+            defaultSpriteKey: cfg.def,
+            desc: item.desc || '',
+            badges
+          });
+        });
+
+        ['asphalt', 'steel_deck', 'lounge_tile', 'hazard_mat'].forEach((fid) => {
+          const item = DATA.ITEMS[fid];
+          if (!item) return;
+          list.push({
+            key: `floor:${fid}`,
+            id: fid,
+            section: 'infra',
+            kind: 'floor',
+            name: item.name,
+            requiresPower: false,
+            desc: item.desc || '',
+            badges: [{ text: '2D 벡터 바닥 타일', cls: '' }, ...(item.cozy ? [{ text: `안락함 +${item.cozy}`, cls: '' }] : [])]
+          });
+        });
+
+        // 4. Modular Terrain (35)
+        if (PILOT.ground) {
+          list.push({
+            key: 'terrain:ground_board',
+            id: 'ground',
+            section: 'terrain',
+            kind: 'ground_board',
+            name: '전체 보드 지면',
+            requiresPower: false,
+            src: PILOT.ground.src,
+            desc: '26×26 전장 전체 4x 프리렌더 지면 베이스 (7264×3832 WebP 직결 블릿).',
+            badges: [{ text: '7264×3832', cls: '' }, { text: '4x Ground', cls: '' }]
+          });
+        }
+        Object.keys(TERRAIN).forEach((tKey) => {
+          const meta = TERRAIN[tKey];
+          const label =
+            tKey.startsWith('plateau_') ? `고지대 모듈 (${tKey.replace('plateau_', '')})` :
+            tKey.startsWith('ramp_') ? `경사로 (${tKey.replace('ramp_', '').toUpperCase()})` :
+            tKey.startsWith('obs_low_') ? `저층 장애물 (${tKey.replace('obs_low_', '')})` :
+            `고층 장애물 (${tKey.replace('obs_tall_', '')})`;
+          list.push({
+            key: `terrain:${tKey}`,
+            id: tKey,
+            section: 'terrain',
+            kind: 'terrain',
+            name: label,
+            requiresPower: false,
+            tMeta: meta,
+            desc: `절차적 지형 타일 스프라이트 · 논리 ${meta.logW}×${meta.logH} (원본 4x)`,
+            badges: [{ text: `논리 ${meta.logW}×${meta.logH}`, cls: '' }]
+          });
+        });
+
+        // 5. B1 Underground Gadgets (25)
+        Object.entries(DATA.ITEMS).forEach(([id, item]) => {
+          if (item.domain !== 'underground' || !id.startsWith('b1_')) return;
+          const badges = [{ text: item.requiredRole ? `룸: ${item.requiredRole}` : 'B1 공용', cls: '' }];
+          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
+          list.push({
+            key: `b1:${id}`,
+            id,
+            section: 'b1',
+            kind: 'b1',
+            name: item.name,
+            requiresPower: !!item.requiresPower,
+            desc: item.desc || '',
+            badges
+          });
+        });
+
+        return list;
+      }
+
+      const ENTRIES = buildEntries();
+      const ENTRY_MAP = new Map(ENTRIES.map((e) => [e.key, e]));
+
+      // Render Tabs
+      function renderTabs() {
+        const counts = { all: ENTRIES.length };
+        SECTIONS.forEach((s) => { counts[s.id] = 0; });
+        ENTRIES.forEach((e) => { counts[e.section] += 1; });
+
+        const tabs = [{ id: 'all', title: '전체' }, ...SECTIONS];
+        const group = document.getElementById('tab-group');
+        group.innerHTML = tabs
+          .map((t) => `<button class="ctrl-btn ${ui.tab === t.id ? 'active' : ''}" type="button" data-tab="${t.id}">${t.title} (${counts[t.id]})</button>`)
+          .join('');
+      }
+
+      // Draw helpers
+      function drawIsoTileGuide(ctx, cx, cy, zScale) {
+        const hw = 34 * zScale;
+        const hh = 17 * zScale;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - hh * 2);
+        ctx.lineTo(cx + hw, cy - hh);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx - hw, cy - hh);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCenteredSprite(canvas, img, sx, sy, sw, sh, logW, logH, originX, originY, zoom, drawGrid, cssW, cssH, forceSilhouette) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const w = cssW || canvas.clientWidth || 268;
+        const h = cssH || canvas.clientHeight || 196;
+        const tw = Math.max(1, Math.round(w * dpr));
+        const th = Math.max(1, Math.round(h * dpr));
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'medium';
+
+        // Keep tallest sprites inside 1.0x view while letting 2.5x showcase crisp 4x pixels
+        const baseScale = Math.min(zoom, (w * 0.88) / Math.max(68, logW) * (zoom / 1.0));
+        const sc = zoom * Math.min(1.0, (h * 0.78) / Math.max(82, logH));
+        const cx = w * 0.5;
+        const baseAnchorY = h * 0.72 + (17 * Math.min(sc, zoom));
+        const anchorY = Math.min(h - 14, Math.max(originY * sc + 10, baseAnchorY));
+
+        if (drawGrid && logW <= 260) {
+          drawIsoTileGuide(ctx, cx, anchorY, sc);
+        }
+
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.drawImage(img, sx, sy, sw, sh, cx - originX * sc, anchorY - originY * sc, logW * sc, logH * sc);
+        }
+        canvas.classList.toggle('sil-mode', !!forceSilhouette);
+      }
+
+      function resolveDirIndex(nowMs) {
+        if (ui.dir !== 'auto') return Number(ui.dir) & 7;
+        return Math.floor(nowMs / 750) % 8;
+      }
+
+      function resolveFrameIndex(nowMs) {
+        if (!ui.anim) return 1;
+        return WALK_CYCLE[Math.floor(nowMs / 170) % 4];
+      }
+
+      function resolveRotorFrame(nowMs) {
+        if (!ui.anim) return 0;
+        return Math.floor(nowMs / 140) % 4;
+      }
+
+      function getActiveSpriteKey(entry, nowMs) {
+        if (entry.kind === 'terrain') return entry.id;
+        if (entry.animatedRotor) {
+          const sel = ui.variants[entry.key] || entry.defaultSpriteKey;
+          const prefix = sel.startsWith('wind_lv3') ? 'wind_lv3_f' : 'wind_f';
+          return prefix + resolveRotorFrame(nowMs);
+        }
+        if (entry.rotatable) {
+          return `${entry.prefix}_d${resolveDirIndex(nowMs)}`;
+        }
+        return ui.variants[entry.key] || entry.defaultSpriteKey;
+      }
+
+      function getCardResolutionText(entry, key) {
+        if (entry.kind === 'infected') {
+          const r = imgPool.get(entry.uMeta.src);
+          return r && r.ready ? `셀 ${entry.uMeta.cellW}×${entry.uMeta.cellH} (${r.img.naturalWidth}×${r.img.naturalHeight})` : `셀 ${entry.uMeta.cellW}×${entry.uMeta.cellH}`;
+        }
+        if (entry.kind === 'ground_board') {
+          const r = imgPool.get(entry.src);
+          return r && r.ready ? `${r.img.naturalWidth}×${r.img.naturalHeight}` : '7264×3832';
+        }
+        if (entry.kind === 'floor' || entry.kind === 'b1') return '2D 실시간 벡터';
+        const meta = entry.kind === 'terrain' ? TERRAIN[key] : BLDGS[key];
+        if (!meta) return '';
+        const r = imgPool.get(meta.src);
+        return r && r.ready ? `${r.img.naturalWidth}×${r.img.naturalHeight} (4x)` : `논리 ${meta.logW}×${meta.logH}`;
+      }
+
+      function createCardElement(entry) {
+        const card = document.createElement('article');
+        card.className = 'unit-card' + (entry.requiresPower ? ' is-powered' : '') + (entry.isEnemy ? ' is-enemy' : '');
+        card.dataset.key = entry.key;
+
+        const powerBadgeHtml = entry.requiresPower
+          ? `<span class="stage-power-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력</span></span>`
+          : '';
+        const kindLabel =
+          entry.kind === 'infected' ? '감염체' :
+          entry.kind === 'floor' ? '바닥재' :
+          entry.kind === 'b1' ? '지하 B1' :
+          entry.kind === 'terrain' || entry.kind === 'ground_board' ? '지형' :
+          (entry.rotatable ? '8방위 회전' : 'Blender 4x');
+
+        let stageMediaHtml = `<canvas class="stage-canvas" data-entry="${entry.key}"></canvas>`;
+        if (entry.kind === 'floor') {
+          const url = ZS.Renderer && ZS.Renderer.renderItemThumbnail ? ZS.Renderer.renderItemThumbnail(entry.id, 136) : '';
+          stageMediaHtml = `<img class="stage-img" data-entry="${entry.key}" src="${url}" alt="${entry.name}" style="width:120px;height:120px;" />`;
+        } else if (entry.kind === 'b1') {
+          const url = ZS.Renderer && ZS.Renderer.renderB1GadgetThumbnail ? ZS.Renderer.renderB1GadgetThumbnail(entry.id, 136) : '';
+          stageMediaHtml = `<img class="stage-img" data-entry="${entry.key}" src="${url}" alt="${entry.name}" style="width:120px;height:120px;" />`;
+        } else if (entry.kind === 'ground_board') {
+          stageMediaHtml = `<img class="stage-img" data-entry="${entry.key}" src="${entry.src}" alt="${entry.name}" style="width:92%;height:88%;" />`;
+        }
+
+        const variantHtml = entry.variants
+          ? `<div class="variant-bar">${entry.variants
+              .map((v) => `<button class="v-pill ${(ui.variants[entry.key] || entry.defaultSpriteKey) === v.key ? 'active' : ''}" type="button" data-entry="${entry.key}" data-vkey="${v.key}">${v.label}</button>`)
+              .join('')}</div>`
+          : '';
+
+        const chipsHtml = (entry.badges || [])
+          .map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`)
+          .join('');
+
+        card.innerHTML = `
+          <div class="stage-box theme-${ui.theme}">
+            ${stageMediaHtml}
+            <span class="stage-corner-badge">${kindLabel}</span>
+            ${powerBadgeHtml}
+            <span class="stage-res-badge" data-res-for="${entry.key}">${getCardResolutionText(entry, ui.variants[entry.key] || entry.defaultSpriteKey)}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3 class="card-name">${entry.name}</h3>
+              <span class="card-id">${entry.id}</span>
+            </div>
+            ${variantHtml}
+            <div class="stat-chips">${chipsHtml}</div>
+            <p class="card-desc">${entry.desc || ''}</p>
+          </div>
+        `;
+        return card;
+      }
+
+      const activeCanvases = new Map();
+
+      function renderCatalog() {
+        const q = ui.search.trim().toLowerCase();
+        const filtered = ENTRIES.filter((e) => {
+          if (ui.tab !== 'all' && e.section !== ui.tab) return false;
+          if (!q) return true;
+          return e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || (e.desc || '').toLowerCase().includes(q);
+        });
+
+        document.getElementById('val-visible-count').textContent = String(filtered.length);
+        const main = document.getElementById('catalog-main');
+        main.innerHTML = '';
+        activeCanvases.clear();
+
+        if (filtered.length === 0) {
+          main.innerHTML = `<div class="empty-state">검색 조건에 해당하는 유닛 또는 시설이 없습니다.</div>`;
+          return;
+        }
+
+        SECTIONS.forEach((sec) => {
+          const items = filtered.filter((e) => e.section === sec.id);
+          if (items.length === 0) return;
+
+          const secEl = document.createElement('section');
+          secEl.className = 'section-block';
+          secEl.innerHTML = `
+            <div class="section-head">
+              <h2><span>${sec.title}</span><span class="section-count">${items.length}종</span></h2>
+              <span class="section-note">${sec.note}</span>
+            </div>
+          `;
+          const grid = document.createElement('div');
+          grid.className = 'card-grid';
+          items.forEach((entry) => {
+            const card = createCardElement(entry);
+            grid.appendChild(card);
+            const cv = card.querySelector('canvas.stage-canvas');
+            if (cv) activeCanvases.set(entry.key, { canvas: cv, entry, resEl: card.querySelector('[data-res-for]') });
+          });
+          secEl.appendChild(grid);
+          main.appendChild(secEl);
+        });
+
+        syncThemeVisuals();
+      }
+
+      function syncThemeVisuals() {
+        document.querySelectorAll('.stage-box, .modal-preview-stage, .sheet-cell-stage').forEach((box) => {
+          box.classList.remove('theme-ground', 'theme-night', 'theme-sil', 'theme-checker', 'sil-mode');
+          box.classList.add('theme-' + ui.theme);
+          if (ui.theme === 'sil') box.classList.add('sil-mode');
+        });
+        const imgScale = (ui.zoom / 1.6).toFixed(2);
+        document.querySelectorAll('.unit-card img.stage-img').forEach((im) => {
+          const key = im.dataset.entry;
+          if (key && key.startsWith('terrain:')) return;
+          im.style.transform = `scale(${imgScale})`;
+        });
+      }
+
+      // Modal detail sheet viewer
+      function buildSpriteMiniBox(img, sx, sy, sw, sh, logW, logH, originX, originY, label) {
+        const cell = document.createElement('div');
+        cell.className = 'sheet-cell';
+        const stg = document.createElement('div');
+        stg.className = 'sheet-cell-stage theme-' + ui.theme + (ui.theme === 'sil' ? ' sil-mode' : '');
+        const cv = document.createElement('canvas');
+        cv.style.width = '136px';
+        cv.style.height = '112px';
+        stg.appendChild(cv);
+        const lbl = document.createElement('div');
+        lbl.className = 'sheet-cell-label';
+        lbl.textContent = label;
+        cell.appendChild(stg);
+        cell.appendChild(lbl);
+        requestAnimationFrame(() => {
+          drawCenteredSprite(cv, img, sx, sy, sw, sh, logW, logH, originX, originY, 1.05, ui.showGrid, 136, 112, ui.theme === 'sil');
+        });
+        return cell;
+      }
+
+      function openDetailModal(entry) {
+        ui.modalEntry = entry;
+        document.getElementById('modal-title').textContent = entry.name;
+        document.getElementById('modal-id').textContent = entry.id;
+        const body = document.getElementById('modal-body');
+
+        let previewHtml = `<canvas id="modal-hero-canvas" style="width:100%;height:100%;"></canvas>`;
+        if (entry.kind === 'floor') {
+          const url = ZS.Renderer.renderItemThumbnail(entry.id, 180);
+          previewHtml = `<img class="stage-img" src="${url}" alt="${entry.name}" style="width:170px;height:170px;" />`;
+        } else if (entry.kind === 'b1') {
+          const url = ZS.Renderer.renderB1GadgetThumbnail(entry.id, 180);
+          previewHtml = `<img class="stage-img" src="${url}" alt="${entry.name}" style="width:170px;height:170px;" />`;
+        } else if (entry.kind === 'ground_board') {
+          previewHtml = `<img class="stage-img" src="${entry.src}" alt="${entry.name}" style="max-width:96%;max-height:96%;" />`;
+        }
+
+        const chips = (entry.badges || []).map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`).join('');
+        body.innerHTML = `
+          <div class="modal-hero">
+            <div class="modal-preview-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''}">
+              ${previewHtml}
+              <span class="stage-res-badge" id="modal-hero-res">2.50x 프리뷰</span>
+            </div>
+            <div class="modal-meta">
+              <div class="stat-chips">${chips}</div>
+              <p class="modal-desc">${entry.desc || ''}</p>
+              <div id="modal-extra-stats" class="stat-chips"></div>
+            </div>
+          </div>
+          <div id="modal-sheet-wrap"></div>
+        `;
+
+        const extraEl = document.getElementById('modal-extra-stats');
+        if (entry.kind === 'infected') {
+          const rec = ensureImg(entry.uMeta.src);
+          extraEl.innerHTML = `
+            <span class="stat-chip">공격력 ${entry.zDef.damage}</span>
+            <span class="stat-chip">공격속도 ${entry.zDef.attackRate}/s</span>
+            <span class="stat-chip">아틀라스 ${rec && rec.ready ? rec.img.naturalWidth + '×' + rec.img.naturalHeight : '로딩 중'}</span>
+          `;
+        }
+
+        const wrap = document.getElementById('modal-sheet-wrap');
+        if (entry.kind === 'infected') {
+          const u = entry.uMeta;
+          const rec = ensureImg(u.src);
+          wrap.innerHTML = `<h4 class="sheet-title">8방위 × 3프레임 전체 포즈 시트 (24포즈 · 셀 ${u.cellW}×${u.cellH}px)</h4>`;
+          const grid = document.createElement('div');
+          grid.className = 'sheet-grid';
+          for (let f = 0; f < 3; f++) {
+            for (let d = 0; d < 8; d++) {
+              grid.appendChild(buildSpriteMiniBox(rec.img, d * u.cellW, f * u.cellH, u.cellW, u.cellH, u.logW, u.logH, u.originX, u.originY, `F${f} · ${DIR_NAMES[d]}`));
+            }
+          }
+          wrap.appendChild(grid);
+        } else if (entry.rotatable) {
+          wrap.innerHTML = `<h4 class="sheet-title">8방위 전체 회전 시트 (d0 ~ d7)</h4>`;
+          const grid = document.createElement('div');
+          grid.className = 'sheet-grid';
+          for (let d = 0; d < 8; d++) {
+            const k = `${entry.prefix}_d${d}`;
+            const m = BLDGS[k];
+            const rec = m ? ensureImg(m.src) : null;
+            if (rec) grid.appendChild(buildSpriteMiniBox(rec.img, 0, 0, rec.img.naturalWidth || m.logW * 4, rec.img.naturalHeight || m.logH * 4, m.logW, m.logH, m.originX, m.originY, `d${d} (${DIR_NAMES[d]})`));
+          }
+          wrap.appendChild(grid);
+        } else if (entry.id === 'barricade_wall') {
+          wrap.innerHTML = `<h4 class="sheet-title">진화 단계별 전체 연결 마스크 (Lv.1 / Lv.2 / Lv.3 · m0 ~ m15 · 48종)</h4>`;
+          const grid = document.createElement('div');
+          grid.className = 'sheet-grid';
+          [
+            { lv: 'Lv.1', p: 'wall_lv1_m' },
+            { lv: 'Lv.2', p: 'wall_m' },
+            { lv: 'Lv.3', p: 'wall_lv3_m' }
+          ].forEach((tier) => {
+            for (let mask = 0; mask < 16; mask++) {
+              const k = `${tier.p}${mask}`;
+              const m = BLDGS[k];
+              const rec = m ? ensureImg(m.src) : null;
+              if (rec) grid.appendChild(buildSpriteMiniBox(rec.img, 0, 0, rec.img.naturalWidth || m.logW * 4, rec.img.naturalHeight || m.logH * 4, m.logW, m.logH, m.originX, m.originY, `${tier.lv} · m${mask}`));
+            }
+          });
+          wrap.appendChild(grid);
+        } else if (entry.variants) {
+          wrap.innerHTML = `<h4 class="sheet-title">단계 · 변형 전체 시트 (${entry.variants.length}종)</h4>`;
+          const grid = document.createElement('div');
+          grid.className = 'sheet-grid';
+          const listKeys = entry.id === 'wind_turbine'
+            ? ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
+            : entry.id === 'tactical_gate'
+            ? ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
+            : entry.variants.map((v) => v.key);
+          listKeys.forEach((k) => {
+            const m = BLDGS[k];
+            const rec = m ? ensureImg(m.src) : null;
+            if (rec) grid.appendChild(buildSpriteMiniBox(rec.img, 0, 0, rec.img.naturalWidth || m.logW * 4, rec.img.naturalHeight || m.logH * 4, m.logW, m.logH, m.originX, m.originY, k));
+          });
+          wrap.appendChild(grid);
+        }
+
+        document.getElementById('detail-modal').classList.add('open');
+      }
+
+      function closeDetailModal() {
+        ui.modalEntry = null;
+        document.getElementById('detail-modal').classList.remove('open');
+      }
+
+      // Animation loop redraws live card & modal preview canvases cleanly
+      function tick(nowMs) {
+        const dir = resolveDirIndex(nowMs);
+        const frame = resolveFrameIndex(nowMs);
+        const isSil = ui.theme === 'sil';
+
+        activeCanvases.forEach(({ canvas, entry, resEl }) => {
+          if (entry.kind === 'infected') {
+            const u = entry.uMeta;
+            const rec = ensureImg(u.src);
+            if (rec && rec.ready) {
+              drawCenteredSprite(canvas, rec.img, dir * u.cellW, frame * u.cellH, u.cellW, u.cellH, u.logW, u.logH, u.originX, u.originY, ui.zoom, ui.showGrid, 0, 0, isSil);
+              if (resEl) resEl.textContent = `셀 ${u.cellW}×${u.cellH} (${rec.img.naturalWidth}×${rec.img.naturalHeight})`;
+            }
+          } else {
+            const skey = getActiveSpriteKey(entry, nowMs);
+            const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+            if (!meta) return;
+            const rec = ensureImg(meta.src);
+            if (rec && rec.ready) {
+              drawCenteredSprite(canvas, rec.img, 0, 0, rec.img.naturalWidth, rec.img.naturalHeight, meta.logW, meta.logH, meta.originX, meta.originY, ui.zoom, ui.showGrid, 0, 0, isSil);
+              if (resEl) resEl.textContent = `${rec.img.naturalWidth}×${rec.img.naturalHeight} (4x)`;
+            }
+          }
+        });
+
+        const modalCanvas = document.getElementById('modal-hero-canvas');
+        if (ui.modalEntry && modalCanvas) {
+          const e = ui.modalEntry;
+          if (e.kind === 'infected') {
+            const u = e.uMeta;
+            const rec = ensureImg(u.src);
+            if (rec && rec.ready) {
+              drawCenteredSprite(modalCanvas, rec.img, dir * u.cellW, frame * u.cellH, u.cellW, u.cellH, u.logW, u.logH, u.originX, u.originY, 2.5, ui.showGrid, 358, 268, isSil);
+            }
+          } else if (e.kind === 'bldg' || e.kind === 'terrain') {
+            const skey = getActiveSpriteKey(e, nowMs);
+            const meta = e.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+            const rec = meta ? ensureImg(meta.src) : null;
+            if (rec && rec.ready) {
+              drawCenteredSprite(modalCanvas, rec.img, 0, 0, rec.img.naturalWidth, rec.img.naturalHeight, meta.logW, meta.logH, meta.originX, meta.originY, 2.5, ui.showGrid, 358, 268, isSil);
+            }
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Event wiring
+      document.getElementById('tab-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        ui.tab = btn.dataset.tab;
+        renderTabs();
+        renderCatalog();
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        ui.search = e.target.value || '';
+        renderCatalog();
+      });
+
+      document.getElementById('zoom-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-zoom]');
+        if (!btn) return;
+        ui.zoom = Number(btn.dataset.zoom) || 1.6;
+        document.querySelectorAll('#zoom-group .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        syncThemeVisuals();
+      });
+
+      document.getElementById('dir-select').addEventListener('change', (e) => {
+        ui.dir = e.target.value;
+      });
+
+      document.getElementById('btn-anim').addEventListener('click', (e) => {
+        ui.anim = !ui.anim;
+        const btn = e.currentTarget;
+        btn.classList.toggle('active', ui.anim);
+        btn.setAttribute('aria-pressed', ui.anim ? 'true' : 'false');
+        document.getElementById('lbl-anim').textContent = ui.anim ? '재생 중' : '일시정지';
+      });
+
+      document.getElementById('btn-grid').addEventListener('click', (e) => {
+        ui.showGrid = !ui.showGrid;
+        const btn = e.currentTarget;
+        btn.classList.toggle('active', ui.showGrid);
+        btn.setAttribute('aria-pressed', ui.showGrid ? 'true' : 'false');
+      });
+
+      document.getElementById('theme-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme]');
+        if (!btn) return;
+        ui.theme = btn.dataset.theme;
+        document.querySelectorAll('#theme-group .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        syncThemeVisuals();
+      });
+
+      document.getElementById('catalog-main').addEventListener('click', (e) => {
+        const vBtn = e.target.closest('.v-pill');
+        if (vBtn) {
+          e.stopPropagation();
+          const entryKey = vBtn.dataset.entry;
+          ui.variants[entryKey] = vBtn.dataset.vkey;
+          const bar = vBtn.closest('.variant-bar');
+          if (bar) bar.querySelectorAll('.v-pill').forEach((b) => b.classList.toggle('active', b === vBtn));
+          return;
+        }
+        const card = e.target.closest('.unit-card');
+        if (card && ENTRY_MAP.has(card.dataset.key)) {
+          openDetailModal(ENTRY_MAP.get(card.dataset.key));
+        }
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'detail-modal') closeDetailModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDetailModal();
+      });
+
+      renderTabs();
+      renderCatalog();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
