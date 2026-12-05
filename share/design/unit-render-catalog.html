@@ -1049,8 +1049,9 @@
         research_lab_lv2: 'Lv.2 야전연구소',
         research_lab_lv3: 'Lv.3 군사연구소',
         research_lab_lv4: 'Lv.4 첨단국방연구소',
-        repair_bay: 'Lv.1~2 정비 베이',
-        repair_bay_lv3: 'Lv.3 나노 드론 정비소',
+        repair_bay: 'Lv.1 간이수리소',
+        repair_bay_lv3: 'Lv.3 무인정비소',
+        led_floodlight: 'Lv.1 전술 탐조등',
         gate_lv1_ew: 'Lv.1 가로 통문 (EW)',
         gate_ew: 'Lv.2 방호 게이트 (EW)',
         gate_lv3_ew: 'Lv.3 쇼크 게이트 (EW)',
@@ -1081,7 +1082,7 @@
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
         { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 벙커·초소·감시탑(Lv.1~3), 8방위 포탑 및 16-마스크 진화형 방벽' },
-        { id: 'infra', title: '본부 · 인프라 · 장식', note: '12종 · 지휘본부(Lv.1~5), 발전/배터리(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 수리 및 장식' },
+        { id: 'infra', title: '본부 · 인프라 · 장식', note: '12종 · 지휘본부(Lv.1~5), 발전/배터리/수리소/탐조등(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 공원·기념비·광장' },
         { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
       ];
 
@@ -1318,16 +1319,31 @@
           },
           {
             id: 'repair_bay',
+            overrideName: '수리소',
+            overrideDesc: 'Lv.1 간이수리소 → Lv.2 전술수리소 → Lv.3 무인정비소까지 3단계 진화.',
             variants: [
-              { label: 'Lv.1~2', key: 'repair_bay' },
-              { label: 'Lv.3', key: 'repair_bay_lv3' }
+              { id: 'repair_lv1', label: 'Lv.1', fullLabel: 'Lv.1 간이수리소', key: 'repair_bay' },
+              { id: 'repair_lv2', label: 'Lv.2', fullLabel: 'Lv.2 전술수리소', key: 'repair_bay', note: '외형 분리 예정' },
+              { id: 'repair_lv3', label: 'Lv.3', fullLabel: 'Lv.3 무인정비소', key: 'repair_bay_lv3' }
             ],
+            defId: 'repair_lv1',
             defKey: 'repair_bay'
           },
-          { id: 'led_floodlight', defKey: 'led_floodlight' },
-          { id: 'urban_planter', defKey: 'urban_planter' },
-          { id: 'boss_trophy', defKey: 'boss_trophy' },
-          { id: 'lounge_set', defKey: 'lounge_set' }
+          {
+            id: 'led_floodlight',
+            overrideName: '탐조등',
+            overrideDesc: 'Lv.1 전술 탐조등 → Lv.2 고출력 전술 탐조등 → Lv.3 초고휘도 전술 탐조등까지 3단계 진화.',
+            variants: [
+              { id: 'flood_lv1', label: 'Lv.1', fullLabel: 'Lv.1 전술 탐조등', key: 'led_floodlight' },
+              { id: 'flood_lv2', label: 'Lv.2', fullLabel: 'Lv.2 고출력 전술 탐조등', key: 'led_floodlight', note: '외형 분리 예정' },
+              { id: 'flood_lv3', label: 'Lv.3', fullLabel: 'Lv.3 초고휘도 전술 탐조등', key: 'led_floodlight', note: '외형 분리 예정' }
+            ],
+            defId: 'flood_lv1',
+            defKey: 'led_floodlight'
+          },
+          { id: 'urban_planter', overrideName: '공원', defKey: 'urban_planter' },
+          { id: 'boss_trophy', overrideName: '기념비', defKey: 'boss_trophy' },
+          { id: 'lounge_set', overrideName: '광장', defKey: 'lounge_set' }
         ];
 
         infraDefs.forEach((cfg) => {
