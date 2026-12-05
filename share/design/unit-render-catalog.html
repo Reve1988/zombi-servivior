@@ -1003,6 +1003,7 @@
         sheetScale: 'large',
         wallFilter: 'rep',
         windFilter: 'stages',
+        turretFilter: 'stages',
         modalSelected: null
       };
 
@@ -1073,7 +1074,7 @@
 
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
-        { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 8방위 포탑/초소 및 16-마스크 진화형 방벽' },
+        { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 벙커·초소·감시탑(Lv.1~3), 8방위 포탑 및 16-마스크 진화형 방벽' },
         { id: 'infra', title: '본부 · 인프라 · 장식', note: '15종 · 지휘본부(Lv.1~5), 발전/배터리(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 수리 및 장식' },
         { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
       ];
@@ -1085,6 +1086,7 @@
           label: v.label,
           fullLabel: v.fullLabel || getStageLabel(v.key),
           key: v.key,
+          rotPrefix: v.rotPrefix || '',
           note: v.note || ''
         }));
       }
@@ -1127,13 +1129,46 @@
         });
 
         // 2. Defense & Combat Units (9)
+        const combatCatalogOverrides = {
+          rifle_bunker: {
+            name: '벙커',
+            defaultVariant: 'rifle_lv1',
+            variants: [
+              { id: 'rifle_lv1', label: 'Lv.1 야전벙커', fullLabel: 'Lv.1 야전벙커', key: 'rifle_d1', rotPrefix: 'rifle' },
+              { id: 'rifle_lv2', label: 'Lv.2 전술벙커', fullLabel: 'Lv.2 전술벙커', key: 'rifle_d1', rotPrefix: 'rifle', note: '외형 분리 예정' },
+              { id: 'rifle_lv3', label: 'Lv.3 강화벙커', fullLabel: 'Lv.3 강화벙커', key: 'rifle_d1', rotPrefix: 'rifle', note: '외형 분리 예정' }
+            ]
+          },
+          shotgun_post: {
+            name: '초소',
+            defaultVariant: 'shotgun_lv1',
+            variants: [
+              { id: 'shotgun_lv1', label: 'Lv.1 간이초소', fullLabel: 'Lv.1 간이초소', key: 'shotgun_d1', rotPrefix: 'shotgun' },
+              { id: 'shotgun_lv2', label: 'Lv.2 경계초소', fullLabel: 'Lv.2 경계초소', key: 'shotgun_d1', rotPrefix: 'shotgun', note: '외형 분리 예정' },
+              { id: 'shotgun_lv3', label: 'Lv.3 요새초소', fullLabel: 'Lv.3 요새초소', key: 'shotgun_d1', rotPrefix: 'shotgun', note: '외형 분리 예정' }
+            ]
+          },
+          sniper_tower: {
+            name: '감시탑',
+            defaultVariant: 'sniper_lv1',
+            variants: [
+              { id: 'sniper_lv1', label: 'Lv.1 간이 저격 감시탑', fullLabel: 'Lv.1 간이 저격 감시탑', key: 'sniper_d1', rotPrefix: 'sniper' },
+              { id: 'sniper_lv2', label: 'Lv.2 저격 감시탑', fullLabel: 'Lv.2 저격 감시탑', key: 'sniper_d1', rotPrefix: 'sniper', note: '외형 분리 예정' },
+              { id: 'sniper_lv3', label: 'Lv.3 정밀 저격 감시탑', fullLabel: 'Lv.3 정밀 저격 감시탑', key: 'sniper_d1', rotPrefix: 'sniper', note: '외형 분리 예정' }
+            ]
+          }
+        };
         const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'emp_coil', 'razor_pad', 'barricade_wall', 'tactical_gate'];
         defIds.forEach((id) => {
           const item = DATA.ITEMS[id];
           if (!item) return;
-          let variants = null;
+          const ov = combatCatalogOverrides[id];
+          let variants = ov ? ov.variants : null;
           let rotatable = false;
-          if (id === 'barricade_wall') {
+          if (ov) {
+            ui.variants[`bldg:${id}`] = ov.defaultVariant;
+            rotatable = true;
+          } else if (id === 'barricade_wall') {
             variants = [
               { label: 'Lv.1 m15', key: 'wall_lv1_m15' },
               { label: 'Lv.2 m15', key: 'wall_m15' },
@@ -1151,7 +1186,7 @@
               { label: 'Lv.3 NS', key: 'gate_lv3_ns' }
             ];
             ui.variants[`bldg:${id}`] = 'gate_ew';
-          } else if (['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod'].includes(id)) {
+          } else if (['vulcan_turret', 'missile_pod'].includes(id)) {
             rotatable = true;
           }
           const badges = [{ text: `HP ${item.maxHp}`, cls: 'heal' }];
@@ -1163,7 +1198,7 @@
             id,
             section: 'defense',
             kind: 'bldg',
-            name: item.name,
+            name: (ov && ov.name) || item.name,
             requiresPower: !!item.requiresPower,
             rotatable,
             prefix: id.split('_')[0],
@@ -1410,7 +1445,8 @@
           return prefix + resolveRotorFrame(tickStep);
         }
         if (entry.rotatable) {
-          return `${entry.prefix}_d${resolveDirIndex(tickStep)}`;
+          const rPrefix = (selV && selV.rotPrefix) || entry.prefix;
+          return `${rPrefix}_d${resolveDirIndex(tickStep)}`;
         }
         return selV ? selV.key : entry.defaultSpriteKey;
       }
@@ -1462,6 +1498,7 @@
 
       function getCardSheetButtonLabel(entry) {
         if (entry.kind === 'infected') return '24포즈 시트 크게 보기';
+        if (entry.rotatable && entry.variants) return `단계 · 회전 시트 보기 (${entry.variants.length}종 · 8방위)`;
         if (entry.rotatable) return '8방위 회전 시트 보기';
         if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
         if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 8프레임)';
@@ -1610,7 +1647,8 @@
 
           const activeVid = ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
           const cellsHtml = items.map((it) => {
-            const meta = BLDGS[it.key];
+            const skey = (entry.rotatable && it.rotPrefix) ? `${it.rotPrefix}_d${resolveDirIndex(animStep)}` : it.key;
+            const meta = BLDGS[skey] || BLDGS[it.key];
             const sz = ui.zoom >= 4.0
               ? fitBoxSpriteSize(meta.logW, meta.logH, 4.0, 0, 0)
               : fitBoxSpriteSize(meta.logW, meta.logH, desired, Math.max(220, approxColW), stageH);
@@ -1626,7 +1664,7 @@
                 </div>
                 <div class="sheet-cell-foot">
                   <div class="sheet-cell-label">${it.fullLabel}</div>
-                  <div class="sheet-cell-sub">${it.key} · ${meta.logW * 4}×${meta.logH * 4}px${subNote}</div>
+                  <div class="sheet-cell-sub">${skey} · ${meta.logW * 4}×${meta.logH * 4}px${subNote}</div>
                 </div>
               </div>
             `;
@@ -1868,7 +1906,10 @@
           heroTag = '7264×3832';
         } else {
           const matchedVar = (entry.variants || []).find((v) => v.id === ui.modalSelected) || (ui.modalSelected ? null : getSelectedVariant(entry));
-          const skey = matchedVar ? matchedVar.key : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
+          let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
+          if (entry.rotatable && matchedVar && matchedVar.rotPrefix) {
+            skey = `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep)}`;
+          }
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
           if (matchedVar) {
@@ -1925,6 +1966,45 @@
             <div class="sheet-toolbar">
               <h4 class="sheet-title">8방위 × 3프레임 전체 포즈 시트 (24포즈 · 셀 ${u.cellW}×${u.cellH}px)</h4>
               <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.rotatable && entry.variants) {
+          const isStages = ui.turretFilter !== 'dirs';
+          const curVid = (entry.variants.some((v) => v.id === ui.modalSelected) ? ui.modalSelected : null)
+            || ui.variants[entry.key] || entry.defaultVariantId;
+          const activeVar = entry.variants.find((v) => v.id === curVid) || entry.variants[0];
+          const rotPrefix = (activeVar && activeVar.rotPrefix) || entry.prefix;
+          const dirIdx = resolveDirIndex(animStep);
+          let items = [];
+          if (isStages) {
+            items = entry.variants.map((it) => {
+              const skey = `${it.rotPrefix || entry.prefix}_d${dirIdx}`;
+              return { meta: BLDGS[skey] || BLDGS[it.key], skey, selId: it.id, label: it.fullLabel, note: it.note };
+            }).filter((o) => o.meta);
+          } else {
+            for (let d = 0; d < 8; d++) {
+              const k = `${rotPrefix}_d${d}`;
+              if (BLDGS[k]) items.push({ meta: BLDGS[k], skey: k, selId: k, label: `d${d} (${DIR_NAMES[d]})`, note: '' });
+            }
+          }
+          const maxLogW = Math.max(...items.map((o) => o.meta.logW));
+          const maxLogH = Math.max(...items.map((o) => o.meta.logH));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = isStages
+            ? curVid
+            : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : `${rotPrefix}_d${dirIdx}`);
+          const cells = items.map((o) => buildImgCell(o.meta, o.skey, o.selId, o.label, o.note, cellLay, activeSel === o.selId));
+          const turretFilterBtnsHtml = `
+            <div class="btn-seg" role="group" aria-label="전투 유닛 시트 보기">
+              <button class="ctrl-btn ${isStages ? 'active' : ''}" type="button" data-turret-filter="stages">단계 비교 (${entry.variants.length}종)</button>
+              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-turret-filter="dirs">8방위 회전 (8종)</button>
+            </div>
+          `;
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">${isStages ? `${entry.name} 단계 비교 (${entry.variants.length}종 · d${dirIdx})` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`}</h4>
+              <div class="sheet-ctrl-group">${turretFilterBtnsHtml}${scaleBtnsHtml}</div>
             </div>
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
           `;
@@ -2217,6 +2297,12 @@
         const wndBtn = e.target.closest('[data-wind-filter]');
         if (wndBtn) {
           ui.windFilter = wndBtn.dataset.windFilter;
+          renderModalBody();
+          return;
+        }
+        const trtBtn = e.target.closest('[data-turret-filter]');
+        if (trtBtn) {
+          ui.turretFilter = trtBtn.dataset.turretFilter;
           renderModalBody();
           return;
         }
