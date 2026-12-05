@@ -1074,27 +1074,6 @@ button, input, select {
   color: #FDE68A;
 }
 
-.wind-layer-btn.mini-toggle-btn {
-  height: 54px;
-  padding: 0 13px;
-  font-size: 13px;
-  color: #CBD5E1;
-}
-
-.wind-layer-btn.mini-toggle-btn.active {
-  color: #FFE484;
-}
-
-.wind-layer-btn.mini-toggle-btn.active::before {
-  background: linear-gradient(155deg, #FFC94A 0%, #996E18 52%, #291D0B 100%);
-}
-
-.wind-layer-btn.mini-toggle-btn.active::after {
-  background:
-    linear-gradient(180deg, rgba(255, 201, 74, 0.20) 0, transparent 7px),
-    linear-gradient(180deg, #352712 0%, #1A140B 100%);
-}
-
 .wind-layer-btn.b1-toggle-btn::before {
   background: linear-gradient(155deg, #F59E0B 0%, #925414 52%, #2B1A09 100%);
 }

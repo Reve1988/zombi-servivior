@@ -566,7 +566,6 @@ window.ZS = window.ZS || {};
       st.hqLevel || 1,
       st.bossDefeated ? 1 : 0,
       floorCappedAll ? 1 : 0,
-      (ZS.MiniatureBg && ZS.MiniatureBg.isBuildingsEnabled && ZS.MiniatureBg.isBuildingsEnabled()) ? 1 : 0,
       techSig
     ];
     for (let i = 0; i < items.length; i++) {

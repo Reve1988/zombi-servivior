@@ -9,18 +9,11 @@ window.ZS = window.ZS || {};
  *  - Buildings: sandbag barricade_wall (16 masks), vulcan_turret (8 dirs), missile_pod (8 dirs).
  */
 ZS.MiniatureBg = (function () {
-  const STORAGE_KEY = 'oz_miniature_bg_v2';
   const PILOT = ZS.MINIATURE_PILOT || null;
   const TERRAIN_MANIFEST = ZS.MINIATURE_PILOT_TERRAIN || null;
   const BLDG_MANIFEST = ZS.MINIATURE_PILOT_BUILDINGS || null;
   const UNIT_MANIFEST = ZS.MINIATURE_PILOT_UNITS || null;
   const SLICE_MARGIN = 0.32;
-  let enabled = true;
-  let buildingsEnabled = true;
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === '0') enabled = false;
-  } catch (e) {}
 
   let version = 1;
   let initStarted = false;
@@ -160,30 +153,11 @@ ZS.MiniatureBg = (function () {
   }
 
   function isEnabled() {
-    return enabled && !!PILOT;
-  }
-
-  function setEnabled(next) {
-    enabled = !!next;
-    version += 1;
-    try {
-      localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
-    } catch (e) {}
-    return enabled;
-  }
-
-  function toggle() {
-    return setEnabled(!enabled);
+    return !!PILOT;
   }
 
   function isBuildingsEnabled() {
-    return isEnabled() && buildingsEnabled && bldgCount > 0;
-  }
-
-  function setBuildingsEnabled(next) {
-    buildingsEnabled = !!next;
-    version += 1;
-    return buildingsEnabled;
+    return !!PILOT && bldgCount > 0;
   }
 
   function isTerrainReady() {
@@ -638,10 +612,7 @@ ZS.MiniatureBg = (function () {
 
   return {
     isEnabled,
-    setEnabled,
-    toggle,
     isBuildingsEnabled,
-    setBuildingsEnabled,
     isTerrainReady,
     getStats,
     getStateKey,
