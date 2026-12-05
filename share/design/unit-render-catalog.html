@@ -1517,13 +1517,14 @@
           const panel = document.createElement('article');
           panel.className = 'sheet-showcase-panel' + (entry.requiresPower ? ' is-powered' : '');
           const keys = getShowcaseKeys(entry).filter((k) => BLDGS[k]);
-          const desired = ui.zoom >= 4.0 ? 4.0 : Math.max(ui.zoom * 1.45, 2.1);
+          const desired = ui.zoom >= 4.0 ? 4.0 : Math.max(ui.zoom * 1.6, 2.5);
           const stageH = ui.zoom >= 4.0
             ? Math.max(...keys.map((k) => BLDGS[k].logH * 4)) + 28
             : lay.showcaseH;
           const minColW = ui.zoom >= 4.0
             ? Math.max(300, Math.max(...keys.map((k) => BLDGS[k].logW * 4)) + 32)
             : lay.showcaseMinW;
+          const approxColW = keys.length <= 3 ? 440 : keys.length <= 4 ? 340 : minColW;
 
           const powerHtml = entry.requiresPower
             ? `<span class="showcase-power-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력 필요</span></span>`
@@ -1537,7 +1538,7 @@
             const meta = BLDGS[k];
             const sz = ui.zoom >= 4.0
               ? fitBoxSpriteSize(meta.logW, meta.logH, 4.0, 0, 0)
-              : fitBoxSpriteSize(meta.logW, meta.logH, desired, Math.max(220, minColW), stageH);
+              : fitBoxSpriteSize(meta.logW, meta.logH, desired, Math.max(220, approxColW), stageH);
             const active = (ui.variants[entry.key] || entry.defaultSpriteKey) === k ? 'active' : '';
             return `
               <div class="sheet-cell ${active}" data-showcase-entry="${entry.key}" data-cell-key="${k}" style="--sheet-stage-h:${stageH}px;">

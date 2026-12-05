@@ -23,6 +23,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 import miniature_kit as kit  # noqa: E402
 import hq_builder_153  # noqa: E402
+import solar_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -796,35 +797,7 @@ def render_emp_coil():
 
 
 def render_solar_array():
-    log_w, log_h, origin_x, origin_y = 124, 124, 62, 78
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    # Concrete equipment pad + inverter cabinet (zero glowing cyan!)
-    kit.box("SolarPad", (0.82, 0.82, 0.045), (0.0, 0.0, 0.022), mat=mats["hesco"], bevel=0.012, segs=2)
-    kit.box("SolarInverter", (0.16, 0.24, 0.16), (-0.28, 0.18, 0.12), mat=mats["steel"], bevel=0.008, segs=2)
-    kit.box("SolarConduit", (0.04, 0.32, 0.03), (-0.18, 0.0, 0.055), mat=mats["gunmetal"], bevel=0.004, segs=1)
-
-    # Twin tilted photovoltaic panels facing SE (+X/-Y sun capture)
-    tilt = math.radians(28.0)
-    for row_idx, px in enumerate((-0.14, 0.21)):
-        # A-frame steel support legs
-        for sy in (-0.22, 0.22):
-            kit.box(f"SolarLeg_{row_idx}_{sy}", (0.04, 0.04, 0.20), (px, sy, 0.13), mat=mats["steel"], bevel=0.004, segs=1)
-        # Tilted aluminum frame + deep navy solar cell surface
-        frame_z = 0.23
-        kit.box(f"SolarFrame_{row_idx}", (0.28, 0.68, 0.028), (px, 0.0, frame_z), rot=(0.0, tilt, 0.0), mat=mats["steel"], bevel=0.006, segs=1)
-        kit.box(f"SolarGlass_{row_idx}", (0.245, 0.64, 0.014), (px + 0.008, 0.0, frame_z + 0.015), rot=(0.0, tilt, 0.0), mat=mats["solar_cell"], bevel=0.002, segs=1)
-        # Thin aluminum cell divider mullions
-        for my in (-0.16, 0.0, 0.16):
-            kit.box(f"SolarMullion_{row_idx}_{my}", (0.25, 0.012, 0.016), (px + 0.010, my, frame_z + 0.017), rot=(0.0, tilt, 0.0), mat=mats["steel"], bevel=0.001, segs=1)
-
-    add_shadow_catcher(size=2.4)
-    key = "solar_array"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return solar_builder_153.render_solar_level_detailed(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_wind_turbine_frame(f_idx):
@@ -1251,46 +1224,11 @@ def render_gate_lv3(orient):
 
 
 def render_solar_lv1():
-    log_w, log_h, origin_x, origin_y = 124, 124, 62, 78
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("Sol1Pad", (0.64, 0.64, 0.04), (0.0, 0.0, 0.02), mat=mats["hesco"], bevel=0.010, segs=2)
-    kit.cyl("Sol1Post", r=0.045, depth=0.20, loc=(0.0, 0.0, 0.12), mat=mats["steel"], verts=10)
-    tilt = math.radians(26.0)
-    kit.box("Sol1Frame", (0.36, 0.56, 0.028), (0.02, 0.0, 0.22), rot=(0.0, tilt, 0.0), mat=mats["steel"], bevel=0.006, segs=1)
-    kit.box("Sol1Glass", (0.32, 0.52, 0.014), (0.028, 0.0, 0.235), rot=(0.0, tilt, 0.0), mat=mats["solar_cell"], bevel=0.002, segs=1)
-
-    add_shadow_catcher(size=2.3)
-    key = "solar_lv1"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return solar_builder_153.render_solar_level_detailed(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_solar_lv3():
-    log_w, log_h, origin_x, origin_y = 124, 128, 62, 82
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("Sol3Pad", (0.88, 0.88, 0.05), (0.0, 0.0, 0.025), mat=mats["hesco"], bevel=0.014, segs=2)
-    for iy in (-0.20, 0.20):
-        kit.box(f"Sol3Inv_{iy}", (0.14, 0.18, 0.18), (-0.32, iy, 0.13), mat=mats["alloy_dark"], bevel=0.008, segs=2)
-    tilt = math.radians(28.0)
-    for idx, px in enumerate((-0.20, 0.04, 0.28)):
-        for sy in (-0.25, 0.25):
-            kit.box(f"Sol3Leg_{idx}_{sy}", (0.04, 0.04, 0.24), (px, sy, 0.14), mat=mats["steel"], bevel=0.004, segs=1)
-        fz = 0.23 + idx * 0.03
-        kit.box(f"Sol3Frame_{idx}", (0.24, 0.74, 0.028), (px, 0.0, fz), rot=(0.0, tilt, 0.0), mat=mats["steel"], bevel=0.006, segs=1)
-        kit.box(f"Sol3Glass_{idx}", (0.205, 0.70, 0.014), (px + 0.008, 0.0, fz + 0.015), rot=(0.0, tilt, 0.0), mat=mats["solar_cell"], bevel=0.002, segs=1)
-
-    add_shadow_catcher(size=2.5)
-    key = "solar_lv3"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return solar_builder_153.render_solar_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_wind_lv3_frame(f_idx):
@@ -1479,16 +1417,21 @@ def main():
             only_mode = argv[idx + 1]
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    manifest = load_existing_manifest() if only_mode in ("step4", "step5", "step7", "hq") else {}
-    if only_mode == "hq" and len(manifest) < 120:
-        raise RuntimeError(f"Expected >=120 existing manifest entries for --only hq, found {len(manifest)}")
+    manifest = load_existing_manifest() if only_mode in ("step4", "step5", "step7", "hq", "solar") else {}
+    if only_mode in ("hq", "solar") and len(manifest) < 120:
+        raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
         for lv in range(1, 6):
             print(f"[PilotBldg] Rendering hq_lv{lv}...", flush=True)
             manifest[f"hq_lv{lv}"] = render_hq_level(lv)
 
-    if only_mode not in ("step4", "step5", "step7", "hq"):
+    if only_mode == "solar":
+        for key, fn in (("solar_lv1", render_solar_lv1), ("solar_array", render_solar_array), ("solar_lv3", render_solar_lv3)):
+            print(f"[PilotBldg] Rendering {key}...", flush=True)
+            manifest[key] = fn()
+
+    if only_mode not in ("step4", "step5", "step7", "hq", "solar"):
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
             manifest[f"wall_m{mask}"] = render_wall_mask(mask)
@@ -1501,7 +1444,7 @@ def main():
             print(f"[PilotBldg] Rendering missile_d{d}...", flush=True)
             manifest[f"missile_d{d}"] = render_missile_dir(d)
 
-    if only_mode not in ("step5", "step7", "hq"):
+    if only_mode not in ("step5", "step7", "hq", "solar"):
         for lv in range(1, 6):
             print(f"[PilotBldg] Rendering hq_lv{lv}...", flush=True)
             manifest[f"hq_lv{lv}"] = render_hq_level(lv)
@@ -1531,7 +1474,7 @@ def main():
         print("[PilotBldg] Rendering solar_array...", flush=True)
         manifest["solar_array"] = render_solar_array()
 
-    if only_mode in (None, "step5"):
+    if only_mode in (None, "step5") and only_mode not in ("hq", "solar"):
         for f_idx in range(4):
             print(f"[PilotBldg] Rendering wind_f{f_idx}...", flush=True)
             manifest[f"wind_f{f_idx}"] = render_wind_turbine_frame(f_idx)
@@ -1553,7 +1496,7 @@ def main():
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
 
-    if only_mode in (None, "step7"):
+    if only_mode in (None, "step7") and only_mode not in ("hq", "solar"):
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_lv1_m{mask}...", flush=True)
             manifest[f"wall_lv1_m{mask}"] = render_wall_lv1_mask(mask)
