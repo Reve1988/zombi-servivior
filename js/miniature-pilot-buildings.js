@@ -1,0 +1,913 @@
+window.ZS = window.ZS || {};
+ZS.MINIATURE_PILOT_BUILDINGS = {
+  "wall_m0": {
+    "src": "assets/miniature/pilot153/buildings/wall_m0.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m1": {
+    "src": "assets/miniature/pilot153/buildings/wall_m1.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m2": {
+    "src": "assets/miniature/pilot153/buildings/wall_m2.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m3": {
+    "src": "assets/miniature/pilot153/buildings/wall_m3.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m4": {
+    "src": "assets/miniature/pilot153/buildings/wall_m4.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m5": {
+    "src": "assets/miniature/pilot153/buildings/wall_m5.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m6": {
+    "src": "assets/miniature/pilot153/buildings/wall_m6.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m7": {
+    "src": "assets/miniature/pilot153/buildings/wall_m7.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m8": {
+    "src": "assets/miniature/pilot153/buildings/wall_m8.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m9": {
+    "src": "assets/miniature/pilot153/buildings/wall_m9.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m10": {
+    "src": "assets/miniature/pilot153/buildings/wall_m10.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m11": {
+    "src": "assets/miniature/pilot153/buildings/wall_m11.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m12": {
+    "src": "assets/miniature/pilot153/buildings/wall_m12.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m13": {
+    "src": "assets/miniature/pilot153/buildings/wall_m13.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m14": {
+    "src": "assets/miniature/pilot153/buildings/wall_m14.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_m15": {
+    "src": "assets/miniature/pilot153/buildings/wall_m15.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "vulcan_d0": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d0.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "vulcan_d1": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d1.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "vulcan_d2": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d2.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "vulcan_d3": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d3.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "vulcan_d4": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d4.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "vulcan_d5": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d5.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "vulcan_d6": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d6.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "vulcan_d7": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_d7.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "missile_d0": {
+    "src": "assets/miniature/pilot153/buildings/missile_d0.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "missile_d1": {
+    "src": "assets/miniature/pilot153/buildings/missile_d1.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "missile_d2": {
+    "src": "assets/miniature/pilot153/buildings/missile_d2.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "missile_d3": {
+    "src": "assets/miniature/pilot153/buildings/missile_d3.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "missile_d4": {
+    "src": "assets/miniature/pilot153/buildings/missile_d4.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "missile_d5": {
+    "src": "assets/miniature/pilot153/buildings/missile_d5.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "missile_d6": {
+    "src": "assets/miniature/pilot153/buildings/missile_d6.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "missile_d7": {
+    "src": "assets/miniature/pilot153/buildings/missile_d7.webp",
+    "logW": 132,
+    "logH": 136,
+    "originX": 66,
+    "originY": 86
+  },
+  "hq_lv1": {
+    "src": "assets/miniature/pilot153/buildings/hq_lv1.webp",
+    "logW": 148,
+    "logH": 168,
+    "originX": 74,
+    "originY": 114
+  },
+  "hq_lv2": {
+    "src": "assets/miniature/pilot153/buildings/hq_lv2.webp",
+    "logW": 148,
+    "logH": 168,
+    "originX": 74,
+    "originY": 114
+  },
+  "hq_lv3": {
+    "src": "assets/miniature/pilot153/buildings/hq_lv3.webp",
+    "logW": 148,
+    "logH": 168,
+    "originX": 74,
+    "originY": 114
+  },
+  "hq_lv4": {
+    "src": "assets/miniature/pilot153/buildings/hq_lv4.webp",
+    "logW": 148,
+    "logH": 168,
+    "originX": 74,
+    "originY": 114
+  },
+  "hq_lv5": {
+    "src": "assets/miniature/pilot153/buildings/hq_lv5.webp",
+    "logW": 148,
+    "logH": 168,
+    "originX": 74,
+    "originY": 114
+  },
+  "gate_ns": {
+    "src": "assets/miniature/pilot153/buildings/gate_ns.webp",
+    "logW": 112,
+    "logH": 118,
+    "originX": 56,
+    "originY": 74
+  },
+  "gate_ew": {
+    "src": "assets/miniature/pilot153/buildings/gate_ew.webp",
+    "logW": 112,
+    "logH": 118,
+    "originX": 56,
+    "originY": 74
+  },
+  "razor_pad": {
+    "src": "assets/miniature/pilot153/buildings/razor_pad.webp",
+    "logW": 104,
+    "logH": 92,
+    "originX": 52,
+    "originY": 52
+  },
+  "rifle_d0": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d0.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "rifle_d1": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d1.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "rifle_d2": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d2.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "rifle_d3": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d3.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "rifle_d4": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d4.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "rifle_d5": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d5.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "rifle_d6": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d6.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "rifle_d7": {
+    "src": "assets/miniature/pilot153/buildings/rifle_d7.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d0": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d0.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d1": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d1.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d2": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d2.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d3": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d3.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d4": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d4.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d5": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d5.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d6": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d6.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "shotgun_d7": {
+    "src": "assets/miniature/pilot153/buildings/shotgun_d7.webp",
+    "logW": 120,
+    "logH": 120,
+    "originX": 60,
+    "originY": 76
+  },
+  "sniper_d0": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d0.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "sniper_d1": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d1.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "sniper_d2": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d2.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "sniper_d3": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d3.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "sniper_d4": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d4.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "sniper_d5": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d5.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "sniper_d6": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d6.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "sniper_d7": {
+    "src": "assets/miniature/pilot153/buildings/sniper_d7.webp",
+    "logW": 132,
+    "logH": 168,
+    "originX": 66,
+    "originY": 116
+  },
+  "emp_coil": {
+    "src": "assets/miniature/pilot153/buildings/emp_coil.webp",
+    "logW": 124,
+    "logH": 152,
+    "originX": 62,
+    "originY": 102
+  },
+  "solar_array": {
+    "src": "assets/miniature/pilot153/buildings/solar_array.webp",
+    "logW": 124,
+    "logH": 124,
+    "originX": 62,
+    "originY": 78
+  },
+  "wind_f0": {
+    "src": "assets/miniature/pilot153/buildings/wind_f0.webp",
+    "logW": 132,
+    "logH": 184,
+    "originX": 66,
+    "originY": 134
+  },
+  "wind_f1": {
+    "src": "assets/miniature/pilot153/buildings/wind_f1.webp",
+    "logW": 132,
+    "logH": 184,
+    "originX": 66,
+    "originY": 134
+  },
+  "wind_f2": {
+    "src": "assets/miniature/pilot153/buildings/wind_f2.webp",
+    "logW": 132,
+    "logH": 184,
+    "originX": 66,
+    "originY": 134
+  },
+  "wind_f3": {
+    "src": "assets/miniature/pilot153/buildings/wind_f3.webp",
+    "logW": 132,
+    "logH": 184,
+    "originX": 66,
+    "originY": 134
+  },
+  "battery_bank": {
+    "src": "assets/miniature/pilot153/buildings/battery_bank.webp",
+    "logW": 120,
+    "logH": 124,
+    "originX": 60,
+    "originY": 78
+  },
+  "field_tent": {
+    "src": "assets/miniature/pilot153/buildings/field_tent.webp",
+    "logW": 124,
+    "logH": 124,
+    "originX": 62,
+    "originY": 78
+  },
+  "supply_workshop": {
+    "src": "assets/miniature/pilot153/buildings/supply_workshop.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "research_lab": {
+    "src": "assets/miniature/pilot153/buildings/research_lab.webp",
+    "logW": 124,
+    "logH": 132,
+    "originX": 62,
+    "originY": 84
+  },
+  "repair_bay": {
+    "src": "assets/miniature/pilot153/buildings/repair_bay.webp",
+    "logW": 124,
+    "logH": 132,
+    "originX": 62,
+    "originY": 84
+  },
+  "gas_heater": {
+    "src": "assets/miniature/pilot153/buildings/gas_heater.webp",
+    "logW": 108,
+    "logH": 132,
+    "originX": 54,
+    "originY": 86
+  },
+  "led_floodlight": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight.webp",
+    "logW": 112,
+    "logH": 144,
+    "originX": 56,
+    "originY": 96
+  },
+  "urban_planter": {
+    "src": "assets/miniature/pilot153/buildings/urban_planter.webp",
+    "logW": 108,
+    "logH": 104,
+    "originX": 54,
+    "originY": 60
+  },
+  "vending_machine": {
+    "src": "assets/miniature/pilot153/buildings/vending_machine.webp",
+    "logW": 108,
+    "logH": 120,
+    "originX": 54,
+    "originY": 74
+  },
+  "lounge_set": {
+    "src": "assets/miniature/pilot153/buildings/lounge_set.webp",
+    "logW": 116,
+    "logH": 124,
+    "originX": 58,
+    "originY": 78
+  },
+  "arcade_neon": {
+    "src": "assets/miniature/pilot153/buildings/arcade_neon.webp",
+    "logW": 108,
+    "logH": 124,
+    "originX": 54,
+    "originY": 78
+  },
+  "boss_trophy": {
+    "src": "assets/miniature/pilot153/buildings/boss_trophy.webp",
+    "logW": 124,
+    "logH": 144,
+    "originX": 62,
+    "originY": 96
+  },
+  "wall_lv1_m0": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m0.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m1": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m1.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m2": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m2.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m3": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m3.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m4": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m4.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m5": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m5.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m6": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m6.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m7": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m7.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m8": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m8.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m9": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m9.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m10": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m10.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m11": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m11.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m12": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m12.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m13": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m13.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m14": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m14.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv1_m15": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv1_m15.webp",
+    "logW": 112,
+    "logH": 112,
+    "originX": 56,
+    "originY": 68
+  },
+  "wall_lv3_m0": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m0.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m1": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m1.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m2": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m2.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m3": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m3.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m4": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m4.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m5": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m5.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m6": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m6.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m7": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m7.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m8": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m8.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m9": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m9.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m10": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m10.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m11": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m11.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m12": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m12.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m13": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m13.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m14": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m14.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "wall_lv3_m15": {
+    "src": "assets/miniature/pilot153/buildings/wall_lv3_m15.webp",
+    "logW": 112,
+    "logH": 124,
+    "originX": 56,
+    "originY": 80
+  },
+  "gate_lv1_ns": {
+    "src": "assets/miniature/pilot153/buildings/gate_lv1_ns.webp",
+    "logW": 112,
+    "logH": 118,
+    "originX": 56,
+    "originY": 74
+  },
+  "gate_lv3_ns": {
+    "src": "assets/miniature/pilot153/buildings/gate_lv3_ns.webp",
+    "logW": 112,
+    "logH": 128,
+    "originX": 56,
+    "originY": 82
+  },
+  "gate_lv1_ew": {
+    "src": "assets/miniature/pilot153/buildings/gate_lv1_ew.webp",
+    "logW": 112,
+    "logH": 118,
+    "originX": 56,
+    "originY": 74
+  },
+  "gate_lv3_ew": {
+    "src": "assets/miniature/pilot153/buildings/gate_lv3_ew.webp",
+    "logW": 112,
+    "logH": 128,
+    "originX": 56,
+    "originY": 82
+  },
+  "wind_lv3_f0": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv3_f0.webp",
+    "logW": 136,
+    "logH": 192,
+    "originX": 68,
+    "originY": 142
+  },
+  "wind_lv3_f1": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv3_f1.webp",
+    "logW": 136,
+    "logH": 192,
+    "originX": 68,
+    "originY": 142
+  },
+  "wind_lv3_f2": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv3_f2.webp",
+    "logW": 136,
+    "logH": 192,
+    "originX": 68,
+    "originY": 142
+  },
+  "wind_lv3_f3": {
+    "src": "assets/miniature/pilot153/buildings/wind_lv3_f3.webp",
+    "logW": 136,
+    "logH": 192,
+    "originX": 68,
+    "originY": 142
+  },
+  "solar_lv1": {
+    "src": "assets/miniature/pilot153/buildings/solar_lv1.webp",
+    "logW": 124,
+    "logH": 124,
+    "originX": 62,
+    "originY": 78
+  },
+  "solar_lv3": {
+    "src": "assets/miniature/pilot153/buildings/solar_lv3.webp",
+    "logW": 124,
+    "logH": 128,
+    "originX": 62,
+    "originY": 82
+  },
+  "battery_lv1": {
+    "src": "assets/miniature/pilot153/buildings/battery_lv1.webp",
+    "logW": 120,
+    "logH": 124,
+    "originX": 60,
+    "originY": 78
+  },
+  "battery_lv3": {
+    "src": "assets/miniature/pilot153/buildings/battery_lv3.webp",
+    "logW": 124,
+    "logH": 136,
+    "originX": 62,
+    "originY": 90
+  },
+  "field_tent_lv3": {
+    "src": "assets/miniature/pilot153/buildings/field_tent_lv3.webp",
+    "logW": 128,
+    "logH": 140,
+    "originX": 64,
+    "originY": 92
+  },
+  "supply_workshop_lv2": {
+    "src": "assets/miniature/pilot153/buildings/supply_workshop_lv2.webp",
+    "logW": 128,
+    "logH": 136,
+    "originX": 64,
+    "originY": 88
+  },
+  "research_lab_lv2": {
+    "src": "assets/miniature/pilot153/buildings/research_lab_lv2.webp",
+    "logW": 128,
+    "logH": 140,
+    "originX": 64,
+    "originY": 92
+  },
+  "repair_bay_lv3": {
+    "src": "assets/miniature/pilot153/buildings/repair_bay_lv3.webp",
+    "logW": 128,
+    "logH": 140,
+    "originX": 64,
+    "originY": 92
+  }
+};

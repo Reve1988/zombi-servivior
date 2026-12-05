@@ -1,0 +1,665 @@
+window.ZS = window.ZS || {};
+
+/*
+ * #153 pilot runtime: Blender miniature diorama compositing (file:// safe).
+ *  - Ground: one pre-rendered full-board image baked into ensureTerrainCache (no fixed plateau/rock shadows).
+ *  - Procedural Terrain (100% map-compatible): modular plateau (16 masks + 3 variants), ramps (4 dirs),
+ *    and modern urban obstacles replacing mountain rocks (obs_low_v0..5 / obs_tall_v0..5).
+ *  - Decorative modern-ruin edge props (car, container, pole, barrier, fence, lamps): auto-hide if occupied.
+ *  - Buildings: sandbag barricade_wall (16 masks), vulcan_turret (8 dirs), missile_pod (8 dirs).
+ */
+ZS.MiniatureBg = (function () {
+  const STORAGE_KEY = 'oz_miniature_bg_v2';
+  const PILOT = ZS.MINIATURE_PILOT || null;
+  const TERRAIN_MANIFEST = ZS.MINIATURE_PILOT_TERRAIN || null;
+  const BLDG_MANIFEST = ZS.MINIATURE_PILOT_BUILDINGS || null;
+  const UNIT_MANIFEST = ZS.MINIATURE_PILOT_UNITS || null;
+  const SLICE_MARGIN = 0.32;
+  let enabled = true;
+  let buildingsEnabled = true;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === '0') enabled = false;
+  } catch (e) {}
+
+  let version = 1;
+  let initStarted = false;
+  let total = 0;
+  let loaded = 0;
+  let failed = 0;
+  const recs = {};
+  const terrainRecs = {};
+  let terrainCount = 0;
+  let terrainLoadedCount = 0;
+  const bldgRecs = {};
+  let bldgCount = 0;
+  const unitRecs = {};
+  let unitCount = 0;
+  const sprites = [];
+  const propSprites = [];
+
+  function cellKey(x, y) {
+    return x + ',' + y;
+  }
+
+  function prepSprite(id, meta) {
+    const cells = (meta.cells || []).map((c) => ({ x: c[0], y: c[1] }));
+    const inFoot = new Set(cells.map((c) => cellKey(c.x, c.y)));
+    const order = cells.map((c, i) => i).sort((a, b) => {
+      const da = cells[a].x + cells[a].y;
+      const db = cells[b].x + cells[b].y;
+      return da !== db ? da - db : cells[a].y - cells[b].y;
+    });
+    const rank = new Array(cells.length);
+    for (let r = 0; r < order.length; r++) rank[order[r]] = r;
+    const later = cells.map((c, i) => cells.map((d, j) => j).filter((j) => rank[j] > rank[i]));
+    const cols = cells.map((c) => {
+      const exN = !inFoot.has(cellKey(c.x, c.y - 1));
+      const exS = !inFoot.has(cellKey(c.x, c.y + 1));
+      const exW = !inFoot.has(cellKey(c.x - 1, c.y));
+      const exE = !inFoot.has(cellKey(c.x + 1, c.y));
+      const m = SLICE_MARGIN;
+      const x0 = c.x - (exW ? m : 0);
+      const x1 = c.x + 1 + (exE ? m : 0);
+      const y0 = c.y - (exN ? m : 0);
+      const y1 = c.y + 1 + (exS ? m : 0);
+      const hOut = meta.h || 400;
+      const hIn = meta.hBase != null ? meta.hBase : hOut;
+      const hRight = exN || exE ? hOut : hIn;
+      const hTop = exN || exW ? hOut : hIn;
+      const hLeft = exW || exS ? hOut : hIn;
+      return [[x0, y1, 0], [x1, y1, 0], [x1, y0, 0], [x1, y0, hRight], [x0, y0, hTop], [x0, y1, hLeft]];
+    });
+    return {
+      id,
+      kind: meta.kind,
+      type: meta.type,
+      src: meta.src,
+      wx: meta.wx,
+      wy: meta.wy,
+      ww: meta.ww,
+      wh: meta.wh,
+      cells,
+      cols,
+      rank,
+      later,
+      rec: null
+    };
+  }
+
+  if (PILOT && PILOT.sprites) {
+    const ids = Object.keys(PILOT.sprites);
+    for (let i = 0; i < ids.length; i++) {
+      const sp = prepSprite(ids[i], PILOT.sprites[ids[i]]);
+      if (sp.kind === 'prop') {
+        sprites.push(sp);
+        propSprites.push(sp);
+      }
+    }
+  }
+
+  function loadRec(targetMap, key, src, extra, onLoadCb) {
+    const rec = Object.assign({ src, img: null, ready: false, failed: false }, extra || {});
+    targetMap[key] = rec;
+    total += 1;
+    const img = new Image();
+    rec.img = img;
+    img.onload = () => {
+      if (rec.ready) return;
+      rec.ready = true;
+      loaded += 1;
+      if (onLoadCb) onLoadCb();
+      version += 1;
+    };
+    img.onerror = () => {
+      if (rec.failed) return;
+      rec.failed = true;
+      failed += 1;
+    };
+    img.src = src;
+    return rec;
+  }
+
+  function preload() {
+    if (initStarted || typeof Image === 'undefined' || !PILOT) return;
+    initStarted = true;
+    if (PILOT.ground) loadRec(recs, 'ground', PILOT.ground.src);
+    if (PILOT.backdrops) {
+      if (PILOT.backdrops.day) loadRec(recs, 'bg_day', PILOT.backdrops.day);
+      if (PILOT.backdrops.night) loadRec(recs, 'bg_night', PILOT.backdrops.night);
+    }
+    for (let i = 0; i < sprites.length; i++) {
+      sprites[i].rec = loadRec(recs, 'sp_' + sprites[i].id, sprites[i].src);
+    }
+    if (TERRAIN_MANIFEST) {
+      const tKeys = Object.keys(TERRAIN_MANIFEST);
+      terrainCount = tKeys.length;
+      for (let i = 0; i < tKeys.length; i++) {
+        const k = tKeys[i];
+        loadRec(terrainRecs, k, TERRAIN_MANIFEST[k].src, TERRAIN_MANIFEST[k], () => {
+          terrainLoadedCount += 1;
+        });
+      }
+    }
+    if (BLDG_MANIFEST) {
+      const bKeys = Object.keys(BLDG_MANIFEST);
+      bldgCount = bKeys.length;
+      for (let i = 0; i < bKeys.length; i++) {
+        const k = bKeys[i];
+        loadRec(bldgRecs, k, BLDG_MANIFEST[k].src, BLDG_MANIFEST[k]);
+      }
+    }
+    if (UNIT_MANIFEST) {
+      const uKeys = Object.keys(UNIT_MANIFEST);
+      unitCount = uKeys.length;
+      for (let i = 0; i < uKeys.length; i++) {
+        const k = uKeys[i];
+        loadRec(unitRecs, k, UNIT_MANIFEST[k].src, UNIT_MANIFEST[k]);
+      }
+    }
+  }
+
+  function isEnabled() {
+    return enabled && !!PILOT;
+  }
+
+  function setEnabled(next) {
+    enabled = !!next;
+    version += 1;
+    try {
+      localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
+    } catch (e) {}
+    return enabled;
+  }
+
+  function toggle() {
+    return setEnabled(!enabled);
+  }
+
+  function isBuildingsEnabled() {
+    return isEnabled() && buildingsEnabled && bldgCount > 0;
+  }
+
+  function setBuildingsEnabled(next) {
+    buildingsEnabled = !!next;
+    version += 1;
+    return buildingsEnabled;
+  }
+
+  function isTerrainReady() {
+    preload();
+    return terrainCount > 0 && terrainLoadedCount === terrainCount;
+  }
+
+  function getStats() {
+    preload();
+    return {
+      total,
+      loaded,
+      failed,
+      sprites: sprites.length,
+      terrain: terrainCount,
+      buildings: bldgCount,
+      units: unitCount
+    };
+  }
+
+  function getStateKey(isSil) {
+    preload();
+    if (isSil || !isEnabled()) return 'off';
+    const g = recs.ground && recs.ground.ready ? 1 : 0;
+    const t = isTerrainReady() ? 1 : 0;
+    return `pilot_${g}_${t}_${version}`;
+  }
+
+  function getIslandImage() {
+    preload();
+    return isEnabled() && recs.ground && recs.ground.ready ? recs.ground.img : null;
+  }
+
+  function getBackdropImage(isNight) {
+    preload();
+    const rec = isNight ? recs.bg_night : recs.bg_day;
+    return isEnabled() && rec && rec.ready ? rec.img : null;
+  }
+
+  function terrainAt(state, x, y) {
+    const g = state && state.terrainGrid;
+    return (g && g[y] && g[y][x]) || null;
+  }
+
+  function addColumn(ctx, col) {
+    const Iso = ZS.Iso;
+    for (let i = 0; i < col.length; i++) {
+      const p = Iso.gridToScreen(col[i][0], col[i][1], col[i][2]);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+  }
+
+  function drawSlice(ctx, sp, idx, zScale) {
+    const img = sp.rec && sp.rec.img;
+    if (!img) return false;
+    const p0 = ZS.Iso.gridToScreen(0, 0, 0);
+    const dx = p0.x + sp.wx * zScale;
+    const dy = p0.y + sp.wy * zScale;
+    const dw = sp.ww * zScale;
+    const dh = sp.wh * zScale;
+    if (sp.cells.length <= 1) {
+      ctx.drawImage(img, dx, dy, dw, dh);
+      return true;
+    }
+    ctx.save();
+    ctx.beginPath();
+    addColumn(ctx, sp.cols[idx]);
+    ctx.clip();
+    const later = sp.later[idx];
+    for (let i = 0; i < later.length; i++) {
+      ctx.beginPath();
+      ctx.rect(-1e5, -1e5, 2e5, 2e5);
+      addColumn(ctx, sp.cols[later[i]]);
+      ctx.clip('evenodd');
+    }
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+    return true;
+  }
+
+  function drawTileSprite(ctx, recMap, key, tx, ty, zScale, zOffset, scaleMult) {
+    const rec = recMap[key];
+    if (!rec || !rec.ready || !rec.img) return false;
+    const sc = (scaleMult || 1.0) * zScale;
+    const p = ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, zOffset || 0);
+    ctx.drawImage(rec.img, p.x - rec.originX * sc, p.y - rec.originY * sc, rec.logW * sc, rec.logH * sc);
+    return true;
+  }
+
+  function tryDrawPlateauTile(ctx, tx, ty, connMask, zScale) {
+    preload();
+    if (!isEnabled()) return false;
+    const m = (connMask || 0) & 15;
+    let key;
+    if (m === 15) {
+      const vIdx = ((tx * 7 + ty * 13) & 255) % 3;
+      key = `plateau_m15_v${vIdx}`;
+    } else {
+      key = `plateau_m${m}`;
+    }
+    return drawTileSprite(ctx, terrainRecs, key, tx, ty, zScale);
+  }
+
+  function tryDrawRampTile(ctx, tx, ty, dx, dy, zScale) {
+    preload();
+    if (!isEnabled()) return false;
+    let key = 'ramp_e';
+    if (dx === -1) key = 'ramp_w';
+    else if (dy === 1) key = 'ramp_s';
+    else if (dy === -1) key = 'ramp_n';
+    return drawTileSprite(ctx, terrainRecs, key, tx, ty, zScale);
+  }
+
+  function tryDrawRockTile(ctx, tx, ty, isPeak, variant, flip, mask, zScale) {
+    preload();
+    if (!isEnabled()) return false;
+    const idx = ((tx * 7 + ty * 13 + (variant || 0) + (flip ? 3 : 0)) & 255) % 6;
+    const key = (isPeak ? 'obs_tall_v' : 'obs_low_v') + idx;
+    return drawTileSprite(ctx, terrainRecs, key, tx, ty, zScale);
+  }
+
+  function quantizeDir8(angle) {
+    const raw = Math.round((angle || 0) / (Math.PI * 0.25));
+    return ((raw % 8) + 8) % 8;
+  }
+
+  const BLENDER_BUILDING_IDS = new Set([
+    'command_hq',
+    'barricade_wall',
+    'tactical_gate',
+    'razor_pad',
+    'rifle_bunker',
+    'shotgun_post',
+    'sniper_tower',
+    'vulcan_turret',
+    'missile_pod',
+    'emp_coil',
+    'solar_array',
+    'wind_turbine',
+    'battery_bank',
+    'field_tent',
+    'shelter_pod',
+    'supply_workshop',
+    'research_lab',
+    'repair_bay',
+    'gas_heater',
+    'led_floodlight',
+    'urban_planter',
+    'vending_machine',
+    'lounge_set',
+    'arcade_neon',
+    'boss_trophy'
+  ]);
+
+  function getStructureSpriteKey(st, state, wallMask, tx, ty, timeSec) {
+    if (!st) return null;
+    const id = st.id;
+    const lv = st.level || 1;
+    const aim = st.aimAngle != null ? st.aimAngle : 0.8;
+    if (id === 'command_hq') {
+      const hqLv = Math.max(1, Math.min(5, st.level || (state && state.hqLevel) || 1));
+      return 'hq_lv' + hqLv;
+    }
+    if (id === 'barricade_wall') {
+      const m = (wallMask || 0) & 15;
+      return (lv <= 1 ? 'wall_lv1_m' : lv >= 3 ? 'wall_lv3_m' : 'wall_m') + m;
+    }
+    if (id === 'tactical_gate') {
+      const alongY = Boolean(((wallMask || 0) & 5) && !((wallMask || 0) & 10));
+      const ori = alongY ? 'ns' : 'ew';
+      return (lv <= 1 ? 'gate_lv1_' : lv >= 3 ? 'gate_lv3_' : 'gate_') + ori;
+    }
+    if (id === 'razor_pad') return 'razor_pad';
+    if (id === 'rifle_bunker') return 'rifle_d' + quantizeDir8(aim);
+    if (id === 'shotgun_post') return 'shotgun_d' + quantizeDir8(aim);
+    if (id === 'sniper_tower') return 'sniper_d' + quantizeDir8(aim);
+    if (id === 'vulcan_turret') return 'vulcan_d' + quantizeDir8(aim);
+    if (id === 'missile_pod') return 'missile_d' + quantizeDir8(aim);
+    if (id === 'solar_array') return lv <= 1 ? 'solar_lv1' : lv >= 3 ? 'solar_lv3' : 'solar_array';
+    if (id === 'wind_turbine') {
+      const wCell = state && state.terrainGrid && state.terrainGrid[ty] && state.terrainGrid[ty][tx];
+      const speed = wCell && wCell.kind === 'wind' ? (wCell.tier === 2 ? 7.5 : 6.0) : 4.2;
+      const phase = st.isPreview ? 0 : Math.floor(((timeSec || 0) * speed + tx + ty) % 4);
+      const prefix = lv >= 3 ? 'wind_lv3_f' : 'wind_f';
+      return prefix + (((phase % 4) + 4) % 4);
+    }
+    if (id === 'battery_bank') return lv <= 1 ? 'battery_lv1' : lv >= 3 ? 'battery_lv3' : 'battery_bank';
+    if (id === 'shelter_pod') return 'field_tent_lv3';
+    if (id === 'field_tent') return lv >= 3 ? 'field_tent_lv3' : 'field_tent';
+    if (id === 'supply_workshop') return lv >= 2 ? 'supply_workshop_lv2' : 'supply_workshop';
+    if (id === 'research_lab') return lv >= 2 ? 'research_lab_lv2' : 'research_lab';
+    if (id === 'repair_bay') return lv >= 3 ? 'repair_bay_lv3' : 'repair_bay';
+    if (BLENDER_BUILDING_IDS.has(id)) return id;
+    return null;
+  }
+
+  function getItemThumbnailUrl(itemId, tierOpt) {
+    preload();
+    if (!isBuildingsEnabled() || !BLDG_MANIFEST || !itemId) return '';
+    const wallMask = (itemId === 'barricade_wall' || itemId === 'tactical_gate') ? 10 : 0;
+    const key = getStructureSpriteKey({ id: itemId, level: tierOpt || 1, aimAngle: 0.785, isPreview: true }, null, wallMask, 0, 0, 0);
+    const meta = key && BLDG_MANIFEST[key];
+    return meta && meta.src ? meta.src : '';
+  }
+
+  function hasStructureSprite(id) {
+    preload();
+    if (!isBuildingsEnabled() || !BLENDER_BUILDING_IDS.has(id)) return false;
+    const sampleKey =
+      id === 'command_hq' ? 'hq_lv1' :
+      id === 'barricade_wall' ? 'wall_m0' :
+      id === 'tactical_gate' ? 'gate_ew' :
+      id === 'rifle_bunker' ? 'rifle_d0' :
+      id === 'shotgun_post' ? 'shotgun_d0' :
+      id === 'sniper_tower' ? 'sniper_d0' :
+      id === 'vulcan_turret' ? 'vulcan_d0' :
+      id === 'missile_pod' ? 'missile_d0' :
+      id === 'wind_turbine' ? 'wind_f0' :
+      id === 'shelter_pod' ? 'field_tent' :
+      id;
+    const rec = bldgRecs[sampleKey];
+    return !!(rec && rec.ready && rec.img);
+  }
+
+  function tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, wallMask, timeSec) {
+    preload();
+    if (!isBuildingsEnabled() || !st) return false;
+    const key = getStructureSpriteKey(st, state, wallMask, tx, ty, timeSec);
+    if (!key) return false;
+    if (!drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale)) return false;
+
+    const R = ZS._Renderer;
+    if (R && Array.isArray(R.emissiveList)) {
+      if (st.id === 'command_hq') {
+        const hqLv = Math.max(1, Math.min(5, st.level || (state && state.hqLevel) || 1));
+        const beaconZ = [28, 30, 36, 44, 52][hqLv - 1];
+        R.emissiveList.push({
+          kind: 'dot',
+          p: ZS.Iso.gridToScreen(tx + 0.35, ty + 0.36, beaconZ),
+          r: 8 * zScale,
+          hex: '#F59E0B',
+          alpha: 0.18
+        });
+      } else if ((st.id === 'vulcan_turret' || st.id === 'missile_pod' || st.id === 'emp_coil') && powered && !(st.empStunTimer > 0)) {
+        const glowZ = st.id === 'emp_coil' ? 33.0 : st.id === 'missile_pod' ? 7.5 : 7.0;
+        R.emissiveList.push({
+          kind: 'dot',
+          p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, glowZ),
+          r: (st.id === 'emp_coil' ? 12 : 9) * zScale,
+          hex: '#5EF2FF',
+          alpha: st.id === 'emp_coil' ? 0.28 : 0.22
+        });
+      } else if (st.id === 'battery_bank' && state && state.power > 0) {
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 14), r: 8 * zScale, hex: '#5EF2FF', alpha: 0.16 });
+      } else if (st.id === 'led_floodlight' && powered && !(st.empStunTimer > 0)) {
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 26), r: 11 * zScale, hex: '#5EF2FF', alpha: 0.24 });
+      } else if (st.id === 'arcade_neon' && powered && !(st.empStunTimer > 0)) {
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 16), r: 9 * zScale, hex: '#FF4D8D', alpha: 0.22 });
+      } else if (st.id === 'repair_bay') {
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 20), r: 9 * zScale, hex: '#4ADE80', alpha: 0.20 });
+      } else if (st.id === 'research_lab') {
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.45, ty + 0.45, 20), r: 8 * zScale, hex: '#A855F7', alpha: 0.18 });
+      } else if (st.id === 'field_tent' || st.id === 'shelter_pod' || st.id === 'gas_heater' || st.id === 'boss_trophy') {
+        const bz = st.id === 'boss_trophy' ? 26 : st.id === 'gas_heater' ? 20 : 9;
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, bz), r: 8 * zScale, hex: '#F59E0B', alpha: 0.16 });
+      }
+    }
+    return true;
+  }
+
+  const WALK_CYCLE = [0, 1, 2, 1];
+
+  function tryDrawMountedUnit(ctx, unit, tx, ty, baseZ, state, powered, zScale) {
+    preload();
+    if (!isBuildingsEnabled() || !unit) return false;
+    const id = unit.id;
+    if (id !== 'rifle_bunker' && id !== 'shotgun_post' && id !== 'vulcan_turret' && id !== 'led_floodlight') return false;
+    const key = getStructureSpriteKey(unit, state, 0, tx, ty, 0);
+    if (!key) return false;
+    if (!drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, baseZ, 0.78)) return false;
+    const R = ZS._Renderer;
+    if ((id === 'vulcan_turret' || id === 'led_floodlight') && powered && !(unit.empStunTimer > 0) && R && Array.isArray(R.emissiveList)) {
+      const gz = baseZ + (id === 'led_floodlight' ? 20 : 6);
+      R.emissiveList.push({
+        kind: 'dot',
+        p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, gz),
+        r: 8 * zScale,
+        hex: '#5EF2FF',
+        alpha: 0.20
+      });
+    }
+    return true;
+  }
+
+  function tryDrawZombie(ctx, z, zDef, timeSec, zScale, state, opts) {
+    preload();
+    if (!isBuildingsEnabled() || unitCount === 0 || !z) return false;
+    const type = z.type || 'walker';
+    const rec = unitRecs[type] || unitRecs.walker;
+    if (!rec || !rec.ready || !rec.img) return false;
+
+    const isGhost = !!(opts && opts.isGhost);
+    const col = quantizeDir8(typeof z.facingAngle === 'number' ? z.facingAngle : Math.PI * 0.75);
+    const speed =
+      type === 'runner' || type === 'leaper'
+        ? 11.5
+        : type === 'brute' || type === 'shocker' || type === 'boss'
+        ? 5.2
+        : 7.4;
+    let row = 1;
+    let leapZ = 0;
+    if (z.leapState) {
+      if (z.leapState.phase === 'crouch') {
+        leapZ = -1.5;
+      } else if (z.leapState.phase === 'air') {
+        const u = Math.max(0, Math.min(1, z.leapState.timer / (z.leapState.airDur || 0.42)));
+        leapZ = Math.sin(Math.PI * u) * 24;
+      }
+    } else {
+      const step = Math.floor(((timeSec * speed + (z.seed || 0)) % 4 + 4) % 4);
+      row = WALK_CYCLE[step];
+    }
+
+    const p = ZS.Iso.gridToScreen(z.x, z.y, leapZ);
+    const dw = rec.logW * zScale;
+    const dh = rec.logH * zScale;
+    ctx.drawImage(rec.img, col * rec.cellW, row * rec.cellH, rec.cellW, rec.cellH, p.x - rec.originX * zScale, p.y - rec.originY * zScale, dw, dh);
+
+    if ((z.hitFlash || 0) > 0.05) {
+      const sc = (zDef && zDef.scale) || 1.0;
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.65, z.hitFlash * 0.7).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y - 11 * sc * zScale, 7.5 * sc * zScale, 11 * sc * zScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const R = ZS._Renderer;
+    if (!isGhost && state && state.nightAlpha > 0.25 && R && Array.isArray(R.emissiveList) && zDef) {
+      const sc = (zDef.scale || 1.0);
+      const glowHex = type === 'shocker' || type === 'spitter' || type === 'boss' ? (zDef.accentColor || zDef.eyeColor) : zDef.eyeColor;
+      if (glowHex) {
+        R.emissiveList.push({
+          kind: 'dot',
+          p: ZS.Iso.gridToScreen(z.x, z.y, leapZ + 12 * sc),
+          r: (type === 'boss' ? 14 : 6.5) * sc * zScale,
+          hex: glowHex,
+          alpha: type === 'boss' ? 0.28 : 0.20
+        });
+      }
+    }
+    return true;
+  }
+
+  function tryDrawDyingZombie(ctx, dz, zScale) {
+    preload();
+    if (!isBuildingsEnabled() || unitCount === 0 || !dz) return false;
+    const rec = unitRecs[dz.type || 'walker'] || unitRecs.walker;
+    if (!rec || !rec.ready || !rec.img) return false;
+
+    const t = Math.max(0, Math.min(1, dz.timer / (dz.duration || 0.32)));
+    const ease = t * t;
+    const alpha = Math.max(0, 1 - Math.max(0, (t - 0.58) / 0.42));
+    const col = quantizeDir8(typeof dz.facingAngle === 'number' ? dz.facingAngle : Math.PI * 0.75);
+    const p = ZS.Iso.gridToScreen(dz.x, dz.y, 0);
+
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(p.x, p.y);
+    ctx.rotate((dz.fallDir || 1) * ease * 1.45);
+    ctx.drawImage(rec.img, col * rec.cellW, rec.cellH, rec.cellW, rec.cellH, -rec.originX * zScale, -rec.originY * zScale, rec.logW * zScale, rec.logH * zScale);
+    ctx.restore();
+    return true;
+  }
+
+  function collectPropItems(renderList, state) {
+    preload();
+    if (!isEnabled()) return;
+    const sg = state && state.structGrid;
+    for (let s = 0; s < propSprites.length; s++) {
+      const sp = propSprites[s];
+      if (!sp.rec || !sp.rec.ready) continue;
+      let blocked = false;
+      for (let i = 0; i < sp.cells.length && !blocked; i++) {
+        const c = sp.cells[i];
+        if ((sg && sg[c.y] && sg[c.y][c.x]) || terrainAt(state, c.x, c.y)) blocked = true;
+      }
+      if (blocked) continue;
+      for (let i = 0; i < sp.cells.length; i++) {
+        const c = sp.cells[i];
+        renderList.push({ kind: 'mini_prop', depth: c.x + c.y + 0.9 + sp.rank[i] * 1e-4, sp, idx: i });
+      }
+    }
+  }
+
+  function drawPropItem(ctx, item, zScale) {
+    drawSlice(ctx, item.sp, item.idx, zScale);
+  }
+
+  function getNightLights() {
+    if (!isEnabled() || !PILOT || !PILOT.lights) return null;
+    const state = ZS.Game && ZS.Game.state;
+    const sg = state && state.structGrid;
+    const out = [];
+    for (let i = 0; i < PILOT.lights.length; i++) {
+      const l = PILOT.lights[i];
+      const sp = propSprites.find((p) => p.id === l.id);
+      if (sp && sp.cells.some((c) => (sg && sg[c.y] && sg[c.y][c.x]) || terrainAt(state, c.x, c.y))) continue;
+      out.push(l);
+    }
+    return out;
+  }
+
+  function applyPilotTerrain(state) {
+    if (!PILOT || !state || !state.terrainGrid) return false;
+    const map = PILOT.map;
+    const ox = map.origin[0];
+    const oy = map.origin[1];
+    for (let y = oy; y < oy + map.size; y++) {
+      for (let x = ox; x < ox + map.size; x++) {
+        if (state.terrainGrid[y]) state.terrainGrid[y][x] = null;
+      }
+    }
+    (map.plateaus || []).forEach((p) => {
+      p.cells.forEach((c) => {
+        state.terrainGrid[c[1]][c[0]] = { kind: 'plateau' };
+      });
+      (p.ramps || []).forEach((r) => {
+        state.terrainGrid[r.cell[1]][r.cell[0]] = { kind: 'ramp', rampDir: { dx: r.dir[0], dy: r.dir[1] } };
+      });
+    });
+    (map.rockClusters || []).forEach((rc) => {
+      rc.cells.forEach((c, i) => {
+        const isPeak = c[0] === rc.peak[0] && c[1] === rc.peak[1];
+        state.terrainGrid[c[1]][c[0]] = { kind: 'rock', isPeak, variant: i % 6, flip: false };
+      });
+    });
+    version += 1;
+    return true;
+  }
+
+  function getPropFootprints() {
+    return propSprites.map((sp) => ({ id: sp.id, type: sp.type, cells: sp.cells.map((c) => [c.x, c.y]) }));
+  }
+
+  if (typeof document !== 'undefined') {
+    preload();
+  }
+
+  return {
+    isEnabled,
+    setEnabled,
+    toggle,
+    isBuildingsEnabled,
+    setBuildingsEnabled,
+    isTerrainReady,
+    getStats,
+    getStateKey,
+    getIslandImage,
+    getBackdropImage,
+    tryDrawPlateauTile,
+    tryDrawRampTile,
+    tryDrawRockTile,
+    hasStructureSprite,
+    getItemThumbnailUrl,
+    tryDrawStructure,
+    tryDrawMountedUnit,
+    tryDrawZombie,
+    tryDrawDyingZombie,
+    collectPropItems,
+    drawPropItem,
+    getNightLights,
+    applyPilotTerrain,
+    getPropFootprints
+  };
+})();

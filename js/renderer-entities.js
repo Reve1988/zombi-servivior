@@ -726,7 +726,10 @@ window.ZS = window.ZS || {};
       R.drawIsoCircle(ctx, z.x, z.y, 0.30 * sc, P.zombieBossCrack || '#E040FB', null, [3, 2], 1.5 * zScale);
     }
 
-    if (useStamp) {
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawZombie &&
+        ZS.MiniatureBg.tryDrawZombie(ctx, z, zDef, timeSec, zScale, state, opts)) {
+      // Drawn via pre-rendered Blender miniature sprite sheet
+    } else if (useStamp) {
       const tintBucket = R.getTintBucket(state, isSil);
       const stampType = zDef.id || z.type || 'walker';
       const key = `${stampType}|d${quant.dirIdx}|s${quant.strideBucket}|t${tintBucket}|nl${isNightLit ? 1 : 0}`;
@@ -1173,6 +1176,10 @@ window.ZS = window.ZS || {};
   }
 
   function drawDyingZombie(ctx, dz, zScale) {
+    if (!window.ZS_SILHOUETTE_MODE && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawDyingZombie &&
+        ZS.MiniatureBg.tryDrawDyingZombie(ctx, dz, zScale)) {
+      return;
+    }
     const Iso = ZS.Iso;
     const t = Math.max(0, Math.min(1, dz.timer / (dz.duration || 0.32)));
     const ease = t * t;

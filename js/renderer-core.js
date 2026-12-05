@@ -1077,12 +1077,15 @@ window.ZS = window.ZS || {};
     const tSeed = state.terrainSeed || 0;
     const tGrid = state.terrainGrid || null;
 
+    const miniBgKey = ZS.MiniatureBg ? ZS.MiniatureBg.getStateKey(isSil) : 'off';
+
     let dirty =
       terrainCache.N !== N ||
       terrainCache.seed !== tSeed ||
       terrainCache.terrainGridRef !== tGrid ||
       terrainCache.isSil !== isSil ||
       terrainCache.bakeScale !== bakeScale ||
+      terrainCache.miniBgKey !== miniBgKey ||
       !terrainCache.floorIds ||
       terrainCache.floorIds.length !== totalCells;
 
@@ -1126,6 +1129,7 @@ window.ZS = window.ZS || {};
     terrainCache.terrainGridRef = tGrid;
     terrainCache.isSil = isSil;
     terrainCache.bakeScale = bakeScale;
+    terrainCache.miniBgKey = miniBgKey;
     terrainCache.worldMinX = worldMinX;
     terrainCache.worldMinY = worldMinY;
     terrainCache.worldW = worldW;
@@ -1161,77 +1165,119 @@ window.ZS = window.ZS || {};
         Iso.setSceneTint('#FFE8BA', 0.055);
       }
 
-      drawIslandSlab(tctx, N, P, 1.0);
-
-      for (let y = 0; y < N; y++) {
-        const fRow = state.floorGrid && state.floorGrid[y];
-        const sRow = state.structGrid && state.structGrid[y];
-        const tRow = tGrid && tGrid[y];
-        const rowOff = y * N;
-        for (let x = 0; x < N; x++) {
-          const cell = meta.grid[y][x];
-          const tCell = (tRow && tRow[x]) || null;
-          const isEdge = cell.isEdge;
-          const checker = (x + y) % 2 === 0;
-          const rawBase = isEdge
-            ? checker
-              ? P.terrainEdgeA
-              : P.terrainEdgeB
-            : checker
-            ? P.terrainA
-            : P.terrainB;
-          const fid = (fRow && fRow[x]) || null;
-          const occ = Boolean(sRow && sRow[x]);
-          terrainCache.floorIds[rowOff + x] = fid;
-          terrainCache.decalOcc[rowOff + x] = occ;
-
-          if (tCell && tCell.kind === 'plateau') {
-            // Plateau has its own elevated 3D block & top surface; keep flat under-tile muted soil
-            const underFill = isSil ? '#C4CCD4' : '#39463B';
-            Iso.drawTilePoly(tctx, x, y, 0, underFill, underFill, 0.5);
-            continue;
-          }
-
-          const tileFill = isSil ? (isEdge ? '#CBD3DB' : '#D5DBE1') : Iso.shadeHex(rawBase, cell.shadeFactor);
-          Iso.drawTilePoly(tctx, x, y, 0, tileFill, tileFill, 0.65);
-
-          if (tCell && tCell.kind === 'rock') {
-            if (!isSil) {
-              const bedP = Iso.gridToScreen(x + 0.5, y + 0.5, 0.15);
-              tctx.fillStyle = 'rgba(12, 16, 14, 0.16)';
-              tctx.beginPath();
-              tctx.ellipse(bedP.x, bedP.y, tCell.isPeak ? 25 : 22, tCell.isPeak ? 12.5 : 11, 0, 0, Math.PI * 2);
-              tctx.fill();
+      const miniIslandImg = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() ? ZS.MiniatureBg.getIslandImage() : null;
+      const useMiniTerrain = !!(ZS.MiniatureBg && ZS.MiniatureBg.isTerrainReady && ZS.MiniatureBg.isTerrainReady());
+      if (miniIslandImg) {
+        tctx.drawImage(miniIslandImg, 0, 0, worldW, worldH);
+        for (let y = 0; y < N; y++) {
+          const fRow = state.floorGrid && state.floorGrid[y];
+          const sRow = state.structGrid && state.structGrid[y];
+          const tRow = tGrid && tGrid[y];
+          const rowOff = y * N;
+          for (let x = 0; x < N; x++) {
+            const tCell = (tRow && tRow[x]) || null;
+            const fid = (fRow && fRow[x]) || null;
+            const occ = Boolean(sRow && sRow[x]);
+            terrainCache.floorIds[rowOff + x] = fid;
+            terrainCache.decalOcc[rowOff + x] = occ;
+            if (tCell && tCell.kind === 'rock') {
+              if (!useMiniTerrain) {
+                const bedP = Iso.gridToScreen(x + 0.5, y + 0.5, 0.15);
+                tctx.fillStyle = 'rgba(12, 16, 14, 0.22)';
+                tctx.beginPath();
+                tctx.ellipse(bedP.x, bedP.y, tCell.isPeak ? 25 : 22, tCell.isPeak ? 12.5 : 11, 0, 0, Math.PI * 2);
+                tctx.fill();
+              }
+              continue;
             }
-            continue;
-          }
-
-          if (tCell && tCell.kind === 'ramp') {
-            if (!isSil) {
-              const bedP = Iso.gridToScreen(x + 0.5, y + 0.5, 0.15);
-              tctx.fillStyle = 'rgba(26, 24, 20, 0.16)';
-              tctx.beginPath();
-              tctx.ellipse(bedP.x, bedP.y, 21, 10.5, 0, 0, Math.PI * 2);
-              tctx.fill();
+            if (tCell && tCell.kind === 'ramp') {
+              if (!useMiniTerrain) {
+                const bedP = Iso.gridToScreen(x + 0.5, y + 0.5, 0.15);
+                tctx.fillStyle = 'rgba(26, 24, 20, 0.18)';
+                tctx.beginPath();
+                tctx.ellipse(bedP.x, bedP.y, 21, 10.5, 0, 0, Math.PI * 2);
+                tctx.fill();
+              }
+              continue;
             }
-            continue;
-          }
-
-          if (fid) {
-            drawFloorTile(tctx, x, y, fid, 1.0);
-          } else {
-            if (!isSil) {
-              drawTileMicroGrain(tctx, x, y, isEdge, occ);
-            }
-            if (cell.decal && !occ) {
-              drawTerrainDecal(tctx, x, y, cell.decal, 1.0);
+            if (fid) {
+              drawFloorTile(tctx, x, y, fid, 1.0);
             }
           }
         }
-      }
+      } else {
+        drawIslandSlab(tctx, N, P, 1.0);
 
-      if (!isSil) {
-        drawQuarantineBorder(tctx, N, P, false, 1.0);
+        for (let y = 0; y < N; y++) {
+          const fRow = state.floorGrid && state.floorGrid[y];
+          const sRow = state.structGrid && state.structGrid[y];
+          const tRow = tGrid && tGrid[y];
+          const rowOff = y * N;
+          for (let x = 0; x < N; x++) {
+            const cell = meta.grid[y][x];
+            const tCell = (tRow && tRow[x]) || null;
+            const isEdge = cell.isEdge;
+            const checker = (x + y) % 2 === 0;
+            const rawBase = isEdge
+              ? checker
+                ? P.terrainEdgeA
+                : P.terrainEdgeB
+              : checker
+              ? P.terrainA
+              : P.terrainB;
+            const fid = (fRow && fRow[x]) || null;
+            const occ = Boolean(sRow && sRow[x]);
+            terrainCache.floorIds[rowOff + x] = fid;
+            terrainCache.decalOcc[rowOff + x] = occ;
+
+            if (tCell && tCell.kind === 'plateau') {
+              // Plateau has its own elevated 3D block & top surface; keep flat under-tile muted soil
+              const underFill = isSil ? '#C4CCD4' : '#39463B';
+              Iso.drawTilePoly(tctx, x, y, 0, underFill, underFill, 0.5);
+              continue;
+            }
+
+            const tileFill = isSil ? (isEdge ? '#CBD3DB' : '#D5DBE1') : Iso.shadeHex(rawBase, cell.shadeFactor);
+            Iso.drawTilePoly(tctx, x, y, 0, tileFill, tileFill, 0.65);
+
+            if (tCell && tCell.kind === 'rock') {
+              if (!isSil) {
+                const bedP = Iso.gridToScreen(x + 0.5, y + 0.5, 0.15);
+                tctx.fillStyle = 'rgba(12, 16, 14, 0.16)';
+                tctx.beginPath();
+                tctx.ellipse(bedP.x, bedP.y, tCell.isPeak ? 25 : 22, tCell.isPeak ? 12.5 : 11, 0, 0, Math.PI * 2);
+                tctx.fill();
+              }
+              continue;
+            }
+
+            if (tCell && tCell.kind === 'ramp') {
+              if (!isSil) {
+                const bedP = Iso.gridToScreen(x + 0.5, y + 0.5, 0.15);
+                tctx.fillStyle = 'rgba(26, 24, 20, 0.16)';
+                tctx.beginPath();
+                tctx.ellipse(bedP.x, bedP.y, 21, 10.5, 0, 0, Math.PI * 2);
+                tctx.fill();
+              }
+              continue;
+            }
+
+            if (fid) {
+              drawFloorTile(tctx, x, y, fid, 1.0);
+            } else {
+              if (!isSil) {
+                drawTileMicroGrain(tctx, x, y, isEdge, occ);
+              }
+              if (cell.decal && !occ) {
+                drawTerrainDecal(tctx, x, y, cell.decal, 1.0);
+              }
+            }
+          }
+        }
+
+        if (!isSil) {
+          drawQuarantineBorder(tctx, N, P, false, 1.0);
+        }
       }
       terrainCache.bakeCount += 1;
     } finally {
@@ -1374,24 +1420,37 @@ window.ZS = window.ZS || {};
     // 1. Cached Background Sky / Diorama Silhouette Backdrop (1x offscreen bake at physical DPR)
     const isNightBg = state.nightAlpha > 0.4;
     const bgDpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2.5);
+    const miniBgKey = ZS.MiniatureBg ? ZS.MiniatureBg.getStateKey(isSil) : 'off';
     if (
       bgCache.w !== w ||
       bgCache.h !== h ||
       bgCache.dpr !== bgDpr ||
       bgCache.isSil !== isSil ||
-      bgCache.isNight !== isNightBg
+      bgCache.isNight !== isNightBg ||
+      bgCache.miniBgKey !== miniBgKey
     ) {
       bgCache.w = w;
       bgCache.h = h;
       bgCache.dpr = bgDpr;
       bgCache.isSil = isSil;
       bgCache.isNight = isNightBg;
+      bgCache.miniBgKey = miniBgKey;
       bgCache.canvas.width = Math.max(1, Math.round(w * bgDpr));
       bgCache.canvas.height = Math.max(1, Math.round(h * bgDpr));
       const bctx = bgCache.ctx || (bgCache.ctx = bgCache.canvas.getContext('2d'));
       bctx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
       bctx.clearRect(0, 0, w, h);
-      bakeDioramaBackdrop(bctx, w, h, isSil, isNightBg);
+      const miniBgImg = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() ? ZS.MiniatureBg.getBackdropImage(isNightBg) : null;
+      if (miniBgImg) {
+        const iw = miniBgImg.naturalWidth || 1920;
+        const ih = miniBgImg.naturalHeight || 1080;
+        const scale = Math.max(w / iw, h / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        bctx.drawImage(miniBgImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+      } else {
+        bakeDioramaBackdrop(bctx, w, h, isSil, isNightBg);
+      }
       bgCache.bakeCount += 1;
     }
     ctx.drawImage(bgCache.canvas, 0, 0, bgCache.canvas.width, bgCache.canvas.height, 0, 0, w, h);
@@ -1608,7 +1667,9 @@ window.ZS = window.ZS || {};
       }
     }
 
-    for (let i = 0; i < meta.edgeProps.length; i++) {
+    // #153 pilot ground carries its own board edge -> skip the Canvas perimeter props while it is shown
+    const miniPilotGround = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() && ZS.MiniatureBg.getIslandImage();
+    for (let i = 0; !miniPilotGround && i < meta.edgeProps.length; i++) {
       const ep = meta.edgeProps[i];
       if (!isGridVisible(ep.gx + 0.2, ep.gy + 0.2, propPadX, propPadY, propPadY, w, h)) continue;
       renderList.push({
@@ -1616,6 +1677,11 @@ window.ZS = window.ZS || {};
         depth: ep.gx + ep.gy + 0.08,
         ep
       });
+    }
+
+    // #153 pilot: Blender miniature ruin props (per-footprint-cell slices, depth sorted)
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() && ZS.MiniatureBg.collectPropItems) {
+      ZS.MiniatureBg.collectPropItems(renderList, state);
     }
 
     for (let i = 0; i < state.zombies.length; i++) {
@@ -1758,6 +1824,9 @@ window.ZS = window.ZS || {};
           R.emissiveList = null;
           drawPerimeterProp(ctx, item.ep, zScale);
           R.emissiveList = nightEmissives;
+        } else if (item.kind === 'mini_prop') {
+          Iso.setElevationOffset(0);
+          ZS.MiniatureBg.drawPropItem(ctx, item, zScale);
         } else if (item.kind === 'zombie') {
           const z = item.z;
           const elev = getTileElevAt(state, z.x, z.y);
@@ -2822,6 +2891,9 @@ window.ZS = window.ZS || {};
     const isPeak = !!(tCell && tCell.isPeak);
     const variant = (tCell && tCell.variant != null) ? tCell.variant : ((tx * 5 + ty * 7) & 7);
     const flip = (tCell && tCell.flip) ? 1 : 0;
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() && ZS.MiniatureBg.tryDrawRockTile) {
+      if (ZS.MiniatureBg.tryDrawRockTile(ctx, tx, ty, isPeak, variant, flip, mask, zScale)) return;
+    }
     const stamp = ensureRockStamp(isPeak, variant, flip, mask, P, isSil);
     const p = Iso.gridToScreen(tx + 0.5, ty + 0.5, 0);
     const drawW = stamp.logW * zScale;
@@ -2894,6 +2966,23 @@ window.ZS = window.ZS || {};
     const expWest = !isNeighborPlateau(state, tx - 1, ty) && !isNeighborRampInto(state, tx - 1, ty, tx, ty);
     const expSouth = !isNeighborPlateau(state, tx, ty + 1) && !isNeighborRampInto(state, tx, ty + 1, tx, ty);
     const expEast = !isNeighborPlateau(state, tx + 1, ty) && !isNeighborRampInto(state, tx + 1, ty, tx, ty);
+
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() && ZS.MiniatureBg.tryDrawPlateauTile) {
+      const connMask = (!expNorth ? 1 : 0) | (!expEast ? 2 : 0) | (!expSouth ? 4 : 0) | (!expWest ? 8 : 0);
+      if (ZS.MiniatureBg.tryDrawPlateauTile(ctx, tx, ty, connMask, zScale)) {
+        const fid = state && state.floorGrid && state.floorGrid[ty] && state.floorGrid[ty][tx];
+        if (fid) {
+          const prevElev = Iso.getElevationOffset ? Iso.getElevationOffset() : 0;
+          Iso.setElevationOffset(elev);
+          try {
+            drawFloorTile(ctx, tx, ty, fid, zScale);
+          } finally {
+            Iso.setElevationOffset(prevElev);
+          }
+        }
+        return;
+      }
+    }
 
     // 1) Exposed South-West cliff face (y = ty + 1, top-left 82% directional shade)
     if (expSouth) {
@@ -3074,6 +3163,10 @@ window.ZS = window.ZS || {};
     const dir = (tCell && tCell.rampDir) || { dx: 1, dy: 0 };
     const dx = dir.dx || 0;
     const dy = dir.dy || 0;
+
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() && ZS.MiniatureBg.tryDrawRampTile) {
+      if (ZS.MiniatureBg.tryDrawRampTile(ctx, tx, ty, dx, dy, zScale)) return;
+    }
 
     const z00 = getCornerClipElev(dx, dy, 0, 0, elev, 0.15);
     const z10 = getCornerClipElev(dx, dy, 1, 0, elev, 0.15);

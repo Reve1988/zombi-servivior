@@ -1154,6 +1154,12 @@ window.ZS = window.ZS || {};
           ZS.Game.toggleWindOverlay();
           if (U.completeBriefingStepBySelector) U.completeBriefingStepBySelector('#btn-toggle-wind-layer');
         }
+      } else if (e.code === 'F8') {
+        if (!isTyping && ZS.MiniatureBg && ZS.MiniatureBg.toggle) {
+          e.preventDefault();
+          ZS.MiniatureBg.toggle();
+          if (U.syncMiniatureToggleButton) U.syncMiniatureToggleButton();
+        }
       } else if (e.code === 'KeyM') {
         if (ZS.Game.state.phase === 'day') {
           U.setToolMode(uiState.mode === 'move' ? 'inspect' : 'move');
@@ -1288,6 +1294,15 @@ window.ZS = window.ZS || {};
       if (U.onTutorialStateChanged) U.onTutorialStateChanged();
       else if (U.refreshBriefingCallout) U.refreshBriefingCallout();
     });
+    document.getElementById('btn-toggle-miniature')?.addEventListener('click', () => {
+      setSettingsOpen(false);
+      if (ZS.MiniatureBg && ZS.MiniatureBg.toggle) {
+        ZS.MiniatureBg.toggle();
+        if (U.syncMiniatureToggleButton) U.syncMiniatureToggleButton();
+        if (U.updateHud) U.updateHud();
+      }
+    });
+    if (U.syncMiniatureToggleButton) U.syncMiniatureToggleButton();
     document.getElementById('btn-toggle-recon')?.addEventListener('click', () => {
       setSettingsOpen(false);
       uiState.reconOpen = !uiState.reconOpen;
