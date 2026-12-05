@@ -527,6 +527,13 @@
       color: var(--power);
     }
 
+    .card-stage-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      min-height: 18px;
+    }
+
     .card-desc {
       margin: 0;
       font-size: 12px;
@@ -995,6 +1002,7 @@
         modalEntry: null,
         sheetScale: 'large',
         wallFilter: 'rep',
+        windFilter: 'stages',
         modalSelected: null
       };
 
@@ -1009,26 +1017,31 @@
       };
 
       const STAGE_LABELS = {
-        solar_lv1: 'Lv.1 소형 태양광 패널',
-        solar_array: 'Lv.2 중형 태양광 패널',
-        solar_lv3: 'Lv.3 태양광 발전기',
-        wind_f0: 'Lv.1~2 · 로터 F0',
-        wind_f1: 'Lv.1~2 · 로터 F1',
-        wind_f2: 'Lv.1~2 · 로터 F2',
-        wind_f3: 'Lv.1~2 · 로터 F3',
-        wind_lv3_f0: 'Lv.3 · 로터 F0',
-        wind_lv3_f1: 'Lv.3 · 로터 F1',
-        wind_lv3_f2: 'Lv.3 · 로터 F2',
-        wind_lv3_f3: 'Lv.3 · 로터 F3',
-        battery_lv1: 'Lv.1 소형 배터리 팩',
-        battery_bank: 'Lv.2 중형 배터리 팩',
-        battery_lv3: 'Lv.3 리튬 ESS 뱅크',
-        field_tent: 'Lv.1~2 전술 돔 막사',
-        field_tent_lv3: 'Lv.3 모듈러 컨테이너 숙소',
-        supply_workshop: 'Lv.1 작업장',
-        supply_workshop_lv2: 'Lv.2~3 보급창고',
-        research_lab: 'Lv.1 연구막사',
-        research_lab_lv2: 'Lv.2~3 연구소',
+        hq_lv1: 'Lv.1 야전지휘소',
+        hq_lv2: 'Lv.2 전술지휘소',
+        hq_lv3: 'Lv.3 작전본부',
+        hq_lv4: 'Lv.4 사령부',
+        hq_lv5: 'Lv.5 총사령부',
+        solar_lv1: 'Lv.1 소형 태양광 발전기',
+        solar_array: 'Lv.2 중형 태양광 발전기',
+        solar_lv3: 'Lv.3 대형 태양광 발전기',
+        wind_f0: 'Lv.1~2 소형/중형 · 로터 F0',
+        wind_f1: 'Lv.1~2 소형/중형 · 로터 F1',
+        wind_f2: 'Lv.1~2 소형/중형 · 로터 F2',
+        wind_f3: 'Lv.1~2 소형/중형 · 로터 F3',
+        wind_lv3_f0: 'Lv.3 대형 · 로터 F0',
+        wind_lv3_f1: 'Lv.3 대형 · 로터 F1',
+        wind_lv3_f2: 'Lv.3 대형 · 로터 F2',
+        wind_lv3_f3: 'Lv.3 대형 · 로터 F3',
+        battery_lv1: 'Lv.1 야전축전지',
+        battery_bank: 'Lv.2 군용축전지',
+        battery_lv3: 'Lv.3 전력저장소',
+        field_tent: 'Lv.1 야전텐트',
+        field_tent_lv3: 'Lv.3 군용막사',
+        supply_workshop: 'Lv.1 임시보급소',
+        supply_workshop_lv2: 'Lv.3 군수보급소',
+        research_lab: 'Lv.1 간이연구소',
+        research_lab_lv2: 'Lv.3 군사연구소',
         repair_bay: 'Lv.1~2 정비 베이',
         repair_bay_lv3: 'Lv.3 나노 드론 정비소',
         gate_lv1_ew: 'Lv.1 가로 통문 (EW)',
@@ -1038,9 +1051,6 @@
         gate_ns: 'Lv.2 방호 게이트 (NS)',
         gate_lv3_ns: 'Lv.3 쇼크 게이트 (NS)'
       };
-      (DATA.HQ_LEVELS || []).forEach((h) => {
-        STAGE_LABELS[`hq_lv${h.level}`] = h.name ? `Lv.${h.level} ${h.name}` : `Lv.${h.level} 지휘 본부`;
-      });
 
       const WALL_MASK_HINTS = {
         15: '십자 연결 (m15)',
@@ -1064,9 +1074,20 @@
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
         { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 8방위 포탑/초소 및 16-마스크 진화형 방벽' },
-        { id: 'infra', title: '본부 · 인프라 · 장식', note: '15종 · Lv.1~5 사령부, 발전/거주/연구/수리 및 장식' },
+        { id: 'infra', title: '본부 · 인프라 · 장식', note: '15종 · 지휘본부(Lv.1~5), 발전/배터리(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 수리 및 장식' },
         { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
       ];
+
+      function normalizeVariants(list) {
+        if (!list) return null;
+        return list.map((v) => ({
+          id: v.id || v.key,
+          label: v.label,
+          fullLabel: v.fullLabel || getStageLabel(v.key),
+          key: v.key,
+          note: v.note || ''
+        }));
+      }
 
       function buildEntries() {
         const list = [];
@@ -1146,7 +1167,8 @@
             requiresPower: !!item.requiresPower,
             rotatable,
             prefix: id.split('_')[0],
-            variants,
+            variants: normalizeVariants(variants),
+            defaultVariantId: ui.variants[`bldg:${id}`] || null,
             defaultSpriteKey: id === 'razor_pad' || id === 'emp_coil' ? id : (rotatable ? `${id.split('_')[0]}_d1` : 'wall_m15'),
             desc: item.desc || '',
             badges
@@ -1154,72 +1176,104 @@
         });
 
         // 3. HQ + Infra + Decor (15)
-        const hqVariants = (DATA.HQ_LEVELS || []).map((h) => ({ label: `Lv.${h.level}`, key: `hq_lv${h.level}` }));
+        const hqVariants = normalizeVariants([
+          { id: 'hq_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전지휘소', key: 'hq_lv1' },
+          { id: 'hq_lv2', label: 'Lv.2', fullLabel: 'Lv.2 전술지휘소', key: 'hq_lv2' },
+          { id: 'hq_lv3', label: 'Lv.3', fullLabel: 'Lv.3 작전본부', key: 'hq_lv3' },
+          { id: 'hq_lv4', label: 'Lv.4', fullLabel: 'Lv.4 사령부', key: 'hq_lv4' },
+          { id: 'hq_lv5', label: 'Lv.5', fullLabel: 'Lv.5 총사령부', key: 'hq_lv5' }
+        ]);
         ui.variants['bldg:command_hq'] = 'hq_lv3';
         list.push({
           key: 'bldg:command_hq',
           id: 'command_hq',
           section: 'infra',
           kind: 'bldg',
-          name: '지휘 본부 (HQ)',
+          name: '지휘본부',
           requiresPower: false,
           variants: hqVariants,
+          defaultVariantId: 'hq_lv3',
           defaultSpriteKey: 'hq_lv3',
-          desc: 'Lv.1 임시 지휘소 → Lv.5 오메가 시타델 사령부까지 5단계 외형 진화.',
+          desc: 'Lv.1 야전지휘소 → Lv.2 전술지휘소 → Lv.3 작전본부 → Lv.4 사령부 → Lv.5 총사령부까지 5단계 외형 진화.',
           badges: [{ text: '5단계 진화', cls: '' }, { text: '최대 HP 4600', cls: 'heal' }]
         });
 
         const infraDefs = [
           {
             id: 'solar_array',
+            overrideName: '태양광발전기',
+            overrideDesc: 'Lv.1 소형 태양광 발전기 → Lv.2 중형 태양광 발전기 → Lv.3 대형 태양광 발전기까지 3단계 외형 진화.',
             variants: [
-              { label: 'Lv.1', key: 'solar_lv1' },
-              { label: 'Lv.2', key: 'solar_array' },
-              { label: 'Lv.3', key: 'solar_lv3' }
+              { id: 'solar_lv1', label: 'Lv.1', fullLabel: 'Lv.1 소형 태양광 발전기', key: 'solar_lv1' },
+              { id: 'solar_array', label: 'Lv.2', fullLabel: 'Lv.2 중형 태양광 발전기', key: 'solar_array' },
+              { id: 'solar_lv3', label: 'Lv.3', fullLabel: 'Lv.3 대형 태양광 발전기', key: 'solar_lv3' }
             ],
-            def: 'solar_array'
+            defId: 'solar_array',
+            defKey: 'solar_array'
           },
           {
             id: 'wind_turbine',
+            overrideName: '풍력발전기',
+            overrideDesc: 'Lv.1 소형 풍력 발전기 → Lv.2 중형 풍력 발전기 → Lv.3 대형 풍력 발전기까지 3단계 진화 (로터 4프레임 회전).',
             animatedRotor: true,
             variants: [
-              { label: 'Lv.1~2', key: 'wind_f0' },
-              { label: 'Lv.3', key: 'wind_lv3_f0' }
+              { id: 'wind_lv1', label: 'Lv.1', fullLabel: 'Lv.1 소형 풍력 발전기', key: 'wind_f0' },
+              { id: 'wind_lv2', label: 'Lv.2', fullLabel: 'Lv.2 중형 풍력 발전기', key: 'wind_f0', note: '외형 분리 예정' },
+              { id: 'wind_lv3', label: 'Lv.3', fullLabel: 'Lv.3 대형 풍력 발전기', key: 'wind_lv3_f0' }
             ],
-            def: 'wind_lv3_f0'
+            defId: 'wind_lv3',
+            defKey: 'wind_lv3_f0'
           },
           {
             id: 'battery_bank',
+            overrideName: '배터리저장소',
+            overrideDesc: 'Lv.1 야전축전지 → Lv.2 군용축전지 → Lv.3 전력저장소까지 3단계 진화.',
             variants: [
-              { label: 'Lv.1', key: 'battery_lv1' },
-              { label: 'Lv.2', key: 'battery_bank' },
-              { label: 'Lv.3', key: 'battery_lv3' }
+              { id: 'battery_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전축전지', key: 'battery_lv1' },
+              { id: 'battery_bank', label: 'Lv.2', fullLabel: 'Lv.2 군용축전지', key: 'battery_bank' },
+              { id: 'battery_lv3', label: 'Lv.3', fullLabel: 'Lv.3 전력저장소', key: 'battery_lv3' }
             ],
-            def: 'battery_bank'
+            defId: 'battery_bank',
+            defKey: 'battery_bank'
           },
           {
             id: 'field_tent',
+            overrideName: '막사',
+            overrideDesc: 'Lv.1 야전텐트 → Lv.2 임시막사 → Lv.3 군용막사 → Lv.4 통합막사까지 4단계 진화.',
             variants: [
-              { label: 'Lv.1~2', key: 'field_tent' },
-              { label: 'Lv.3', key: 'field_tent_lv3' }
+              { id: 'tent_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전텐트', key: 'field_tent' },
+              { id: 'tent_lv2', label: 'Lv.2', fullLabel: 'Lv.2 임시막사', key: 'field_tent', note: '외형 분리 예정' },
+              { id: 'tent_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군용막사', key: 'field_tent_lv3' },
+              { id: 'tent_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합막사', key: 'field_tent_lv3', note: '외형 분리 예정' }
             ],
-            def: 'field_tent'
+            defId: 'tent_lv1',
+            defKey: 'field_tent'
           },
           {
             id: 'supply_workshop',
+            overrideName: '보급소',
+            overrideDesc: 'Lv.1 임시보급소 → Lv.2 야전보급소 → Lv.3 군수보급소 → Lv.4 통합보급소까지 4단계 진화.',
             variants: [
-              { label: 'Lv.1', key: 'supply_workshop' },
-              { label: 'Lv.2', key: 'supply_workshop_lv2' }
+              { id: 'supply_lv1', label: 'Lv.1', fullLabel: 'Lv.1 임시보급소', key: 'supply_workshop' },
+              { id: 'supply_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전보급소', key: 'supply_workshop', note: '외형 분리 예정' },
+              { id: 'supply_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군수보급소', key: 'supply_workshop_lv2' },
+              { id: 'supply_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합보급소', key: 'supply_workshop_lv2', note: '외형 분리 예정' }
             ],
-            def: 'supply_workshop'
+            defId: 'supply_lv1',
+            defKey: 'supply_workshop'
           },
           {
             id: 'research_lab',
+            overrideName: '연구소',
+            overrideDesc: 'Lv.1 간이연구소 → Lv.2 야전연구소 → Lv.3 군사연구소 → Lv.4 첨단국방연구소까지 4단계 진화.',
             variants: [
-              { label: 'Lv.1', key: 'research_lab' },
-              { label: 'Lv.2', key: 'research_lab_lv2' }
+              { id: 'lab_lv1', label: 'Lv.1', fullLabel: 'Lv.1 간이연구소', key: 'research_lab' },
+              { id: 'lab_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전연구소', key: 'research_lab', note: '외형 분리 예정' },
+              { id: 'lab_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군사연구소', key: 'research_lab_lv2' },
+              { id: 'lab_lv4', label: 'Lv.4', fullLabel: 'Lv.4 첨단국방연구소', key: 'research_lab_lv2', note: '외형 분리 예정' }
             ],
-            def: 'research_lab'
+            defId: 'lab_lv1',
+            defKey: 'research_lab'
           },
           {
             id: 'repair_bay',
@@ -1227,21 +1281,23 @@
               { label: 'Lv.1~2', key: 'repair_bay' },
               { label: 'Lv.3', key: 'repair_bay_lv3' }
             ],
-            def: 'repair_bay'
+            defKey: 'repair_bay'
           },
-          { id: 'gas_heater', def: 'gas_heater' },
-          { id: 'led_floodlight', def: 'led_floodlight' },
-          { id: 'urban_planter', def: 'urban_planter' },
-          { id: 'boss_trophy', def: 'boss_trophy' },
-          { id: 'vending_machine', def: 'vending_machine' },
-          { id: 'lounge_set', def: 'lounge_set' },
-          { id: 'arcade_neon', def: 'arcade_neon' }
+          { id: 'gas_heater', defKey: 'gas_heater' },
+          { id: 'led_floodlight', defKey: 'led_floodlight' },
+          { id: 'urban_planter', defKey: 'urban_planter' },
+          { id: 'boss_trophy', defKey: 'boss_trophy' },
+          { id: 'vending_machine', defKey: 'vending_machine' },
+          { id: 'lounge_set', defKey: 'lounge_set' },
+          { id: 'arcade_neon', defKey: 'arcade_neon' }
         ];
 
         infraDefs.forEach((cfg) => {
           const item = DATA.ITEMS[cfg.id];
           if (!item) return;
-          if (cfg.variants) ui.variants[`bldg:${cfg.id}`] = cfg.def;
+          const normVars = normalizeVariants(cfg.variants);
+          const defVarId = cfg.defId || cfg.defKey;
+          if (normVars) ui.variants[`bldg:${cfg.id}`] = defVarId;
           const badges = [];
           if (item.maxHp) badges.push({ text: `HP ${item.maxHp}`, cls: 'heal' });
           if (item.powerCap) badges.push({ text: `전력용량 +${item.powerCap}`, cls: '' });
@@ -1252,12 +1308,13 @@
             id: cfg.id,
             section: 'infra',
             kind: 'bldg',
-            name: item.name,
+            name: cfg.overrideName || item.name,
             requiresPower: !!item.requiresPower,
             animatedRotor: !!cfg.animatedRotor,
-            variants: cfg.variants || null,
-            defaultSpriteKey: cfg.def,
-            desc: item.desc || '',
+            variants: normVars,
+            defaultVariantId: normVars ? defVarId : null,
+            defaultSpriteKey: cfg.defKey,
+            desc: cfg.overrideDesc || item.desc || '',
             badges
           });
         });
@@ -1338,17 +1395,32 @@
         return tickStep % 4;
       }
 
+      function getSelectedVariant(entry) {
+        if (!entry || !entry.variants || entry.variants.length === 0) return null;
+        const vid = ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
+        return entry.variants.find((v) => v.id === vid || v.key === vid) || entry.variants[0];
+      }
+
       function getActiveSpriteKey(entry, tickStep) {
         if (entry.kind === 'terrain') return entry.id;
+        const selV = getSelectedVariant(entry);
         if (entry.animatedRotor) {
-          const sel = ui.variants[entry.key] || entry.defaultSpriteKey;
-          const prefix = sel.startsWith('wind_lv3') ? 'wind_lv3_f' : 'wind_f';
+          const baseKey = selV ? selV.key : entry.defaultSpriteKey;
+          const prefix = baseKey.startsWith('wind_lv3') ? 'wind_lv3_f' : 'wind_f';
           return prefix + resolveRotorFrame(tickStep);
         }
         if (entry.rotatable) {
           return `${entry.prefix}_d${resolveDirIndex(tickStep)}`;
         }
-        return ui.variants[entry.key] || entry.defaultSpriteKey;
+        return selV ? selV.key : entry.defaultSpriteKey;
+      }
+
+      function matchesSearch(entry, q) {
+        if (!q) return true;
+        if (entry.name.toLowerCase().includes(q) || entry.id.toLowerCase().includes(q) || (entry.desc || '').toLowerCase().includes(q)) {
+          return true;
+        }
+        return (entry.variants || []).some((v) => v.fullLabel.toLowerCase().includes(q) || v.label.toLowerCase().includes(q));
       }
 
       function getZoomLayout(zoom) {
@@ -1376,24 +1448,23 @@
         return `${((dir / 7) * 100).toFixed(4)}% ${((frame / 2) * 100).toFixed(4)}%`;
       }
 
-      function getShowcaseKeys(entry) {
+      function getShowcaseItems(entry) {
         if (entry.id === 'barricade_wall') {
-          return ['wall_lv1_m15', 'wall_m15', 'wall_lv3_m15', 'wall_lv1_m10', 'wall_m10', 'wall_lv3_m10'];
+          return ['wall_lv1_m15', 'wall_m15', 'wall_lv3_m15', 'wall_lv1_m10', 'wall_m10', 'wall_lv3_m10']
+            .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }));
         }
         if (entry.id === 'tactical_gate') {
-          return ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns'];
+          return ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
+            .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }));
         }
-        if (entry.id === 'wind_turbine') {
-          return ['wind_f0', 'wind_f1', 'wind_lv3_f0', 'wind_lv3_f1'];
-        }
-        return (entry.variants || []).map((v) => v.key);
+        return entry.variants || [];
       }
 
       function getCardSheetButtonLabel(entry) {
         if (entry.kind === 'infected') return '24포즈 시트 크게 보기';
         if (entry.rotatable) return '8방위 회전 시트 보기';
         if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
-        if (entry.id === 'wind_turbine') return '단계 · 로터 시트 크게 보기 (8종)';
+        if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 8프레임)';
         if (entry.id === 'tactical_gate') return '단계 · 방향 시트 크게 보기 (6종)';
         if (entry.variants) return `단계 · 변형 시트 크게 보기 (${entry.variants.length}종)`;
         return '';
@@ -1446,10 +1517,15 @@
           resText = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
         }
 
+        const selV = getSelectedVariant(entry);
         const variantHtml = entry.variants
           ? `<div class="variant-bar">${entry.variants
-              .map((v) => `<button class="v-pill ${(ui.variants[entry.key] || entry.defaultSpriteKey) === v.key ? 'active' : ''}" type="button" data-entry="${entry.key}" data-vkey="${v.key}">${v.label}</button>`)
+              .map((v) => `<button class="v-pill ${selV && selV.id === v.id ? 'active' : ''}" type="button" data-entry="${entry.key}" data-vid="${v.id}">${v.label}</button>`)
               .join('')}</div>`
+          : '';
+
+        const stageLineHtml = selV
+          ? `<div class="card-stage-line" data-stage-line="${entry.key}">${selV.fullLabel}${selV.note ? ' · ' + selV.note : ''}</div>`
           : '';
 
         const chipsHtml = (entry.badges || [])
@@ -1474,6 +1550,7 @@
               <span class="card-id">${entry.id}</span>
             </div>
             ${variantHtml}
+            ${stageLineHtml}
             <div class="stat-chips">${chipsHtml}</div>
             <p class="card-desc">${entry.desc || ''}</p>
             ${sheetBtnHtml}
@@ -1493,10 +1570,7 @@
       }
 
       function renderSheetsShowcase(main, q) {
-        const entries = getSheetEntries().filter((e) => {
-          if (!q) return true;
-          return e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || (e.desc || '').toLowerCase().includes(q);
-        });
+        const entries = getSheetEntries().filter((e) => matchesSearch(e, q));
         document.getElementById('val-visible-count').textContent = String(entries.length);
         if (entries.length === 0) {
           main.innerHTML = `<div class="empty-state">검색 조건에 해당하는 단계 · 변형 시트가 없습니다.</div>`;
@@ -1516,15 +1590,15 @@
         entries.forEach((entry) => {
           const panel = document.createElement('article');
           panel.className = 'sheet-showcase-panel' + (entry.requiresPower ? ' is-powered' : '');
-          const keys = getShowcaseKeys(entry).filter((k) => BLDGS[k]);
+          const items = getShowcaseItems(entry).filter((it) => BLDGS[it.key]);
           const desired = ui.zoom >= 4.0 ? 4.0 : Math.max(ui.zoom * 1.6, 2.5);
           const stageH = ui.zoom >= 4.0
-            ? Math.max(...keys.map((k) => BLDGS[k].logH * 4)) + 28
+            ? Math.max(...items.map((it) => BLDGS[it.key].logH * 4)) + 28
             : lay.showcaseH;
           const minColW = ui.zoom >= 4.0
-            ? Math.max(300, Math.max(...keys.map((k) => BLDGS[k].logW * 4)) + 32)
+            ? Math.max(300, Math.max(...items.map((it) => BLDGS[it.key].logW * 4)) + 32)
             : lay.showcaseMinW;
-          const approxColW = keys.length <= 3 ? 440 : keys.length <= 4 ? 340 : minColW;
+          const approxColW = items.length <= 3 ? 440 : items.length <= 4 ? 340 : minColW;
 
           const powerHtml = entry.requiresPower
             ? `<span class="showcase-power-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력 필요</span></span>`
@@ -1534,23 +1608,25 @@
             .map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`)
             .join('');
 
-          const cellsHtml = keys.map((k) => {
-            const meta = BLDGS[k];
+          const activeVid = ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
+          const cellsHtml = items.map((it) => {
+            const meta = BLDGS[it.key];
             const sz = ui.zoom >= 4.0
               ? fitBoxSpriteSize(meta.logW, meta.logH, 4.0, 0, 0)
               : fitBoxSpriteSize(meta.logW, meta.logH, desired, Math.max(220, approxColW), stageH);
-            const active = (ui.variants[entry.key] || entry.defaultSpriteKey) === k ? 'active' : '';
+            const active = activeVid === it.id ? 'active' : '';
+            const subNote = it.note ? ` · ${it.note}` : '';
             return `
-              <div class="sheet-cell ${active}" data-showcase-entry="${entry.key}" data-cell-key="${k}" style="--sheet-stage-h:${stageH}px;">
+              <div class="sheet-cell ${active}" data-showcase-entry="${entry.key}" data-cell-id="${it.id}" style="--sheet-stage-h:${stageH}px;">
                 <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
                   <div class="sprite-anchor">
                     ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
-                    <img class="bldg-sprite" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${getStageLabel(k)}" style="width:${sz.w}px;height:${sz.h}px;" />
+                    <img class="bldg-sprite" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${it.fullLabel}" style="width:${sz.w}px;height:${sz.h}px;" />
                   </div>
                 </div>
                 <div class="sheet-cell-foot">
-                  <div class="sheet-cell-label">${getStageLabel(k)}</div>
-                  <div class="sheet-cell-sub">${k} · ${meta.logW * 4}×${meta.logH * 4}px</div>
+                  <div class="sheet-cell-label">${it.fullLabel}</div>
+                  <div class="sheet-cell-sub">${it.key} · ${meta.logW * 4}×${meta.logH * 4}px${subNote}</div>
                 </div>
               </div>
             `;
@@ -1593,8 +1669,7 @@
           } else if (e.section !== ui.tab) {
             return false;
           }
-          if (!q) return true;
-          return e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q) || (e.desc || '').toLowerCase().includes(q);
+          return matchesSearch(e, q);
         });
 
         document.getElementById('val-visible-count').textContent = String(filtered.length);
@@ -1723,10 +1798,11 @@
         `;
       }
 
-      function buildImgCell(meta, spriteKey, label, cellLay, isSelected) {
+      function buildImgCell(meta, spriteKey, selId, label, subNote, cellLay, isSelected) {
         const sz = fitBoxSpriteSize(meta.logW, meta.logH, cellLay.desiredScale, cellLay.maxBoxW, cellLay.maxBoxH);
+        const noteText = subNote ? ` · ${subNote}` : '';
         return `
-          <div class="sheet-cell ${isSelected ? 'active' : ''}" data-sprite-key="${spriteKey}" data-sel-id="${spriteKey}">
+          <div class="sheet-cell ${isSelected ? 'active' : ''}" data-sprite-key="${spriteKey}" data-sel-id="${selId}">
             <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
               <div class="sprite-anchor">
                 ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
@@ -1735,7 +1811,7 @@
             </div>
             <div class="sheet-cell-foot">
               <div class="sheet-cell-label">${label}</div>
-              <div class="sheet-cell-sub">${spriteKey} · ${meta.logW * 4}×${meta.logH * 4}px</div>
+              <div class="sheet-cell-sub">${spriteKey} · ${meta.logW * 4}×${meta.logH * 4}px${noteText}</div>
             </div>
           </div>
         `;
@@ -1791,10 +1867,15 @@
           previewHtml = `<img class="bldg-sprite" src="${ASSET_PREFIX + entry.src}" alt="${entry.name}" style="max-width:96%;max-height:96%;" />`;
           heroTag = '7264×3832';
         } else {
-          const skey = (ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : getActiveSpriteKey(entry, animStep);
+          const matchedVar = (entry.variants || []).find((v) => v.id === ui.modalSelected) || (ui.modalSelected ? null : getSelectedVariant(entry));
+          const skey = matchedVar ? matchedVar.key : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
-          if (BLDGS[skey]) heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
+          if (matchedVar) {
+            heroTag = `${matchedVar.fullLabel} (${meta.logW * 4}×${meta.logH * 4})`;
+          } else if (BLDGS[skey]) {
+            heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
+          }
           previewHtml = `
             <div class="sprite-anchor">
               ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
@@ -1857,7 +1938,7 @@
           const maxLogH = Math.max(...keys.map((o) => BLDGS[o.key].logH));
           const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
           const activeSel = ui.modalSelected || `${entry.prefix}_d${resolveDirIndex(animStep)}`;
-          const cells = keys.map((o) => buildImgCell(BLDGS[o.key], o.key, o.label, cellLay, activeSel === o.key));
+          const cells = keys.map((o) => buildImgCell(BLDGS[o.key], o.key, o.key, o.label, '', cellLay, activeSel === o.key));
           sheetHtml = `
             <div class="sheet-toolbar">
               <h4 class="sheet-title">8방위 전체 회전 시트 (d0 ~ d7)</h4>
@@ -1871,7 +1952,7 @@
           const maxLogH = Math.max(...keys.map((k) => BLDGS[k].logH));
           const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
           const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultSpriteKey;
-          const cells = keys.map((k) => buildImgCell(BLDGS[k], k, getStageLabel(k), cellLay, activeSel === k));
+          const cells = keys.map((k) => buildImgCell(BLDGS[k], k, k, getStageLabel(k), '', cellLay, activeSel === k));
           const filterBtnsHtml = `
             <div class="btn-seg" role="group" aria-label="방벽 마스크 필터">
               <button class="ctrl-btn ${ui.wallFilter === 'rep' ? 'active' : ''}" type="button" data-wall-filter="rep">대표 단계 비교 (12종)</button>
@@ -1888,18 +1969,42 @@
             </div>
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
           `;
+        } else if (entry.id === 'wind_turbine') {
+          const isStages = ui.windFilter !== 'frames';
+          const items = (isStages
+            ? entry.variants
+            : ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
+                .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }))
+          ).filter((it) => BLDGS[it.key]);
+          const maxLogW = Math.max(...items.map((it) => BLDGS[it.key].logW));
+          const maxLogH = Math.max(...items.map((it) => BLDGS[it.key].logH));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
+          const cells = items.map((it) => buildImgCell(BLDGS[it.key], it.key, it.id, it.fullLabel, it.note, cellLay, activeSel === it.id));
+          const windFilterBtnsHtml = `
+            <div class="btn-seg" role="group" aria-label="풍력발전기 시트 보기">
+              <button class="ctrl-btn ${isStages ? 'active' : ''}" type="button" data-wind-filter="stages">단계 비교 (3종)</button>
+              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-wind-filter="frames">로터 프레임 (8종)</button>
+            </div>
+          `;
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">${isStages ? '풍력발전기 단계 시트 (3종)' : '풍력발전기 로터 회전 시트 (8종)'}</h4>
+              <div class="sheet-ctrl-group">${windFilterBtnsHtml}${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
         } else if (entry.variants) {
-          const listKeys = (entry.id === 'wind_turbine'
-            ? ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
-            : entry.id === 'tactical_gate'
+          const items = (entry.id === 'tactical_gate'
             ? ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
-            : entry.variants.map((v) => v.key)
-          ).filter((k) => BLDGS[k]);
-          const maxLogW = Math.max(...listKeys.map((k) => BLDGS[k].logW));
-          const maxLogH = Math.max(...listKeys.map((k) => BLDGS[k].logH));
-          const cellLay = getSheetCellLayout(listKeys.length, ui.sheetScale, maxLogW, maxLogH);
-          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultSpriteKey;
-          const cells = listKeys.map((k) => buildImgCell(BLDGS[k], k, getStageLabel(k), cellLay, activeSel === k));
+                .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }))
+            : entry.variants
+          ).filter((it) => BLDGS[it.key]);
+          const maxLogW = Math.max(...items.map((it) => BLDGS[it.key].logW));
+          const maxLogH = Math.max(...items.map((it) => BLDGS[it.key].logH));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
+          const cells = items.map((it) => buildImgCell(BLDGS[it.key], it.key, it.id, it.fullLabel, it.note, cellLay, activeSel === it.id));
           sheetHtml = `
             <div class="sheet-toolbar">
               <h4 class="sheet-title">단계 · 변형 전체 시트 (${cells.length}종)</h4>
@@ -2051,20 +2156,26 @@
         if (showcaseCell) {
           e.stopPropagation();
           const entry = ENTRY_MAP.get(showcaseCell.dataset.showcaseEntry);
-          const cellKey = showcaseCell.dataset.cellKey;
-          if (entry) openDetailModal(entry, cellKey);
+          const cellId = showcaseCell.dataset.cellId;
+          if (entry) openDetailModal(entry, cellId);
           return;
         }
         const vBtn = e.target.closest('.v-pill');
         if (vBtn) {
           e.stopPropagation();
           const entryKey = vBtn.dataset.entry;
-          ui.variants[entryKey] = vBtn.dataset.vkey;
+          const vid = vBtn.dataset.vid;
+          ui.variants[entryKey] = vid;
           const bar = vBtn.closest('.variant-bar');
           if (bar) bar.querySelectorAll('.v-pill').forEach((b) => b.classList.toggle('active', b === vBtn));
           const card = vBtn.closest('.unit-card');
           const entry = ENTRY_MAP.get(entryKey);
           if (card && entry) {
+            const selV = getSelectedVariant(entry);
+            const stageLine = card.querySelector(`[data-stage-line="${entryKey}"]`);
+            if (stageLine && selV) {
+              stageLine.textContent = selV.fullLabel + (selV.note ? ` · ${selV.note}` : '');
+            }
             const lay = getZoomLayout(ui.zoom);
             const img = card.querySelector('[data-bldg-entry]');
             const meta = BLDGS[getActiveSpriteKey(entry, animStep)];
@@ -2103,14 +2214,19 @@
           renderModalBody();
           return;
         }
+        const wndBtn = e.target.closest('[data-wind-filter]');
+        if (wndBtn) {
+          ui.windFilter = wndBtn.dataset.windFilter;
+          renderModalBody();
+          return;
+        }
         const cell = e.target.closest('.sheet-cell');
         if (cell && ui.modalEntry) {
           ui.modalSelected = cell.dataset.selId || null;
-          const skey = cell.dataset.spriteKey;
-          if (skey && ui.modalEntry.variants) {
-            const hasVariant = ui.modalEntry.variants.some((v) => v.key === skey);
+          if (ui.modalSelected && ui.modalEntry.variants) {
+            const hasVariant = ui.modalEntry.variants.some((v) => v.id === ui.modalSelected);
             if (hasVariant) {
-              ui.variants[ui.modalEntry.key] = skey;
+              ui.variants[ui.modalEntry.key] = ui.modalSelected;
               renderCatalog();
             }
           }
