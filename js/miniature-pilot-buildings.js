@@ -520,10 +520,10 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "repair_bay": {
     "src": "assets/miniature/pilot153/buildings/repair_bay.webp",
-    "logW": 124,
-    "logH": 132,
-    "originX": 62,
-    "originY": 84
+    "logW": 128,
+    "logH": 116,
+    "originX": 64,
+    "originY": 86
   },
   "gas_heater": {
     "src": "assets/miniature/pilot153/buildings/gas_heater.webp",
@@ -534,17 +534,17 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "led_floodlight": {
     "src": "assets/miniature/pilot153/buildings/led_floodlight.webp",
-    "logW": 112,
-    "logH": 144,
-    "originX": 56,
-    "originY": 96
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
   },
   "urban_planter": {
     "src": "assets/miniature/pilot153/buildings/urban_planter.webp",
-    "logW": 108,
-    "logH": 104,
-    "originX": 54,
-    "originY": 60
+    "logW": 124,
+    "logH": 112,
+    "originX": 62,
+    "originY": 82
   },
   "vending_machine": {
     "src": "assets/miniature/pilot153/buildings/vending_machine.webp",
@@ -555,10 +555,10 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "lounge_set": {
     "src": "assets/miniature/pilot153/buildings/lounge_set.webp",
-    "logW": 116,
-    "logH": 124,
-    "originX": 58,
-    "originY": 78
+    "logW": 124,
+    "logH": 106,
+    "originX": 62,
+    "originY": 76
   },
   "arcade_neon": {
     "src": "assets/miniature/pilot153/buildings/arcade_neon.webp",
@@ -570,9 +570,9 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   "boss_trophy": {
     "src": "assets/miniature/pilot153/buildings/boss_trophy.webp",
     "logW": 124,
-    "logH": 144,
+    "logH": 114,
     "originX": 62,
-    "originY": 96
+    "originY": 84
   },
   "wall_lv1_m0": {
     "src": "assets/miniature/pilot153/buildings/wall_lv1_m0.webp",
@@ -906,9 +906,9 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   "repair_bay_lv3": {
     "src": "assets/miniature/pilot153/buildings/repair_bay_lv3.webp",
     "logW": 128,
-    "logH": 140,
+    "logH": 116,
     "originX": 64,
-    "originY": 92
+    "originY": 86
   },
   "field_tent_lv2": {
     "src": "assets/miniature/pilot153/buildings/field_tent_lv2.webp",
@@ -1315,5 +1315,26 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 124,
     "originX": 68,
     "originY": 94
+  },
+  "repair_bay_lv2": {
+    "src": "assets/miniature/pilot153/buildings/repair_bay_lv2.webp",
+    "logW": 128,
+    "logH": 116,
+    "originX": 64,
+    "originY": 86
+  },
+  "led_floodlight_lv2": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv2.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
+  },
+  "led_floodlight_lv3": {
+    "src": "assets/miniature/pilot153/buildings/led_floodlight_lv3.webp",
+    "logW": 132,
+    "logH": 122,
+    "originX": 66,
+    "originY": 92
   }
 };

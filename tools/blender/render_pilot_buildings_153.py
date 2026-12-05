@@ -32,6 +32,8 @@ import rifle_builder_153  # noqa: E402
 import shotgun_builder_153  # noqa: E402
 import sniper_builder_153  # noqa: E402
 import wind_builder_153  # noqa: E402
+import support_builder_153  # noqa: E402
+import decor_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -887,27 +889,11 @@ def render_research_lab_lv4():
 
 
 def render_repair_bay():
-    log_w, log_h, origin_x, origin_y = 124, 132, 62, 84
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
+    return support_builder_153.render_repair_level(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
-    kit.box("RepairPad", (0.86, 0.86, 0.050), (0.0, 0.0, 0.025), mat=mats["hesco"], bevel=0.014, segs=2)
-    kit.cyl("RepairRingBase", r=0.28, depth=0.022, loc=(0.0, 0.0, 0.058), mat=mats["gunmetal"], verts=20)
-    kit.cyl("RepairNanoRing", r=0.23, depth=0.014, loc=(0.0, 0.0, 0.065), mat=mats["heal_green"], verts=20)
-    # Twin overhead gantry columns + top crossbar + articulated hazard arm
-    for sy in (-0.30, 0.30):
-        kit.box(f"RepairCol_{sy}", (0.12, 0.09, 0.48), (-0.16, sy, 0.28), mat=mats["steel"], bevel=0.010, segs=2)
-    kit.box("RepairBeam", (0.16, 0.72, 0.085), (-0.16, 0.0, 0.52), mat=mats["gunmetal"], bevel=0.010, segs=2)
-    kit.box("RepairBoom", (0.36, 0.09, 0.07), (0.04, 0.0, 0.48), rot=(0.0, 0.20, 0.0), mat=mats["hazard"], bevel=0.008, segs=2)
-    kit.cyl("RepairEmitter", r=0.065, r2=0.038, depth=0.07, loc=(0.18, 0.0, 0.42), mat=mats["heal_green"], verts=14)
-    kit.cyl("RepairTopBeacon", r=0.048, depth=0.055, loc=(-0.16, 0.0, 0.585), mat=mats["heal_green"], verts=14)
 
-    add_shadow_catcher(size=2.5)
-    key = "repair_bay"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+def render_repair_bay_lv2():
+    return support_builder_153.render_repair_level(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_gas_heater():
@@ -930,45 +916,19 @@ def render_gas_heater():
 
 
 def render_led_floodlight():
-    log_w, log_h, origin_x, origin_y = 112, 144, 56, 96
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
+    return support_builder_153.render_floodlight_level(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
-    kit.cyl("FloodBase", r=0.26, r2=0.22, depth=0.05, loc=(0.0, 0.0, 0.025), mat=mats["hesco"], verts=12)
-    for k in range(3):
-        ang = k * (math.pi * 2.0 / 3.0)
-        kit.box(f"FloodLeg_{k}", (0.04, 0.04, 0.24), (math.cos(ang) * 0.12, math.sin(ang) * 0.12, 0.14), rot=(math.sin(ang) * 0.45, -math.cos(ang) * 0.45, 0.0), mat=mats["steel"], bevel=0.004, segs=1)
-    kit.cyl("FloodMast", r=0.030, r2=0.024, depth=0.66, loc=(0.0, 0.0, 0.44), mat=mats["steel"], verts=12)
-    kit.box("FloodCrossbar", (0.045, 0.34, 0.045), (0.0, 0.0, 0.77), mat=mats["gunmetal"], bevel=0.006, segs=1)
-    for sy in (-0.12, 0.12):
-        kit.box(f"FloodHead_{sy}", (0.10, 0.14, 0.11), (0.04, sy, 0.80), rot=(0.0, 0.32, 0.0), mat=mats["gunmetal"], bevel=0.008, segs=2)
-        kit.box(f"FloodLens_{sy}", (0.02, 0.11, 0.085), (0.09, sy, 0.785), rot=(0.0, 0.32, 0.0), mat=mats["cyan"], bevel=0.003, segs=1)
 
-    add_shadow_catcher(size=2.4)
-    key = "led_floodlight"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+def render_led_floodlight_lv2():
+    return support_builder_153.render_floodlight_level(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+
+
+def render_led_floodlight_lv3():
+    return support_builder_153.render_floodlight_level(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_urban_planter():
-    log_w, log_h, origin_x, origin_y = 108, 104, 54, 60
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("PlanterBox", (0.76, 0.76, 0.18), (0.0, 0.0, 0.09), mat=mats["hesco"], bevel=0.016, segs=2)
-    kit.box("PlanterSoil", (0.64, 0.64, 0.04), (0.0, 0.0, 0.175), mat=mats["wood"], bevel=0.006, segs=1)
-    for idx, (px, py, rr, hh) in enumerate(((-0.14, -0.10, 0.15, 0.20), (0.15, 0.10, 0.16, 0.24), (-0.10, 0.16, 0.12, 0.16), (0.14, -0.15, 0.13, 0.17))):
-        rk = kit.boulder(f"Shrub_{idx}", (rr * 2.0, rr * 2.0, hh), 210 + idx, mats["foliage"], cuts=8, cut_d=0.68, subsurf=1)
-        rk.location = (px, py, 0.19 + hh * 0.35)
-
-    add_shadow_catcher(size=2.2)
-    key = "urban_planter"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return decor_builder_153.render_urban_planter(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_vending_machine():
@@ -990,23 +950,7 @@ def render_vending_machine():
 
 
 def render_lounge_set():
-    log_w, log_h, origin_x, origin_y = 116, 124, 58, 78
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("LoungeDeck", (0.84, 0.84, 0.045), (0.0, 0.0, 0.022), mat=mats["wood"], bevel=0.012, segs=2)
-    for sy in (-0.28, 0.28):
-        kit.box(f"Bench_{sy}", (0.44, 0.14, 0.08), (0.0, sy, 0.11), mat=mats["steel"], bevel=0.006, segs=2)
-    kit.box("TableTop", (0.38, 0.32, 0.04), (0.0, 0.0, 0.22), mat=mats["steel"], bevel=0.008, segs=2)
-    kit.cyl("TablePost", r=0.028, depth=0.66, loc=(0.0, 0.0, 0.35), mat=mats["gunmetal"], verts=10)
-    kit.cyl("Umbrella", r=0.40, r2=0.04, depth=0.14, loc=(0.0, 0.0, 0.68), rot=(0.06, -0.06, 0.0), mat=mats["olive"], verts=8, smooth=False)
-
-    add_shadow_catcher(size=2.4)
-    key = "lounge_set"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return decor_builder_153.render_lounge_set(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_arcade_neon():
@@ -1029,22 +973,7 @@ def render_arcade_neon():
 
 
 def render_boss_trophy():
-    log_w, log_h, origin_x, origin_y = 124, 144, 62, 96
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("TrophyStep1", (0.76, 0.76, 0.07), (0.0, 0.0, 0.035), mat=mats["hesco"], bevel=0.016, segs=2)
-    kit.box("TrophyStep2", (0.54, 0.54, 0.09), (0.0, 0.0, 0.115), mat=mats["steel"], bevel=0.014, segs=2)
-    kit.cyl("TrophyCollar", r=0.20, depth=0.03, loc=(0.0, 0.0, 0.175), mat=mats["amber"], verts=16)
-    kit.cyl("TrophyObelisk", r=0.14, r2=0.03, depth=0.52, loc=(0.0, 0.0, 0.44), mat=mats["gold_metal"], verts=4, smooth=False)
-    kit.cyl("TrophyCrown", r=0.10, depth=0.06, loc=(0.0, 0.0, 0.72), mat=mats["amber"], verts=8)
-
-    add_shadow_catcher(size=2.5)
-    key = "boss_trophy"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return decor_builder_153.render_boss_trophy(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def _add_wire_coil_ring(name, loc, axis, mat, radius=0.095):
@@ -1238,28 +1167,7 @@ def render_research_lab_lv2():
 
 
 def render_repair_bay_lv3():
-    log_w, log_h, origin_x, origin_y = 128, 140, 64, 92
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.box("Rep3Pad", (0.88, 0.88, 0.05), (0.0, 0.0, 0.025), mat=mats["alloy_dark"], bevel=0.014, segs=2)
-    kit.cyl("Rep3RingBase", r=0.31, depth=0.024, loc=(0.0, 0.0, 0.06), mat=mats["gunmetal"], verts=20)
-    kit.cyl("Rep3NanoRing", r=0.26, depth=0.016, loc=(0.0, 0.0, 0.068), mat=mats["heal_green"], verts=20)
-    for sx in (-0.20, 0.20):
-        for sy in (-0.30, 0.30):
-            kit.box(f"Rep3Col_{sx}_{sy}", (0.10, 0.08, 0.50), (sx, sy, 0.29), mat=mats["steel"], bevel=0.008, segs=2)
-        kit.box(f"Rep3Arch_{sx}", (0.12, 0.70, 0.08), (sx, 0.0, 0.54), mat=mats["gunmetal"], bevel=0.008, segs=2)
-    # Hovering green nano-repair drone in bay center
-    kit.box("Rep3Drone", (0.20, 0.20, 0.09), (0.0, 0.0, 0.38), mat=mats["alloy_dark"], bevel=0.016, segs=2)
-    kit.cyl("Rep3DroneCore", r=0.085, depth=0.05, loc=(0.0, 0.0, 0.43), mat=mats["heal_green"], verts=14)
-    kit.cyl("Rep3TopBeacon", r=0.055, depth=0.06, loc=(-0.20, 0.0, 0.60), mat=mats["heal_green"], verts=14)
-
-    add_shadow_catcher(size=2.5)
-    key = "repair_bay_lv3"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return support_builder_153.render_repair_level(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def load_existing_manifest():
@@ -1281,10 +1189,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1360,7 +1268,22 @@ def main():
             print(f"[PilotBldg] Rendering shotgun Lv.{lv} (8 dirs)...", flush=True)
             manifest.update(shotgun_builder_153.render_shotgun_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix")
+    if only_mode == "support5":
+        for key, fn in (
+            ("repair_bay", render_repair_bay),
+            ("repair_bay_lv2", render_repair_bay_lv2),
+            ("repair_bay_lv3", render_repair_bay_lv3),
+            ("led_floodlight", render_led_floodlight),
+            ("led_floodlight_lv2", render_led_floodlight_lv2),
+            ("led_floodlight_lv3", render_led_floodlight_lv3),
+            ("urban_planter", render_urban_planter),
+            ("lounge_set", render_lounge_set),
+            ("boss_trophy", render_boss_trophy),
+        ):
+            print(f"[PilotBldg] Rendering {key}...", flush=True)
+            manifest[key] = fn()
+
+    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
@@ -1454,7 +1377,10 @@ def main():
             ("research_lab_lv2", render_research_lab_lv2),
             ("research_lab_lv3", render_research_lab_lv3),
             ("research_lab_lv4", render_research_lab_lv4),
+            ("repair_bay_lv2", render_repair_bay_lv2),
             ("repair_bay_lv3", render_repair_bay_lv3),
+            ("led_floodlight_lv2", render_led_floodlight_lv2),
+            ("led_floodlight_lv3", render_led_floodlight_lv3),
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
