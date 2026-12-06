@@ -77,7 +77,7 @@ window.ZS = window.ZS || {};
       chips: [
         { icon: 'stat-unlock', tone: 'gold', text: '저격 감시탑 Lv.2 강화' },
         { icon: 'res-agent', tone: 'gold', text: '전투요원 최대 2명' },
-        { icon: 'stat-range', tone: 'muted', text: '고체력 표적 장거리 저격' }
+        { icon: 'stat-range', tone: 'muted', text: '원거리·보스·고속 우선 저격' }
       ]
     },
     inf_shotgun_2: {

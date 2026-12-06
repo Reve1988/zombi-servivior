@@ -638,6 +638,25 @@ window.ZS = window.ZS || {};
     }
   }
 
+  function getSniperTargetPriority(z) {
+    if (!z) return 0;
+    const t = z.type;
+    const zDef = DATA.ZOMBIES && DATA.ZOMBIES[t];
+    // 1순위: 원거리 좀비 (애시드 스피터 및 원거리 공격 변이체)
+    if (t === 'spitter' || (z.acidRange && z.acidRange > 1.5) || (zDef && zDef.attackRange && zDef.attackRange > 1.5)) {
+      return 40;
+    }
+    // 2순위: 보스 (알파 타이탄 변이체)
+    if (t === 'boss' || z.isBoss || (zDef && zDef.isBoss)) {
+      return 30;
+    }
+    // 3순위: 빠른 좀비 (하운드 러너 -> 고속 도약 변이체 스토커 리퍼)
+    if (t === 'runner') return 22;
+    if (t === 'leaper' || (zDef && zDef.speed >= 1.5)) return 21;
+    // 4순위: 나머지 (볼트 쇼커 · 방탄복 저거너트 · 감염 보행자 등)
+    return 10;
+  }
+
   function updateDefenders(dt) {
     // 1. HQ Roof Auto-Turret (Lv.2~5, unpowered emergency defense; requires assigned HQ crew)
     const hq = state.structGrid[DATA.HQ_POS.y] && state.structGrid[DATA.HQ_POS.y][DATA.HQ_POS.x];
@@ -739,21 +758,12 @@ window.ZS = window.ZS || {};
       if (state.zombies.length === 0) return;
       const cx = x + 0.5;
       const cy = y + 0.5;
-      const SNIPER_PRIORITY = {
-        boss: 6,
-        spitter: 5,
-        shocker: 4,
-        brute: 3,
-        leaper: 2,
-        runner: 1,
-        walker: 0
-      };
-
       // Acquire target via 22x22 spatial zombie buckets
       if (G._zombieBucketsDirty) rebuildZombieSpatialBuckets();
       const range = eff.range;
       const minRange = eff.minRange || def.minRange || 0;
       const isIndirect = def.id === 'missile_pod' || def.projType === 'rocket';
+      const isSniperPriority = def.id === 'sniper_tower' || def.targetMode === 'strongest';
       const rMinX = Math.max(0, Math.floor(cx - range));
       const rMaxX = Math.min(N - 1, Math.floor(cx + range));
       const rMinY = Math.max(0, Math.floor(cy - range));
@@ -761,6 +771,7 @@ window.ZS = window.ZS || {};
       const hqCx = DATA.HQ_POS.x + 0.5;
       const hqCy = DATA.HQ_POS.y + 0.5;
       let bestIdx = -1;
+      let bestPrio = -1;
       let bestScore = -1e9;
       for (let by = rMinY; by <= rMaxY; by++) {
         const rowOff = by * N;
@@ -774,12 +785,12 @@ window.ZS = window.ZS || {};
               !(minRange > 0 && d < minRange) &&
               (isIndirect || !G.hasDirectLineOfSight || G.hasDirectLineOfSight(cx, cy, z.x, z.y))
             ) {
-              // Priority table for sniper (boss > spitter > shocker > brute > leaper > runner > walker), else closest to HQ / turret
+              // Priority for sniper (원거리 좀비 -> 보스 -> 빠른 좀비 -> 나머지), else closest to HQ / turret
               const hqDist = Math.hypot(z.x - hqCx, z.y - hqCy);
-              const score = def.targetMode === 'strongest'
-                ? (SNIPER_PRIORITY[z.type] || 0) * 100000 + z.hp * 10 - hqDist
-                : -hqDist * 2 - d;
-              if (score > bestScore) {
+              const prio = isSniperPriority ? getSniperTargetPriority(z) : 0;
+              const score = -hqDist * 2 - d;
+              if (prio > bestPrio || (prio === bestPrio && score > bestScore)) {
+                bestPrio = prio;
                 bestScore = score;
                 bestIdx = i;
               }
@@ -1586,6 +1597,7 @@ window.ZS = window.ZS || {};
     enterBlackout,
     triggerBlackout,
     updateRepairBays,
+    getSniperTargetPriority,
     updateDefenders,
     updateBurstQueue,
     isZombieOnLv3RazorPad,

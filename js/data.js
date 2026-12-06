@@ -1458,7 +1458,7 @@ ZS.DATA = (function () {
       fireRate: 0.65,
       targetMode: 'strongest',
       projType: 'sniper',
-      desc: '[전투 슬롯 1~2명 · 무전력 · 연구 해금] 간이 저격 감시탑 → 저격 감시탑 → 정밀 저격 감시탑. 장거리에서 고체력 표적을 우선 저격합니다.'
+      desc: '[전투 슬롯 1~2명 · 무전력 · 연구 해금] 간이 저격 감시탑 → 저격 감시탑 → 정밀 저격 감시탑. 장거리에서 원거리·보스·빠른 좀비 순으로 우선 저격합니다.'
     },
 
     // ================= DEFENSE: AUTO TURRETS (Pop: 0, Night Power Drain) =================

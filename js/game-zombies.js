@@ -1508,6 +1508,7 @@ window.ZS = window.ZS || {};
     buyTraderOffer: G.buyTraderOffer,
     setGameSpeed: G.setGameSpeed,
     toggleNightPause: G.toggleNightPause,
+    getSniperTargetPriority: G.getSniperTargetPriority,
     startNightWave: G.startNightWave,
     triggerBlackout: G.triggerBlackout,
     completeWave: G.completeWave,
