@@ -508,14 +508,33 @@ window.ZS = window.ZS || {};
     }
   }
 
-  function drawB1PartitionWallOrDoor(ctx, axis, gx, gy, hasDoor, isSil, zScale) {
+  function drawB1PartitionWallOrDoor(ctx, axis, gx, gy, hasDoor, isSil, zScale, proceduralOnly) {
     const Iso = ZS.Iso;
+
+    if (!isSil && !proceduralOnly && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1PartitionEdge && ZS.MiniatureBg.tryDrawB1PartitionEdge(ctx, axis, gx, gy, hasDoor, zScale)) {
+      if (hasDoor) {
+        const pulse = 0.68 + 0.32 * Math.sin(performance.now() * 0.0034);
+        const led = Iso.gridToScreen(axis === 'x' ? gx + 0.5 : gx, axis === 'x' ? gy : gy + 0.5, 22.4);
+        const glowStamp = R.getEmissiveGlowStamp ? R.getEmissiveGlowStamp('#FFB84D') : null;
+        if (glowStamp) {
+          const gr = 14 * zScale;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.24 * pulse;
+          ctx.drawImage(glowStamp, led.x - gr, led.y - gr, gr * 2, gr * 2);
+          ctx.restore();
+        }
+      }
+      return;
+    }
+
     const hWall = (ZS.DATA && ZS.DATA.B1_WALL_Z) || 10;
+    const hDoor = hWall + 3.5;
     const halfT = 0.068;
     const wallCol = isSil ? '#CED6DF' : '#8A96A4';
     const plinthCol = isSil ? '#AEB7C2' : '#535F6D';
-    const frameCol = isSil ? '#8F98A3' : '#434E5B';
-    const doorLeafCol = isSil ? '#7E8894' : '#353F4B';
+    const frameCol = isSil ? '#8F98A3' : '#323A44';
+    const doorLeafCol = isSil ? '#7E8894' : '#3C4551';
     const amberCol = '#F59E0B';
 
     if (axis === 'x') {
@@ -523,28 +542,39 @@ window.ZS = window.ZS || {};
       const wy = gy - halfT;
       const d = halfT * 2;
       if (!hasDoor) {
-        Iso.drawVoxelBox(ctx, gx - halfT, wy, 0, 1 + d, d, 2.2, { base: plinthCol });
-        Iso.drawVoxelBox(ctx, gx - halfT, wy, 2.2, 1 + d, d, hWall - 2.2, {
+        // Two symmetric precast concrete barrier segments with center seam
+        Iso.drawVoxelBox(ctx, gx + 0.01, wy, 0, 0.48, d, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, gx + 0.51, wy, 0, 0.48, d, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, gx + 0.01, wy + 0.01, 2.2, 0.48, d - 0.02, hWall - 2.2, {
+          base: wallCol,
+          stroke: 'rgba(18, 24, 32, 0.35)'
+        });
+        Iso.drawVoxelBox(ctx, gx + 0.51, wy + 0.01, 2.2, 0.48, d - 0.02, hWall - 2.2, {
           base: wallCol,
           stroke: 'rgba(18, 24, 32, 0.35)'
         });
       } else {
-        // Left & right pillars + overhead lintel + 3D Blast Door leaves + amber LED
-        Iso.drawVoxelBox(ctx, gx - halfT, wy, 0, 0.24 + halfT, d, hWall, { base: wallCol });
-        Iso.drawVoxelBox(ctx, gx + 0.76, wy, 0, 0.24 + halfT, d, hWall, { base: wallCol });
-        Iso.drawVoxelBox(ctx, gx + 0.22, wy - 0.015, hWall - 2.6, 0.56, d + 0.03, 3.0, { base: frameCol });
-        // Threshold sill
-        Iso.drawVoxelBox(ctx, gx + 0.24, wy - 0.01, 0, 0.52, d + 0.02, 1.3, { base: '#2D3640' });
-        // Twin blast bulkhead leaves
-        Iso.drawVoxelBox(ctx, gx + 0.25, wy + 0.015, 1.3, 0.245, d - 0.03, hWall - 3.9, { base: doorLeafCol });
-        Iso.drawVoxelBox(ctx, gx + 0.505, wy + 0.015, 1.3, 0.245, d - 0.03, hWall - 3.9, { base: doorLeafCol });
+        // Wing walls + heavy steel portal jambs + twin blast leaves + amber stripe & cornice beacon
+        Iso.drawVoxelBox(ctx, gx + 0.01, wy, 0, 0.21, d, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, gx + 0.78, wy, 0, 0.21, d, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, gx + 0.01, wy + 0.01, 2.2, 0.21, d - 0.02, hWall - 2.2, { base: wallCol });
+        Iso.drawVoxelBox(ctx, gx + 0.78, wy + 0.01, 2.2, 0.21, d - 0.02, hWall - 2.2, { base: wallCol });
+        // Steel jambs + cornice lintel
+        Iso.drawVoxelBox(ctx, gx + 0.21, wy - 0.015, 0, 0.07, d + 0.03, hDoor, { base: frameCol });
+        Iso.drawVoxelBox(ctx, gx + 0.72, wy - 0.015, 0, 0.07, d + 0.03, hDoor, { base: frameCol });
+        Iso.drawVoxelBox(ctx, gx + 0.19, wy - 0.02, hDoor, 0.62, d + 0.04, 2.6, { base: frameCol });
+        // Threshold sill + twin leaves
+        Iso.drawVoxelBox(ctx, gx + 0.26, wy - 0.025, 0, 0.48, d + 0.05, 1.3, { base: '#28303A' });
+        Iso.drawVoxelBox(ctx, gx + 0.27, wy + 0.015, 1.3, 0.225, d - 0.03, hDoor - 1.3, { base: doorLeafCol });
+        Iso.drawVoxelBox(ctx, gx + 0.505, wy + 0.015, 1.3, 0.225, d - 0.03, hDoor - 1.3, { base: doorLeafCol });
         if (!isSil) {
-          // Amber hazard stripe & warm status LED (NEVER #5EF2FF cyan!)
-          Iso.drawVoxelBox(ctx, gx + 0.28, wy + 0.01, 3.6, 0.44, d - 0.02, 1.1, { base: '#D9822B' });
-          const led = Iso.gridToScreen(gx + 0.5, gy, hWall + 0.6);
-          ctx.fillStyle = amberCol;
+          // Amber hazard stripe & warm cornice beacon (NEVER #5EF2FF cyan!)
+          Iso.drawVoxelBox(ctx, gx + 0.28, wy + 0.01, 5.2, 0.44, d - 0.02, 1.6, { base: '#D9822B' });
+          Iso.drawVoxelBox(ctx, gx + 0.45, gy - 0.045, hDoor + 2.6, 0.10, 0.09, 2.0, { base: amberCol });
+          const led = Iso.gridToScreen(gx + 0.5, gy, hDoor + 4.4);
+          ctx.fillStyle = '#FFD27A';
           ctx.beginPath();
-          ctx.arc(led.x, led.y, Math.max(1.8, 2.3 * zScale), 0, Math.PI * 2);
+          ctx.arc(led.x, led.y, Math.max(1.8, 2.2 * zScale), 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -553,24 +583,34 @@ window.ZS = window.ZS || {};
       const wx = gx - halfT;
       const d = halfT * 2;
       if (!hasDoor) {
-        Iso.drawVoxelBox(ctx, wx, gy - halfT, 0, d, 1 + d, 2.2, { base: plinthCol });
-        Iso.drawVoxelBox(ctx, wx, gy - halfT, 2.2, d, 1 + d, hWall - 2.2, {
+        Iso.drawVoxelBox(ctx, wx, gy + 0.01, 0, d, 0.48, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, wx, gy + 0.51, 0, d, 0.48, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, wx + 0.01, gy + 0.01, 2.2, d - 0.02, 0.48, hWall - 2.2, {
+          base: wallCol,
+          stroke: 'rgba(18, 24, 32, 0.35)'
+        });
+        Iso.drawVoxelBox(ctx, wx + 0.01, gy + 0.51, 2.2, d - 0.02, 0.48, hWall - 2.2, {
           base: wallCol,
           stroke: 'rgba(18, 24, 32, 0.35)'
         });
       } else {
-        Iso.drawVoxelBox(ctx, wx, gy - halfT, 0, d, 0.24 + halfT, hWall, { base: wallCol });
-        Iso.drawVoxelBox(ctx, wx, gy + 0.76, 0, d, 0.24 + halfT, hWall, { base: wallCol });
-        Iso.drawVoxelBox(ctx, wx - 0.015, gy + 0.22, hWall - 2.6, d + 0.03, 0.56, 3.0, { base: frameCol });
-        Iso.drawVoxelBox(ctx, wx - 0.01, gy + 0.24, 0, d + 0.02, 0.52, 1.3, { base: '#2D3640' });
-        Iso.drawVoxelBox(ctx, wx + 0.015, gy + 0.25, 1.3, d - 0.03, 0.245, hWall - 3.9, { base: doorLeafCol });
-        Iso.drawVoxelBox(ctx, wx + 0.015, gy + 0.505, 1.3, d - 0.03, 0.245, hWall - 3.9, { base: doorLeafCol });
+        Iso.drawVoxelBox(ctx, wx, gy + 0.01, 0, d, 0.21, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, wx, gy + 0.78, 0, d, 0.21, 2.2, { base: plinthCol });
+        Iso.drawVoxelBox(ctx, wx + 0.01, gy + 0.01, 2.2, d - 0.02, 0.21, hWall - 2.2, { base: wallCol });
+        Iso.drawVoxelBox(ctx, wx + 0.01, gy + 0.78, 2.2, d - 0.02, 0.21, hWall - 2.2, { base: wallCol });
+        Iso.drawVoxelBox(ctx, wx - 0.015, gy + 0.21, 0, d + 0.03, 0.07, hDoor, { base: frameCol });
+        Iso.drawVoxelBox(ctx, wx - 0.015, gy + 0.72, 0, d + 0.03, 0.07, hDoor, { base: frameCol });
+        Iso.drawVoxelBox(ctx, wx - 0.02, gy + 0.19, hDoor, d + 0.04, 0.62, 2.6, { base: frameCol });
+        Iso.drawVoxelBox(ctx, wx - 0.025, gy + 0.26, 0, d + 0.05, 0.48, 1.3, { base: '#28303A' });
+        Iso.drawVoxelBox(ctx, wx + 0.015, gy + 0.27, 1.3, d - 0.03, 0.225, hDoor - 1.3, { base: doorLeafCol });
+        Iso.drawVoxelBox(ctx, wx + 0.015, gy + 0.505, 1.3, d - 0.03, 0.225, hDoor - 1.3, { base: doorLeafCol });
         if (!isSil) {
-          Iso.drawVoxelBox(ctx, wx + 0.01, gy + 0.28, 3.6, d - 0.02, 0.44, 1.1, { base: '#D9822B' });
-          const led = Iso.gridToScreen(gx, gy + 0.5, hWall + 0.6);
-          ctx.fillStyle = amberCol;
+          Iso.drawVoxelBox(ctx, wx + 0.01, gy + 0.28, 5.2, d - 0.02, 0.44, 1.6, { base: '#D9822B' });
+          Iso.drawVoxelBox(ctx, gx - 0.045, gy + 0.45, hDoor + 2.6, 0.09, 0.10, 2.0, { base: amberCol });
+          const led = Iso.gridToScreen(gx, gy + 0.5, hDoor + 4.4);
+          ctx.fillStyle = '#FFD27A';
           ctx.beginPath();
-          ctx.arc(led.x, led.y, Math.max(1.8, 2.3 * zScale), 0, Math.PI * 2);
+          ctx.arc(led.x, led.y, Math.max(1.8, 2.2 * zScale), 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -2024,7 +2064,7 @@ window.ZS = window.ZS || {};
         Iso.drawVoxelBox(tctx, 0.34, 0.34, 14.2, 0.32, 0.32, 1.5, { base: '#F59E0B' });
       } else if (toolId === 'b1_door') {
         Iso.drawTilePoly(tctx, 0, 0, 0, '#6A737D', '#4B535D', 0.8);
-        drawB1PartitionWallOrDoor(tctx, 'x', 0, 0.5, true, false, zoom);
+        drawB1PartitionWallOrDoor(tctx, 'x', 0, 0.5, true, false, zoom, true);
       } else if (toolId === 'b1_unzone') {
         Iso.drawTilePoly(tctx, 0, 0, 0, '#5D4B3B', '#433529', 0.8);
         Iso.drawVoxelBox(tctx, 0.18, 0.18, 0.2, 0.64, 0.64, 1.2, { base: '#7A6857' });
@@ -2270,14 +2310,14 @@ window.ZS = window.ZS || {};
               const north = ug.grid[ty - 1][tx];
               if (north && north.excavated && !north.elevator && getB1SpaceKey(north) !== cellSpace) {
                 const key = `${tx},${ty - 1}|${tx},${ty}`;
-                drawB1PartitionWallOrDoor(ctx, 'x', tx, ty, !!ug.doors[key], false, 1.0);
+                drawB1PartitionWallOrDoor(ctx, 'x', tx, ty, !!ug.doors[key], false, 1.0, true);
               }
             }
             if (!cell.elevator && tx > 1) {
               const west = ug.grid[ty][tx - 1];
               if (west && west.excavated && !west.elevator && getB1SpaceKey(west) !== cellSpace) {
                 const key = `${tx - 1},${ty}|${tx},${ty}`;
-                drawB1PartitionWallOrDoor(ctx, 'y', tx, ty, !!ug.doors[key], false, 1.0);
+                drawB1PartitionWallOrDoor(ctx, 'y', tx, ty, !!ug.doors[key], false, 1.0, true);
               }
             }
             if (cell.elevator) {
@@ -2373,7 +2413,7 @@ window.ZS = window.ZS || {};
         const isX = specKey.endsWith('_x');
         const hasDoor = specKey.startsWith('b1s_door_');
         Iso.drawTilePoly(ctx, 0, 0, 0, '#6A737D', '#4B535D', 0.8);
-        drawB1PartitionWallOrDoor(ctx, isX ? 'x' : 'y', isX ? 0 : 0.5, isX ? 0.5 : 0, hasDoor, false, 1.0);
+        drawB1PartitionWallOrDoor(ctx, isX ? 'x' : 'y', isX ? 0 : 0.5, isX ? 0.5 : 0, hasDoor, false, 1.0, true);
       } else if (
         specKey === 'b1s_corr_perm' ||
         specKey === 'b1s_corr_conn' ||

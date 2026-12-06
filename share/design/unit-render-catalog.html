@@ -1147,6 +1147,10 @@
         b1s_rock_t3: '3단계 철광 경암 블록 (Dig AP 3)',
         b1s_bedrock: '외곽 불굴 암반 (Bedrock)',
         b1s_dug_dirt: '굴착 토사 바닥 (미구획)',
+        b1_door_x: '방폭문 · 가로 경계 (X축 · Blender 4x)',
+        b1_door_y: '방폭문 · 세로 경계 (Y축 · Blender 4x)',
+        b1_wall_x: '콘크리트 격벽 · 가로 경계 (X축 · Blender 4x)',
+        b1_wall_y: '콘크리트 격벽 · 세로 경계 (Y축 · Blender 4x)',
         b1s_door_x: '방폭문 · 가로 경계 (X축)',
         b1s_door_y: '방폭문 · 세로 경계 (Y축)',
         b1s_wall_x: '콘크리트 격벽 · 가로 경계 (X축)',
@@ -1239,7 +1243,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
-        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 3종 + B1 캔버스)' },
+        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 4종 + B1 캔버스)' },
         { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
       ];
 
@@ -1637,16 +1641,16 @@
             key: 'b1:door',
             id: 'b1_door',
             name: '콘크리트 격벽 · 방폭문',
-            defaultVariantId: 'b1s_door_x',
-            defaultSpriteKey: 'b1s_door_x',
-            badgeCorner: 'B1 격벽',
+            defaultVariantId: 'b1_door_x',
+            defaultSpriteKey: 'b1_door_x',
+            badgeCorner: 'Blender 4x · B1 격벽',
             variants: [
-              { id: 'b1s_door_x', label: '방폭문(X)', fullLabel: '방폭문 · 가로 경계 (X축)', key: 'b1s_door_x' },
-              { id: 'b1s_door_y', label: '방폭문(Y)', fullLabel: '방폭문 · 세로 경계 (Y축)', key: 'b1s_door_y' },
-              { id: 'b1s_wall_x', label: '격벽(X)', fullLabel: '콘크리트 격벽 · 가로 경계 (X축)', key: 'b1s_wall_x' },
-              { id: 'b1s_wall_y', label: '격벽(Y)', fullLabel: '콘크리트 격벽 · 세로 경계 (Y축)', key: 'b1s_wall_y' }
+              { id: 'b1_door_x', label: '방폭문(X)', fullLabel: '방폭문 · 가로 경계 (X축 · Blender 4x)', key: 'b1_door_x' },
+              { id: 'b1_door_y', label: '방폭문(Y)', fullLabel: '방폭문 · 세로 경계 (Y축 · Blender 4x)', key: 'b1_door_y' },
+              { id: 'b1_wall_x', label: '격벽(X)', fullLabel: '콘크리트 격벽 · 가로 경계 (X축 · Blender 4x)', key: 'b1_wall_x' },
+              { id: 'b1_wall_y', label: '격벽(Y)', fullLabel: '콘크리트 격벽 · 세로 경계 (Y축 · Blender 4x)', key: 'b1_wall_y' }
             ],
-            desc: '지하 전용 구역과 복도 경계에 자동 생성되는 콘크리트 격벽과 강철 이중 방폭문 (앰버 경고 스트라이프 · X/Y축 경계).',
+            desc: '지하 전용 구역과 복도 경계에 자동 생성되는 프리캐스트 콘크리트 격벽(Form-tie 4홀)과 리벳 강철 이중 방폭문 (단차 맞물림 문짝 · 해저드 상인방 · 케이지 앰버 비콘 · X/Y축).',
             badges: [{ text: 'X·Y 경계 4종', cls: '' }, { text: '통로 연결', cls: '' }]
           },
           {

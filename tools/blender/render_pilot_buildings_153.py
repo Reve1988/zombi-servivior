@@ -40,6 +40,7 @@ import wall_builder_153  # noqa: E402
 import gate_trap_builder_153  # noqa: E402
 import wall_mount_builder_153  # noqa: E402
 import b1_elevator_builder_153  # noqa: E402
+import b1_door_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -1140,10 +1141,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1276,7 +1277,11 @@ def main():
         print("[PilotBldg] Rendering b1_elevator...", flush=True)
         manifest["b1_elevator"] = b1_elevator_builder_153.render_b1_elevator(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
-    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator")
+    if only_mode == "b1_door":
+        print("[PilotBldg] Rendering b1_door & b1_wall (8 sprites)...", flush=True)
+        manifest.update(b1_door_builder_153.render_b1_doors_and_walls(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         print("[PilotBldg] Rendering wall Lv.2 (16 masks)...", flush=True)
         manifest.update(wall_builder_153.render_wall_level_masks(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
@@ -1375,6 +1380,7 @@ def main():
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
+        manifest.update(b1_door_builder_153.render_b1_doors_and_walls(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
     js_out = (
         "window.ZS = window.ZS || {};\n"

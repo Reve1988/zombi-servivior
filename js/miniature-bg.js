@@ -214,7 +214,7 @@ ZS.MiniatureBg = (function () {
         registerRec(bldgRecs, k, BLDG_MANIFEST[k].src, BLDG_MANIFEST[k], 'building');
       }
       // Eagerly warm ONLY starter Lv.1 assets (~28 sprites); remaining 370+ variants load lazily on demand
-      ['hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns', 'b1_elevator'].forEach((k) => {
+      ['hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns', 'b1_elevator', 'b1_edge_door_x', 'b1_edge_door_y', 'b1_edge_wall_x', 'b1_edge_wall_y'].forEach((k) => {
         if (bldgRecs[k]) ensureRec(bldgRecs[k]);
       });
       for (let m = 0; m < 16; m++) {
@@ -610,6 +610,24 @@ ZS.MiniatureBg = (function () {
     return drawTileSprite(ctx, bldgRecs, 'b1_elevator', tx, ty, zScale, 0);
   }
 
+  function tryDrawB1PartitionEdge(ctx, axis, gx, gy, hasDoor, zScale) {
+    preload();
+    if (!isBuildingsEnabled()) return false;
+    const key = hasDoor
+      ? (axis === 'x' ? 'b1_edge_door_x' : 'b1_edge_door_y')
+      : (axis === 'x' ? 'b1_edge_wall_x' : 'b1_edge_wall_y');
+    const rec = bldgRecs[key];
+    if (!rec) return false;
+    const drawable = rec.bmp || rec.img;
+    if (!rec.ready || !drawable) {
+      ensureRec(rec);
+      return false;
+    }
+    const p = ZS.Iso.gridToScreen(axis === 'x' ? gx + 0.5 : gx, axis === 'x' ? gy : gy + 0.5, 0);
+    ctx.drawImage(drawable, p.x - rec.originX * zScale, p.y - rec.originY * zScale, rec.logW * zScale, rec.logH * zScale);
+    return true;
+  }
+
   const WALK_CYCLE = [0, 1, 2, 1];
 
   function getMountedSpriteKey(unit, wallLv) {
@@ -834,6 +852,7 @@ ZS.MiniatureBg = (function () {
     getItemThumbnailUrl,
     tryDrawStructure,
     tryDrawB1Elevator,
+    tryDrawB1PartitionEdge,
     tryDrawMountedUnit,
     tryDrawZombie,
     tryDrawDyingZombie,

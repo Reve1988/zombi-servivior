@@ -2806,5 +2806,61 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 108,
     "originX": 70,
     "originY": 66
+  },
+  "b1_door_x": {
+    "src": "assets/miniature/pilot153/buildings/b1_door_x.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
+  },
+  "b1_door_y": {
+    "src": "assets/miniature/pilot153/buildings/b1_door_y.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
+  },
+  "b1_wall_x": {
+    "src": "assets/miniature/pilot153/buildings/b1_wall_x.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
+  },
+  "b1_wall_y": {
+    "src": "assets/miniature/pilot153/buildings/b1_wall_y.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
+  },
+  "b1_edge_door_x": {
+    "src": "assets/miniature/pilot153/buildings/b1_edge_door_x.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
+  },
+  "b1_edge_door_y": {
+    "src": "assets/miniature/pilot153/buildings/b1_edge_door_y.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
+  },
+  "b1_edge_wall_x": {
+    "src": "assets/miniature/pilot153/buildings/b1_edge_wall_x.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
+  },
+  "b1_edge_wall_y": {
+    "src": "assets/miniature/pilot153/buildings/b1_edge_wall_y.webp",
+    "logW": 128,
+    "logH": 106,
+    "originX": 64,
+    "originY": 62
   }
 };
