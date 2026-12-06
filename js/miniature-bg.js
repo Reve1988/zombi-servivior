@@ -213,8 +213,14 @@ ZS.MiniatureBg = (function () {
         const k = bKeys[i];
         registerRec(bldgRecs, k, BLDG_MANIFEST[k].src, BLDG_MANIFEST[k], 'building');
       }
-      // Eagerly warm ONLY starter Lv.1 assets (~28 sprites); remaining 370+ variants load lazily on demand
-      ['hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns', 'b1_elevator', 'b1_edge_door_x', 'b1_edge_door_y', 'b1_edge_wall_x', 'b1_edge_wall_y'].forEach((k) => {
+      // Eagerly warm ONLY starter Lv.1 assets (~33 sprites); remaining 370+ variants load lazily on demand
+      [
+        'hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns',
+        'b1_elevator', 'b1_edge_door_x', 'b1_edge_door_y', 'b1_edge_wall_x', 'b1_edge_wall_y',
+        'b1_tile_rock_t1', 'b1_tile_rock_t2',
+        'b1_tile_rock_t3', 'b1_tile_rock_t3_v1', 'b1_tile_rock_t3_v2', 'b1_tile_rock_t3_v3',
+        'b1_tile_bedrock', 'b1_tile_dug_dirt'
+      ].forEach((k) => {
         if (bldgRecs[k]) ensureRec(bldgRecs[k]);
       });
       for (let m = 0; m < 16; m++) {
@@ -278,6 +284,27 @@ ZS.MiniatureBg = (function () {
     if (isSil || !isEnabled()) return 'off';
     const r = isNight ? recs.bg_night : recs.bg_day;
     return `bg_${isNight ? 1 : 0}_${r && r.ready ? 1 : 0}_${backdropVersion}`;
+  }
+
+  function getB1StateKey(isSil) {
+    preload();
+    if (isSil || !isBuildingsEnabled()) return 'off';
+    const keys = [
+      'b1_tile_dug_dirt',
+      'b1_tile_rock_t1',
+      'b1_tile_rock_t2',
+      'b1_tile_rock_t3',
+      'b1_tile_rock_t3_v1',
+      'b1_tile_rock_t3_v2',
+      'b1_tile_rock_t3_v3',
+      'b1_tile_bedrock'
+    ];
+    let mask = 0;
+    for (let i = 0; i < keys.length; i++) {
+      const r = bldgRecs[keys[i]];
+      if (r && r.ready) mask |= (1 << i);
+    }
+    return 'b1_' + mask;
   }
 
   function getIslandImage() {
@@ -628,6 +655,29 @@ ZS.MiniatureBg = (function () {
     return true;
   }
 
+  function tryDrawB1DugDirtTile(ctx, tx, ty, zScale) {
+    preload();
+    if (!isBuildingsEnabled()) return false;
+    return drawTileSprite(ctx, bldgRecs, 'b1_tile_dug_dirt', tx, ty, zScale, 0);
+  }
+
+  function tryDrawB1RockTile(ctx, tx, ty, cell, zScale) {
+    preload();
+    if (!isBuildingsEnabled() || !cell) return false;
+    let key;
+    if (cell.bedrock) {
+      key = 'b1_tile_bedrock';
+    } else if (cell.rockTier === 1) {
+      key = 'b1_tile_rock_t1';
+    } else if (cell.rockTier === 2) {
+      key = 'b1_tile_rock_t2';
+    } else {
+      const v = (tx * 7 + ty * 13) & 3;
+      key = v === 0 ? 'b1_tile_rock_t3' : 'b1_tile_rock_t3_v' + v;
+    }
+    return drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, 0);
+  }
+
   const WALK_CYCLE = [0, 1, 2, 1];
 
   function getMountedSpriteKey(unit, wallLv) {
@@ -842,6 +892,7 @@ ZS.MiniatureBg = (function () {
     getStats,
     getStateKey,
     getBackdropStateKey,
+    getB1StateKey,
     getIslandImage,
     getBackdropImage,
     tryDrawFloorTile,
@@ -853,6 +904,8 @@ ZS.MiniatureBg = (function () {
     tryDrawStructure,
     tryDrawB1Elevator,
     tryDrawB1PartitionEdge,
+    tryDrawB1DugDirtTile,
+    tryDrawB1RockTile,
     tryDrawMountedUnit,
     tryDrawZombie,
     tryDrawDyingZombie,

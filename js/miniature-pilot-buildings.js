@@ -2862,5 +2862,96 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 106,
     "originX": 64,
     "originY": 62
+  },
+  "b1_dig_rock_t1": {
+    "src": "assets/miniature/pilot153/buildings/b1_dig_rock_t1.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_dig_rock_t2": {
+    "src": "assets/miniature/pilot153/buildings/b1_dig_rock_t2.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_dig_rock_t3": {
+    "src": "assets/miniature/pilot153/buildings/b1_dig_rock_t3.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_dig_bedrock": {
+    "src": "assets/miniature/pilot153/buildings/b1_dig_bedrock.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_dig_dug_dirt": {
+    "src": "assets/miniature/pilot153/buildings/b1_dig_dug_dirt.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_rock_t1": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_rock_t1.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_rock_t2": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_rock_t2.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_rock_t3": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_rock_t3.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_bedrock": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_bedrock.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_dug_dirt": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_dug_dirt.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_rock_t3_v1": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_rock_t3_v1.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_rock_t3_v2": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_rock_t3_v2.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
+  },
+  "b1_tile_rock_t3_v3": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_rock_t3_v3.webp",
+    "logW": 136,
+    "logH": 108,
+    "originX": 68,
+    "originY": 66
   }
 };

@@ -77,7 +77,7 @@ window.ZS = window.ZS || {};
     Iso.drawVoxelBox(ctx, 0, 0, -5, B1_SIZE, B1_SIZE, 5, { base: '#3B424E', noTop: true });
   }
 
-  function drawB1TileFloor(ctx, ug, x, y, cell, B1_SIZE, isSil, zScale) {
+  function drawB1TileFloor(ctx, ug, x, y, cell, B1_SIZE, isSil, zScale, proceduralOnly) {
     const Iso = ZS.Iso;
     if (!cell.excavated) {
       const base = isSil ? '#8F98A3' : cell.bedrock ? '#1C2129' : '#262C35';
@@ -233,6 +233,9 @@ window.ZS = window.ZS || {};
     }
 
     // Rough excavated dirt / earthen corridor floor
+    if (!isSil && !proceduralOnly && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1DugDirtTile && ZS.MiniatureBg.tryDrawB1DugDirtTile(ctx, x, y, zScale)) {
+      return;
+    }
     const checker = (x + y) % 2 === 0;
     const dirtRaw = isSil ? '#C2C9D2' : checker ? '#5D4B3B' : '#564536';
     const jitter = 1 + ((cell.dirtSeed || 0.5) - 0.5) * 0.05;
@@ -266,15 +269,21 @@ window.ZS = window.ZS || {};
     const worldH = Math.ceil(worldMaxY - worldMinY);
     const bakeScale = Math.min(3.0, Math.max(2.0, dpr * 1.25), 6144 / Math.max(1, worldW));
 
+    const miniKey = (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.getB1StateKey)
+      ? ZS.MiniatureBg.getB1StateKey(isSil)
+      : 'off';
+
     const dirty =
       b1TerrainCache.rev !== ug.rev ||
       b1TerrainCache.isSil !== isSil ||
+      b1TerrainCache.miniKey !== miniKey ||
       b1TerrainCache.bakeScale !== bakeScale;
 
     if (!dirty) return b1TerrainCache;
 
     b1TerrainCache.rev = ug.rev;
     b1TerrainCache.isSil = isSil;
+    b1TerrainCache.miniKey = miniKey;
     b1TerrainCache.bakeScale = bakeScale;
     b1TerrainCache.worldMinX = worldMinX;
     b1TerrainCache.worldMinY = worldMinY;
@@ -430,9 +439,38 @@ window.ZS = window.ZS || {};
     }
   }
 
-  function drawB1RockBlock(ctx, ug, tx, ty, cell, B1_SIZE, isSil, zScale) {
+  function drawB1RockBlock(ctx, ug, tx, ty, cell, B1_SIZE, isSil, zScale, proceduralOnly) {
     const Iso = ZS.Iso;
     const hRock = cell.bedrock ? 13 : ((ZS.DATA && ZS.DATA.B1_ROCK_Z) || 11);
+
+    if (!isSil && !proceduralOnly && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1RockTile && ZS.MiniatureBg.tryDrawB1RockTile(ctx, tx, ty, cell, zScale)) {
+      // Preserve room/corridor precast concrete interior cladding & perimeter coping on adjacent excavated room edges
+      const southCell = ty + 1 < B1_SIZE ? ug.grid[ty + 1][tx] : null;
+      if (southCell && southCell.excavated && (southCell.roomId != null || southCell.permanentCorridor || southCell.corridor)) {
+        drawB1RockFaceWall(ctx, 'south', tx, ty, hRock, southCell, ug, isSil, zScale);
+      }
+      const eastCell = tx + 1 < B1_SIZE ? ug.grid[ty][tx + 1] : null;
+      if (eastCell && eastCell.excavated && (eastCell.roomId != null || eastCell.permanentCorridor || eastCell.corridor)) {
+        drawB1RockFaceWall(ctx, 'east', tx, ty, hRock, eastCell, ug, isSil, zScale);
+      }
+      const northCell = ty - 1 >= 0 ? ug.grid[ty - 1][tx] : null;
+      if (northCell && northCell.excavated) {
+        if (northCell.roomId != null) {
+          Iso.drawVoxelBox(ctx, tx, ty, hRock, 1.0, 0.11, 1.8, { base: '#8B96A4' });
+        } else if (northCell.permanentCorridor || northCell.corridor) {
+          Iso.drawVoxelBox(ctx, tx, ty, hRock, 1.0, 0.11, 1.8, { base: '#7A8694' });
+        }
+      }
+      const westCell = tx - 1 >= 0 ? ug.grid[ty][tx - 1] : null;
+      if (westCell && westCell.excavated) {
+        if (westCell.roomId != null) {
+          Iso.drawVoxelBox(ctx, tx, ty, hRock, 0.11, 1.0, 1.8, { base: '#8B96A4' });
+        } else if (westCell.permanentCorridor || westCell.corridor) {
+          Iso.drawVoxelBox(ctx, tx, ty, hRock, 0.11, 1.0, 1.8, { base: '#7A8694' });
+        }
+      }
+      return;
+    }
 
     let baseCol;
     let capCol;
@@ -2025,6 +2063,12 @@ window.ZS = window.ZS || {};
   }
 
   function renderB1ToolThumbnail(toolId, sizePx) {
+    const bldg = ZS.MINIATURE_PILOT_BUILDINGS;
+    if (bldg) {
+      if (toolId === 'b1_dig' && bldg.b1_dig_rock_t2 && bldg.b1_dig_rock_t2.src) return bldg.b1_dig_rock_t2.src;
+      if (toolId === 'b1_door' && bldg.b1_door_x && bldg.b1_door_x.src) return bldg.b1_door_x.src;
+      if (toolId === 'b1_unzone' && bldg.b1_dig_dug_dirt && bldg.b1_dig_dug_dirt.src) return bldg.b1_dig_dug_dirt.src;
+    }
     const sz = Math.max(24, Math.round(sizePx || 88));
     const key = `${toolId}@${sz}`;
     const cached = _thumbCacheB1.get(key);
@@ -2291,7 +2335,7 @@ window.ZS = window.ZS || {};
         drawB1DioramaSlab(ctx, B1_SIZE, false);
         for (let y = 0; y < B1_SIZE; y++) {
           for (let x = 0; x < B1_SIZE; x++) {
-            drawB1TileFloor(ctx, ug, x, y, ug.grid[y][x], B1_SIZE, false, 1.0);
+            drawB1TileFloor(ctx, ug, x, y, ug.grid[y][x], B1_SIZE, false, 1.0, true);
           }
         }
         for (let dSum = 0; dSum <= (B1_SIZE - 1) * 2; dSum++) {
@@ -2302,7 +2346,7 @@ window.ZS = window.ZS || {};
             const cell = ug.grid[ty][tx];
             if (!cell) continue;
             if (!cell.excavated) {
-              drawB1RockBlock(ctx, ug, tx, ty, cell, B1_SIZE, false, 1.0);
+              drawB1RockBlock(ctx, ug, tx, ty, cell, B1_SIZE, false, 1.0, true);
               continue;
             }
             const cellSpace = getB1SpaceKey(cell);
@@ -2359,7 +2403,7 @@ window.ZS = window.ZS || {};
             grid: [[cell]],
             rooms: { 1: { id: 1, role: def.requiredRole, connected: true } }
           };
-          drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0);
+          drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0, true);
         } else {
           const cell = { excavated: true, corridor: true };
           const mockUg = {
@@ -2367,7 +2411,7 @@ window.ZS = window.ZS || {};
             corridorConnected: [1],
             rooms: {}
           };
-          drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0);
+          drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0, true);
         }
         const painter = makeB1WorldPainter(ctx, 0, 0, 0.6, false, 0.45, {
           rot,
@@ -2378,12 +2422,12 @@ window.ZS = window.ZS || {};
       } else if (specKey === 'b1s_elevator') {
         const cell = { excavated: true, elevator: true };
         const mockUg = { grid: [[cell]], rooms: {} };
-        drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0);
+        drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0, true);
         drawB1ElevatorCore(ctx, 0, 0, 0.45, false, 1.0, true);
       } else if (specKey === 'b1s_dug_dirt') {
         const cell = { excavated: true, dirtSeed: 0.55 };
         const mockUg = { grid: [[cell]], rooms: {} };
-        drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0);
+        drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0, true);
       } else if (
         specKey === 'b1s_rock_t1' ||
         specKey === 'b1s_rock_t2' ||
@@ -2403,7 +2447,7 @@ window.ZS = window.ZS || {};
           ],
           rooms: {}
         };
-        drawB1RockBlock(ctx, mockUg, 0, 0, cell, 2, false, 1.0);
+        drawB1RockBlock(ctx, mockUg, 0, 0, cell, 2, false, 1.0, true);
       } else if (
         specKey === 'b1s_door_x' ||
         specKey === 'b1s_door_y' ||
