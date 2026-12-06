@@ -46,7 +46,7 @@ window.ZS = window.ZS || {};
         btn.setAttribute('data-b1-cat', cat.id);
         btn.setAttribute('role', 'tab');
         btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        btn.innerHTML = `${ozIcon(cat.iconId || 'b1-ops', 16, isActive ? 'icon-ap' : '')}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
+        btn.innerHTML = `${ozIcon(cat.iconId || 'b1-ops', 14, isActive ? 'icon-ap' : '')}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
         btn.setAttribute('aria-label', cat.label);
         btn.addEventListener('click', () => {
           uiState.activeB1Category = cat.id;
@@ -71,7 +71,7 @@ window.ZS = window.ZS || {};
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
       const iconId = cat.iconId || getCategoryIconId(cat.id);
-      btn.innerHTML = `${ozIcon(iconId, 16)}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
+      btn.innerHTML = `${ozIcon(iconId, 14)}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
       btn.setAttribute('aria-label', cat.label);
       btn.addEventListener('click', () => {
         uiState.activeCategory = cat.id;
