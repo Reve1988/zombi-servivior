@@ -351,8 +351,8 @@ window.ZS = window.ZS || {};
     wrap.classList.toggle('is-on', on);
     wrap.classList.toggle('is-off', !on);
     wrap.title = on
-      ? '웨이브 1~4 튜토리얼 가이드 포함 (체크 해제 시 자유 진행)'
-      : '튜토리얼 없이 바로 시작 (체크 시 웨이브 1~4 가이드 활성)';
+      ? '웨이브 1~5 튜토리얼 가이드 포함 (체크 해제 시 자유 진행)'
+      : '튜토리얼 없이 바로 시작 (체크 시 웨이브 1~5 가이드 활성)';
   }
 
   function openDivisionModal() {
@@ -718,17 +718,20 @@ window.ZS = window.ZS || {};
       if (!def) return;
       if (isDrag && def.layer !== 'floor' && def.subType !== 'wall') return;
       const tc = U.getTutorialCanvasConstraint && U.getTutorialCanvasConstraint();
-      if (tc && tc.mode === 'build_dest' && uiState.selectedItemId === tc.itemId && (tx !== tc.tx || ty !== tc.ty)) {
-        if (!isDrag) {
-          ZS.Audio.playError();
-          U.showWaveBanner('튜토리얼 위치 안내', tc.hint, 'warn');
+      if (tc && tc.mode === 'build_dest' && uiState.selectedItemId === tc.itemId) {
+        const buildDestOk = tc.allowAnyInSet ? tc.allowAnyInSet(tx, ty) : (tx === tc.tx && ty === tc.ty);
+        if (!buildDestOk) {
+          if (!isDrag) {
+            ZS.Audio.playError();
+            U.showWaveBanner('튜토리얼 위치 안내', tc.hint, 'warn');
+          }
+          return;
         }
-        return;
       }
       if (ZS.Game.placeItem(uiState.selectedItemId, tx, ty)) {
-        if (tc && tc.mode === 'build_dest' && U.setToolMode) {
+        if (tc && tc.mode === 'build_dest' && !tc.keepBuildMode && U.setToolMode) {
           U.setToolMode('inspect');
-        } else if (st.wave <= 4 && (uiState.selectedItemId === 'field_tent' || uiState.selectedItemId === 'research_lab' || uiState.selectedItemId === 'shotgun_post' || uiState.selectedItemId === 'rifle_bunker' || uiState.selectedItemId === 'sniper_tower' || uiState.selectedItemId === 'supply_workshop') && U.setToolMode) {
+        } else if ((!tc || tc.mode !== 'build_dest') && st.wave <= 4 && (uiState.selectedItemId === 'field_tent' || uiState.selectedItemId === 'research_lab' || uiState.selectedItemId === 'shotgun_post' || uiState.selectedItemId === 'rifle_bunker' || uiState.selectedItemId === 'sniper_tower' || uiState.selectedItemId === 'supply_workshop') && U.setToolMode) {
           U.setToolMode('inspect');
         }
         if (U.onTutorialStateChanged) U.onTutorialStateChanged();
@@ -744,6 +747,15 @@ window.ZS = window.ZS || {};
     if (uiState.mode === 'move') {
       if (isDrag) return;
       if (!uiState.movingSource) {
+        const tcSrc = U.getTutorialCanvasConstraint && U.getTutorialCanvasConstraint();
+        if (tcSrc && tcSrc.mode === 'move_src') {
+          const srcOk = tcSrc.allowAnyInSet ? tcSrc.allowAnyInSet(tx, ty) : (tx === tcSrc.tx && ty === tcSrc.ty);
+          if (!srcOk) {
+            ZS.Audio.playError();
+            U.showWaveBanner('튜토리얼 이동 안내', tcSrc.hint, 'warn');
+            return;
+          }
+        }
         const src = st.structGrid[ty] && st.structGrid[ty][tx];
         if (src && src.id !== 'command_hq') {
           const srcUnit = src.mounted || src;
@@ -776,9 +788,10 @@ window.ZS = window.ZS || {};
           if (ZS.Game.moveStructure(uiState.movingSource.tx, uiState.movingSource.ty, tx, ty)) {
             uiState.movingSource = null;
             if (U.onBriefingMoveCompleted) U.onBriefingMoveCompleted();
-            if (tc && tc.mode === 'move_dest' && U.setToolMode) {
+            if (tc && tc.mode === 'move_dest' && !tc.keepMoveMode && U.setToolMode) {
               U.setToolMode('inspect');
             }
+            if (U.onTutorialStateChanged) U.onTutorialStateChanged();
           }
         }
       }

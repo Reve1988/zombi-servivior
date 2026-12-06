@@ -575,7 +575,7 @@ ZS.DATA = (function () {
       basePowerCap: 70,
       baseDayCharge: 32,
       basePopCap: 9,
-      baseRpPerScientist: 0.85,
+      baseRpPerScientist: 0.8,
       baseFoodRation: 0,
       baseAmmoSupply: 14,
       baseRocketSupply: 0,
@@ -2410,7 +2410,7 @@ ZS.DATA = (function () {
       isTutorial: true,
       tutorialWave: 3,
       eyebrow: 'WAVE 03 · 튜토리얼',
-      title: '막사 · 연구소 증설',
+      title: '막사 · 연구소 · 연구원 배치',
       summary: '',
       changes: [
         {
@@ -2434,10 +2434,22 @@ ZS.DATA = (function () {
           badge: '2단계',
           title: '연구소 건설',
           steps: [
-            { icon: 'res-rp', text: '연구소 선택' },
+            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구소 선택' },
             { icon: 'stat-check', text: '방벽 안쪽 빈 땅' }
           ],
           target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
+        },
+        {
+          id: 'w3_pop_assign',
+          scenario: 'w3_pop_assign',
+          icon: 'res-agent',
+          iconCls: 'icon-rp',
+          badge: '3단계',
+          title: '인구 배치 (연구 4)',
+          chips: [
+            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 4명 배치' }
+          ],
+          target: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }
         }
       ],
       actions: []
@@ -2447,7 +2459,7 @@ ZS.DATA = (function () {
       isTutorial: true,
       tutorialWave: 4,
       eyebrow: 'WAVE 04 · 튜토리얼',
-      title: '감시탑 · 보급소 해금 및 건설',
+      title: '감시탑 · 보급소 · 인원 배치',
       summary: '',
       changes: [
         {
@@ -2511,6 +2523,57 @@ ZS.DATA = (function () {
             { icon: 'stat-check', text: '본부 왼쪽' }
           ],
           target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
+        },
+        {
+          id: 'w4_pop_assign',
+          scenario: 'w4_pop_assign',
+          icon: 'res-agent',
+          iconCls: 'icon-coin',
+          badge: '6단계',
+          title: '인구 배치 (전투 5 · 생산 3)',
+          chips: [
+            { icon: 'cat-defense', iconCls: 'icon-coin', text: '전투 5' },
+            { icon: 'act-repair', iconCls: 'icon-ap', text: '생산 3' }
+          ],
+          target: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }
+        }
+      ],
+      actions: []
+    },
+    5: {
+      wave: 5,
+      isTutorial: true,
+      tutorialWave: 5,
+      eyebrow: 'WAVE 05 · 튜토리얼',
+      title: '우하단 철조망 1줄 확장 이동',
+      summary: '',
+      changes: [
+        {
+          id: 'w5_shift_fence',
+          scenario: 'w5_shift_fence',
+          icon: 'tool-move',
+          iconCls: 'icon-coin',
+          badge: '1단계',
+          title: '철조망 · 게이트 우하단 1줄 이동',
+          steps: [
+            { icon: 'tool-move', text: '무료 이동 [M]' },
+            { icon: 'stat-check', text: '철조망 선택' },
+            { icon: 'stat-check', text: '우하단 1칸 이동' }
+          ],
+          target: { selector: '#tool-move', label: '1) 무료 이동 [M] 클릭', side: 'top' }
+        },
+        {
+          id: 'w5_seal_fence_gaps',
+          scenario: 'w5_seal_fence_gaps',
+          icon: 'cat-defense',
+          iconCls: 'icon-heal',
+          badge: '2단계',
+          title: '양옆 빈 틈 철조망 연결',
+          steps: [
+            { icon: 'cat-defense', text: '방벽 선택' },
+            { icon: 'stat-check', text: '양옆 빈 틈 2칸' }
+          ],
+          target: { selector: '#category-tabs [data-cat="defense"]', label: '방어 탭 클릭', side: 'top' }
         }
       ],
       actions: []

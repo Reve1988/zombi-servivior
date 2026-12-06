@@ -960,7 +960,7 @@ window.ZS = window.ZS || {};
     let turnedAway = 0;
     let recruitWaiting = false;
 
-    if (clearedWave === 1 || clearedWave === 2 || clearedWave === 3) {
+    if (clearedWave >= 1 && clearedWave <= 4) {
       const forcedAdd = 2;
       incomingAgents = forcedAdd;
       arrivedAgent = forcedAdd;

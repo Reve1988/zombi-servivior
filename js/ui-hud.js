@@ -758,6 +758,40 @@ window.ZS = window.ZS || {};
     return count;
   }
 
+  function getW5FenceShiftStatus(st) {
+    const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
+    const srcX = HQ.x + 2;
+    const dstX = HQ.x + 3;
+    const unshifted = [];
+    let shiftedCount = 0;
+    for (let y = HQ.y - 2; y <= HQ.y + 2; y++) {
+      const srcCell = st && st.structGrid && st.structGrid[y] && st.structGrid[y][srcX];
+      const dstCell = st && st.structGrid && st.structGrid[y] && st.structGrid[y][dstX];
+      if (srcCell && (srcCell.id === 'barricade_wall' || srcCell.id === 'tactical_gate') && !dstCell) {
+        unshifted.push({ fromX: srcX, fromY: y, toX: dstX, toY: y, id: srcCell.id });
+      }
+      if (dstCell) shiftedCount += 1;
+    }
+    const gapCoords = [
+      [srcX, HQ.y - 2],
+      [srcX, HQ.y + 2],
+      [dstX, HQ.y - 2],
+      [dstX, HQ.y - 1],
+      [dstX, HQ.y],
+      [dstX, HQ.y + 1],
+      [dstX, HQ.y + 2]
+    ];
+    const gaps = [];
+    for (let i = 0; i < gapCoords.length; i++) {
+      const gx = gapCoords[i][0];
+      const gy = gapCoords[i][1];
+      if (!(st && st.structGrid && st.structGrid[gy] && st.structGrid[gy][gx])) {
+        gaps.push({ tx: gx, ty: gy });
+      }
+    }
+    return { unshifted, shiftedCount, gaps };
+  }
+
   function findTutorialEmptyTile(st, itemId) {
     if (!st || !st.structGrid || !ZS.DATA) return null;
     const HQ = ZS.DATA.HQ_POS || { x: 13, y: 13 };
@@ -819,6 +853,15 @@ window.ZS = window.ZS || {};
     if (b && b.tutorialWave === 2 && !activeBriefingState.completedSteps.has(3)) {
       return { mode: 'combat_min', targetCombat: 4 };
     }
+    if (b && b.tutorialWave === 3 && !activeBriefingState.completedSteps.has(2)) {
+      const targetResearch = Math.min((st.jobCaps && st.jobCaps.research) || 4, 4);
+      return { mode: 'research_min', targetResearch };
+    }
+    if (b && b.tutorialWave === 4 && !activeBriefingState.completedSteps.has(5)) {
+      const targetCombat = Math.min((st.jobCaps && st.jobCaps.combat) || 5, 5);
+      const targetProd = Math.min((st.jobCaps && st.jobCaps.prod) || 4, 3);
+      return { mode: 'w4_split', targetCombat, targetProd };
+    }
     return null;
   }
 
@@ -854,6 +897,21 @@ window.ZS = window.ZS || {};
           <span class="pop-tut-title">${ozIcon('cat-defense', 15, 'icon-coin')}<span>튜토리얼 전투 배치</span></span>
           <div class="pop-tut-chips">
             <span class="pop-tut-chip${met ? ' is-met' : ''}">${ozIcon('cat-defense', 14, 'icon-coin')}<span>전투 ${cCur}/${goal.targetCombat}</span></span>
+          </div>
+        </div>
+      `;
+    }
+    if (goal.mode === 'w4_split') {
+      const cCur = jobs.combat || 0;
+      const pCur = jobs.prod || 0;
+      const cMet = cCur >= goal.targetCombat;
+      const pMet = pCur >= goal.targetProd;
+      return `
+        <div class="pop-tut-bar">
+          <span class="pop-tut-title">${ozIcon('res-agent', 15, 'icon-coin')}<span>튜토리얼 인원 배치</span></span>
+          <div class="pop-tut-chips">
+            <span class="pop-tut-chip${cMet ? ' is-met' : ''}">${ozIcon('cat-defense', 14, 'icon-coin')}<span>전투 ${cCur}/${goal.targetCombat}</span></span>
+            <span class="pop-tut-chip${pMet ? ' is-met' : ''}">${ozIcon('act-repair', 14, 'icon-ap')}<span>생산 ${pCur}/${goal.targetProd}</span></span>
           </div>
         </div>
       `;
@@ -926,6 +984,10 @@ window.ZS = window.ZS || {};
         if (!activeBriefingState.completedSteps.has(1)) {
           return '먼저 연구소를 건설하세요.';
         }
+        const targetR = Math.min((st.jobCaps && st.jobCaps.research) || 4, 4);
+        if ((jobs.research || 0) < targetR) {
+          return `인구 배치 [P]에서 연구요원을 ${targetR}명으로 배치해야 전투를 시작할 수 있습니다. (현재 ${jobs.research || 0}/${targetR})`;
+        }
       }
     }
 
@@ -946,6 +1008,21 @@ window.ZS = window.ZS || {};
         }
         if (!activeBriefingState.completedSteps.has(4)) {
           return '먼저 본부 왼쪽에 보급소를 건설하세요.';
+        }
+        if ((jobs.combat || 0) < 5 || (jobs.prod || 0) < 3) {
+          return `인구 배치 [P]에서 전투 5명 · 생산 3명 이상으로 배치해야 전투를 시작할 수 있습니다. (현재 전투 ${jobs.combat || 0}/5 · 생산 ${jobs.prod || 0}/3)`;
+        }
+      }
+    }
+
+    if ((st.wave || 1) === 5) {
+      const b = activeBriefingState.briefing;
+      if (b && b.tutorialWave === 5 && isWaveBriefingPanelOpen()) {
+        if (!activeBriefingState.completedSteps.has(0)) {
+          return '먼저 무료 이동 [M]으로 우하단 철조망·게이트 1줄을 우하단으로 한 칸씩 옮기세요.';
+        }
+        if (!activeBriefingState.completedSteps.has(1)) {
+          return '양옆에 벌어진 철조망 빈 틈 2칸을 방벽으로 연결하세요.';
         }
       }
     }
@@ -979,6 +1056,46 @@ window.ZS = window.ZS || {};
     if (b.tutorialWave === 4 && idx === 4 && uiState.mode === 'build' && uiState.selectedItemId === 'supply_workshop') {
       if (ZS.Game && ZS.Game.canPlaceItem && ZS.Game.canPlaceItem('supply_workshop', HQ.x - 1, HQ.y + 1).ok) {
         return { mode: 'build_dest', itemId: 'supply_workshop', tx: HQ.x - 1, ty: HQ.y + 1, hint: '가이드 위치(본부 왼쪽)를 클릭해 보급소를 건설하세요.' };
+      }
+    }
+    if (b.tutorialWave === 5) {
+      if (idx === 0 && uiState.mode === 'move') {
+        const fStatus = getW5FenceShiftStatus(st);
+        if (!uiState.movingSource && fStatus.unshifted.length > 0) {
+          return {
+            mode: 'move_src',
+            tx: fStatus.unshifted[0].fromX,
+            ty: fStatus.unshifted[0].fromY,
+            allowAnyInSet: (x, y) => fStatus.unshifted.some((u) => u.fromX === x && u.fromY === y),
+            hint: '우하단 철조망·게이트 줄의 시설을 클릭해 선택하세요.'
+          };
+        }
+        if (uiState.movingSource) {
+          const match = fStatus.unshifted.find((u) => u.fromX === uiState.movingSource.tx && u.fromY === uiState.movingSource.ty);
+          if (match) {
+            return {
+              mode: 'move_dest',
+              tx: match.toX,
+              ty: match.toY,
+              keepMoveMode: fStatus.unshifted.length > 1,
+              hint: '선택한 시설의 바로 우하단 옆 칸을 클릭해 이동하세요.'
+            };
+          }
+        }
+      }
+      if (idx === 1 && uiState.mode === 'build' && uiState.selectedItemId === 'barricade_wall') {
+        const fStatus = getW5FenceShiftStatus(st);
+        if (fStatus.gaps.length > 0) {
+          return {
+            mode: 'build_dest',
+            itemId: 'barricade_wall',
+            tx: fStatus.gaps[0].tx,
+            ty: fStatus.gaps[0].ty,
+            allowAnyInSet: (x, y) => fStatus.gaps.some((g) => g.tx === x && g.ty === y),
+            keepBuildMode: fStatus.gaps.length > 1,
+            hint: '벌어진 양옆 철조망 빈 틈을 클릭해 연결하세요.'
+          };
+        }
       }
     }
     return null;
@@ -1021,8 +1138,10 @@ window.ZS = window.ZS || {};
       if (hasBunker && (jobs.combat || 0) >= 4) done.add(3);
     } else if (b.tutorialWave === 3) {
       const labOk = countStructuresById(st, 'research_lab') >= (base.labs || 0) + 1;
+      const targetR = Math.min((st.jobCaps && st.jobCaps.research) || 4, 4);
       if (countStructuresById(st, 'field_tent') >= (base.fieldTents || 0) + 1) done.add(0);
       if (labOk) done.add(1);
+      if (labOk && (jobs.research || 0) >= targetR) done.add(2);
     } else if (b.tutorialWave === 4) {
       const hasSniperTech = !!(ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel('inf_sniper') > 0);
       const hasWorkshopTech = !!(ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel('inf_workshop') > 0);
@@ -1035,6 +1154,12 @@ window.ZS = window.ZS || {};
       if (hasWorkshopTech) done.add(2);
       if (activeBriefingState.manualDone.has(3) || workshopBuilt) done.add(3);
       if (workshopBuilt) done.add(4);
+      if (sniperBuilt && workshopBuilt && (jobs.combat || 0) >= 5 && (jobs.prod || 0) >= 3) done.add(5);
+    } else if (b.tutorialWave === 5) {
+      const fStatus = getW5FenceShiftStatus(st);
+      const rowShifted = fStatus.unshifted.length === 0 && fStatus.shiftedCount >= 1;
+      if (rowShifted) done.add(0);
+      if (rowShifted && fStatus.gaps.length === 0) done.add(1);
     }
 
     activeBriefingState.completedSteps = done;
@@ -1268,6 +1393,20 @@ window.ZS = window.ZS || {};
           stepEl.classList.toggle('is-done', sIdx < curBuildStage);
           stepEl.classList.toggle('is-current', !isDone && sIdx === curBuildStage);
         });
+      } else if (c && c.scenario === 'w5_shift_fence') {
+        const curStage = isDone ? 3 : (uiState.mode !== 'move' ? 0 : uiState.movingSource ? 2 : 1);
+        cardEl.querySelectorAll('.wb-flow-step').forEach((stepEl) => {
+          const sIdx = Number(stepEl.getAttribute('data-flow-idx'));
+          stepEl.classList.toggle('is-done', sIdx < curStage);
+          stepEl.classList.toggle('is-current', !isDone && sIdx === curStage);
+        });
+      } else if (c && c.scenario === 'w5_seal_fence_gaps') {
+        const curStage = isDone ? 2 : (uiState.mode === 'build' && uiState.selectedItemId === 'barricade_wall' ? 1 : 0);
+        cardEl.querySelectorAll('.wb-flow-step').forEach((stepEl) => {
+          const sIdx = Number(stepEl.getAttribute('data-flow-idx'));
+          stepEl.classList.toggle('is-done', sIdx < curStage);
+          stepEl.classList.toggle('is-current', !isDone && sIdx === curStage);
+        });
       }
     });
   }
@@ -1402,6 +1541,45 @@ window.ZS = window.ZS || {};
       }
       return { selector: '#btn-close-pop', label: '전투 4명 배치 완료! 닫기', side: 'left', insidePopModal: true };
     }
+    if (mode === 'w3') {
+      const targetR = Math.min(caps.research || 4, 4);
+      if ((caps.research || 0) < 4) {
+        return { selector: '#btn-close-pop', label: '먼저 연구소 건설 (닫기)', side: 'left', insidePopModal: true };
+      }
+      if ((jobs.research || 0) < targetR) {
+        const unassigned = Math.max(0, (st.agents || 0) - ((jobs.combat || 0) + (jobs.research || 0) + (jobs.prod || 0)));
+        if (unassigned > 0) {
+          return { selector: '#pop-modal .pop-step-btn.plus[data-job-role="research"]', label: `연구 + 클릭 (${jobs.research || 0}/${targetR})`, side: 'top', insidePopModal: true };
+        }
+        const freeRole = (jobs.prod || 0) > 2 ? 'prod' : 'combat';
+        return { selector: `#pop-modal .pop-step-btn.minus[data-job-role="${freeRole}"]`, label: '연구 인원 확보 위해 기존 인원 − 클릭', side: 'top', insidePopModal: true };
+      }
+      return { selector: '#btn-close-pop', label: '연구 4명 배치 완료! 닫기', side: 'left', insidePopModal: true };
+    }
+    if (mode === 'w4') {
+      if ((caps.combat || 0) < 5) {
+        return { selector: '#btn-close-pop', label: '먼저 감시탑 건설 (닫기)', side: 'left', insidePopModal: true };
+      }
+      if ((caps.prod || 0) < 3) {
+        return { selector: '#btn-close-pop', label: '먼저 보급소 건설 (닫기)', side: 'left', insidePopModal: true };
+      }
+      const unassigned = Math.max(0, (st.agents || 0) - ((jobs.combat || 0) + (jobs.research || 0) + (jobs.prod || 0)));
+      if ((jobs.combat || 0) < 5) {
+        if (unassigned > 0) {
+          return { selector: '#pop-modal .pop-step-btn.plus[data-job-role="combat"]', label: `전투 + 클릭 (${jobs.combat || 0}/5)`, side: 'top', insidePopModal: true };
+        }
+        const freeRole = (jobs.prod || 0) > 2 ? 'prod' : 'research';
+        return { selector: `#pop-modal .pop-step-btn.minus[data-job-role="${freeRole}"]`, label: '전투 인원 확보 위해 − 클릭', side: 'top', insidePopModal: true };
+      }
+      if ((jobs.prod || 0) < 3) {
+        if (unassigned > 0) {
+          return { selector: '#pop-modal .pop-step-btn.plus[data-job-role="prod"]', label: `생산 + 클릭 (${jobs.prod || 0}/3)`, side: 'top', insidePopModal: true };
+        }
+        const freeRole = (jobs.combat || 0) > 5 ? 'combat' : 'research';
+        return { selector: `#pop-modal .pop-step-btn.minus[data-job-role="${freeRole}"]`, label: '생산 인원 확보 위해 − 클릭', side: 'top', insidePopModal: true };
+      }
+      return { selector: '#btn-close-pop', label: '인구 배치 완료! 닫기', side: 'left', insidePopModal: true };
+    }
     const baseR = activeBriefingState.baselines ? (activeBriefingState.baselines.researchers || 0) : 0;
     const capR = caps.research || 2;
     const targetR = Math.min(capR, Math.max(4, baseR + 2));
@@ -1488,7 +1666,15 @@ window.ZS = window.ZS || {};
 
     if (b && b.isTutorial && popOpen) {
       const popMode = activeChange
-        ? (activeChange.scenario === 'w1_pop_assign' ? 'w1' : activeChange.scenario === 'w2_pop_assign' ? 'w2' : activeChange.scenario === 'w3_add_researcher' ? 'w3' : null)
+        ? (activeChange.scenario === 'w1_pop_assign'
+            ? 'w1'
+            : activeChange.scenario === 'w2_pop_assign'
+            ? 'w2'
+            : (activeChange.scenario === 'w3_pop_assign' || activeChange.scenario === 'w3_add_researcher')
+            ? 'w3'
+            : activeChange.scenario === 'w4_pop_assign'
+            ? 'w4'
+            : null)
         : null;
       if (popMode) {
         activeBriefingState.popCloseHintPending = true;
@@ -1567,7 +1753,7 @@ window.ZS = window.ZS || {};
       return { spec: { selector: '#item-cards [data-item-id="shotgun_post"]', label: '1) 초소 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
 
-    if (activeChange.scenario === 'w1_pop_assign' || activeChange.scenario === 'w2_pop_assign') {
+    if (activeChange.scenario === 'w1_pop_assign' || activeChange.scenario === 'w2_pop_assign' || activeChange.scenario === 'w3_pop_assign' || activeChange.scenario === 'w4_pop_assign') {
       return { spec: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }, canvasInfo: null };
     }
 
@@ -1734,6 +1920,56 @@ window.ZS = window.ZS || {};
         return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 전력·숙소 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="supply_workshop"]', label: '보급소 선택', side: 'top', scrollCard: true }, canvasInfo: null };
+    }
+
+    if (activeChange.scenario === 'w5_shift_fence') {
+      const fStatus = getW5FenceShiftStatus(st);
+      if (uiState.mode !== 'move') {
+        return { spec: { selector: '#tool-move', label: '1) 무료 이동 [M] 클릭', side: 'top' }, canvasInfo: null };
+      }
+      if (!uiState.movingSource && fStatus.unshifted.length > 0) {
+        const nextU = fStatus.unshifted[0];
+        const movedIdx = Math.min(5, 5 - fStatus.unshifted.length + 1);
+        const nameLbl = nextU.id === 'tactical_gate' ? '게이트' : '철조망';
+        const rect = projectCanvasTileRect(nextU.fromX, nextU.fromY, 6, 56, 40);
+        if (rect) {
+          return {
+            spec: { label: `2) ${nameLbl} 클릭 (${movedIdx}/5)`, side: 'top' },
+            canvasInfo: { tx: nextU.fromX, ty: nextU.fromY, zPx: 6, w: 56, h: 40, rect }
+          };
+        }
+      }
+      if (uiState.movingSource) {
+        const match = fStatus.unshifted.find((u) => u.fromX === uiState.movingSource.tx && u.fromY === uiState.movingSource.ty) || fStatus.unshifted[0];
+        if (match) {
+          const rect = projectCanvasTileRect(match.toX, match.toY, 0, 56, 36);
+          if (rect) {
+            return {
+              spec: { label: '3) 우하단 바로 옆 칸 클릭', side: 'top' },
+              canvasInfo: { tx: match.toX, ty: match.toY, zPx: 0, w: 56, h: 36, rect }
+            };
+          }
+        }
+      }
+      return { spec: { selector: '#tool-move', label: '무료 이동 [M] 진행', side: 'top' }, canvasInfo: null };
+    }
+
+    if (activeChange.scenario === 'w5_seal_fence_gaps') {
+      const fStatus = getW5FenceShiftStatus(st);
+      if (uiState.mode === 'build' && uiState.selectedItemId === 'barricade_wall' && fStatus.gaps.length > 0) {
+        const g0 = fStatus.gaps[0];
+        const rect = projectCanvasTileRect(g0.tx, g0.ty, 0, 56, 36);
+        if (rect) {
+          return {
+            spec: { label: '2) 빈 틈에 철조망 설치', side: 'top' },
+            canvasInfo: { tx: g0.tx, ty: g0.ty, zPx: 0, w: 56, h: 36, rect }
+          };
+        }
+      }
+      if (uiState.activeCategory !== 'defense') {
+        return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 탭 클릭', side: 'top' }, canvasInfo: null };
+      }
+      return { spec: { selector: '#item-cards [data-item-id="barricade_wall"]', label: '방벽(철조망) 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
 
     if (activeChange.scenario === 'w2_recon') {
