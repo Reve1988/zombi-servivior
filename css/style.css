@@ -1808,10 +1808,6 @@ button, input, select {
   height: 184px;
 }
 
-.night-cta-stack {
-  min-width: 224px;
-}
-
 .cta-repair-bar {
   position: relative;
   z-index: 1;
@@ -2151,6 +2147,15 @@ button, input, select {
 
 .tactical-btn.speed-seg-btn:hover:not(:disabled) {
   transform: translateY(-1px);
+}
+
+.tactical-btn.speed-seg-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.tactical-btn.speed-seg-btn:focus-visible {
+  outline: 2px solid #FFD068;
+  outline-offset: 2px;
 }
 
 .tactical-btn.speed-seg-btn::before,
