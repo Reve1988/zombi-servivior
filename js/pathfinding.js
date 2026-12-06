@@ -89,8 +89,9 @@ ZS.Pathfinding = (function () {
     if (!s || s.id === 'command_hq') return 0;
     const def = ZS.DATA.ITEMS[s.id];
     if (def && def.passable) return 0.15;
-    if (def && def.subType === 'gate') return 2.0;
-    return 44.0 + (s.hp || 100) / 25;
+    if (def && def.subType === 'gate') return 3.5;
+    if (def && def.subType === 'wall') return 4.0 + (s.hp || 100) / 25;
+    return 14.0 + (s.hp || 100) / 25;
   }
 
   function computeFlowField(gridSize, hqPos, structGrid, terrainGrid) {
@@ -162,6 +163,7 @@ ZS.Pathfinding = (function () {
 
   return {
     computeFlowField,
+    tilePenalty,
     isBlocking,
     canTraverseTerrainStep,
     getTileElev
