@@ -577,49 +577,78 @@ window.ZS = window.ZS || {};
     }
   }
 
-  function drawB1ElevatorCore(ctx, tx, ty, timeSec, isSil, zScale) {
+  function drawB1ElevatorCore(ctx, tx, ty, timeSec, isSil, zScale, proceduralOnly) {
     const Iso = ZS.Iso;
-    const steelBase = isSil ? '#AEB7C2' : '#5E6B7A';
-    const steelDark = isSil ? '#8F98A3' : '#39434F';
-    const cageFloor = isSil ? '#CED6DF' : '#73808E';
-    const hazardAmber = '#E59838';
 
-    // Freight platform deck & safety rim
-    Iso.drawVoxelBox(ctx, tx + 0.14, ty + 0.14, 0.6, 0.72, 0.72, 2.6, {
-      base: cageFloor,
+    if (!isSil && !proceduralOnly && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1Elevator && ZS.MiniatureBg.tryDrawB1Elevator(ctx, tx, ty, zScale)) {
+      const pulse = 0.65 + 0.35 * Math.sin((timeSec || 0) * 3.4);
+      const beaconPt = Iso.gridToScreen(tx + 0.5, ty + 0.5, 35.5);
+      const glowStamp = R.getEmissiveGlowStamp ? R.getEmissiveGlowStamp('#FFB84D') : null;
+      if (glowStamp) {
+        const gr = 20 * zScale;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.28 * pulse;
+        ctx.drawImage(glowStamp, beaconPt.x - gr, beaconPt.y - gr, gr * 2, gr * 2);
+        ctx.restore();
+
+        const floorCenter = Iso.gridToScreen(tx + 0.5, ty + 0.5, 2);
+        const fRad = 42 * zScale;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.16;
+        ctx.drawImage(glowStamp, floorCenter.x - fRad, floorCenter.y - fRad * 0.55, fRad * 2, fRad * 1.1);
+        ctx.restore();
+      }
+      return;
+    }
+
+    const steelBase = isSil ? '#AEB7C2' : '#58626E';
+    const steelDark = isSil ? '#8F98A3' : '#353D47';
+    const cageFloor = isSil ? '#CED6DF' : '#6A7480';
+    const hazardAmber = '#D98B2B';
+
+    // Stepped safety amber curb ring & inner freight platform
+    if (!isSil) {
+      Iso.drawVoxelBox(ctx, tx + 0.05, ty + 0.05, 0.2, 0.90, 0.10, 2.2, { base: hazardAmber });
+      Iso.drawVoxelBox(ctx, tx + 0.05, ty + 0.85, 0.2, 0.90, 0.10, 2.2, { base: hazardAmber });
+      Iso.drawVoxelBox(ctx, tx + 0.05, ty + 0.15, 0.2, 0.10, 0.70, 2.2, { base: hazardAmber });
+      Iso.drawVoxelBox(ctx, tx + 0.85, ty + 0.15, 0.2, 0.10, 0.70, 2.2, { base: hazardAmber });
+    }
+    Iso.drawVoxelBox(ctx, tx + 0.22, ty + 0.22, 0.8, 0.56, 0.56, 2.6, {
+      base: isSil ? cageFloor : hazardAmber,
       stroke: 'rgba(18, 24, 32, 0.42)'
     });
     if (!isSil) {
-      // Safety amber bumper trim
-      Iso.drawVoxelBox(ctx, tx + 0.12, ty + 0.12, 3.2, 0.76, 0.76, 1.0, { base: hazardAmber });
-      // Inner cargo deck plate
-      Iso.drawVoxelBox(ctx, tx + 0.22, ty + 0.22, 4.2, 0.56, 0.56, 0.9, { base: '#485462' });
+      Iso.drawVoxelBox(ctx, tx + 0.24, ty + 0.24, 3.4, 0.52, 0.52, 1.0, { base: '#5E6874' });
     }
 
-    // 4 Corner steel guide columns rising cleanly
+    // 4 Corner steel I-beam columns rising cleanly
     const colPos = [
-      [0.10, 0.10],
-      [0.81, 0.10],
-      [0.10, 0.81],
-      [0.81, 0.81]
+      [0.09, 0.09],
+      [0.80, 0.09],
+      [0.09, 0.80],
+      [0.80, 0.80]
     ];
     for (let i = 0; i < 4; i++) {
-      Iso.drawVoxelBox(ctx, tx + colPos[i][0], ty + colPos[i][1], 0.5, 0.09, 0.09, 24, {
+      Iso.drawVoxelBox(ctx, tx + colPos[i][0], ty + colPos[i][1], 1.8, 0.11, 0.11, 24, {
         base: steelBase
       });
     }
 
-    // Overhead gantry frame & hoist drum
-    Iso.drawVoxelBox(ctx, tx + 0.09, ty + 0.09, 23.5, 0.82, 0.12, 2.6, { base: steelDark });
-    Iso.drawVoxelBox(ctx, tx + 0.09, ty + 0.79, 23.5, 0.82, 0.12, 2.6, { base: steelDark });
-    Iso.drawVoxelBox(ctx, tx + 0.09, ty + 0.09, 23.5, 0.12, 0.82, 2.6, { base: steelDark });
-    Iso.drawVoxelBox(ctx, tx + 0.79, ty + 0.09, 23.5, 0.12, 0.82, 2.6, { base: steelDark });
-    Iso.drawVoxelBox(ctx, tx + 0.28, ty + 0.34, 24.4, 0.44, 0.32, 3.2, { base: steelBase });
+    // Overhead gantry frame + central cross-beam + upper-right hoist drum
+    Iso.drawVoxelBox(ctx, tx + 0.08, ty + 0.08, 25.0, 0.84, 0.12, 2.8, { base: steelDark });
+    Iso.drawVoxelBox(ctx, tx + 0.08, ty + 0.80, 25.0, 0.84, 0.12, 2.8, { base: steelDark });
+    Iso.drawVoxelBox(ctx, tx + 0.08, ty + 0.08, 25.0, 0.12, 0.84, 2.8, { base: steelDark });
+    Iso.drawVoxelBox(ctx, tx + 0.80, ty + 0.08, 25.0, 0.12, 0.84, 2.8, { base: steelDark });
+    Iso.drawVoxelBox(ctx, tx + 0.08, ty + 0.43, 25.8, 0.84, 0.14, 2.6, { base: steelBase });
+    Iso.drawVoxelBox(ctx, tx + 0.52, ty + 0.22, 26.8, 0.18, 0.22, 3.0, { base: steelBase });
+    Iso.drawVoxelBox(ctx, tx + 0.42, ty + 0.42, 28.4, 0.16, 0.16, 2.6, { base: isSil ? '#CED6DF' : '#FFB84D' });
 
     if (!isSil) {
       // Warm amber work lights (0px #5EF2FF cyan!)
       const pulse = 0.65 + 0.35 * Math.sin((timeSec || 0) * 3.4);
-      const beaconPt = Iso.gridToScreen(tx + 0.5, ty + 0.5, 28.4);
+      const beaconPt = Iso.gridToScreen(tx + 0.5, ty + 0.5, 31.2);
       const glowStamp = R.getEmissiveGlowStamp ? R.getEmissiveGlowStamp('#FFB84D') : null;
       if (glowStamp) {
         const gr = 24 * zScale;
@@ -2252,7 +2281,7 @@ window.ZS = window.ZS || {};
               }
             }
             if (cell.elevator) {
-              drawB1ElevatorCore(ctx, tx, ty, 0.45, false, 1.0);
+              drawB1ElevatorCore(ctx, tx, ty, 0.45, false, 1.0, true);
             }
             const gadget = ug.b1StructGrid && ug.b1StructGrid[ty] && ug.b1StructGrid[ty][tx];
             if (gadget) {
@@ -2310,7 +2339,7 @@ window.ZS = window.ZS || {};
         const cell = { excavated: true, elevator: true };
         const mockUg = { grid: [[cell]], rooms: {} };
         drawB1TileFloor(ctx, mockUg, 0, 0, cell, 1, false, 1.0);
-        drawB1ElevatorCore(ctx, 0, 0, 0.45, false, 1.0);
+        drawB1ElevatorCore(ctx, 0, 0, 0.45, false, 1.0, true);
       } else if (specKey === 'b1s_dug_dirt') {
         const cell = { excavated: true, dirtSeed: 0.55 };
         const mockUg = { grid: [[cell]], rooms: {} };

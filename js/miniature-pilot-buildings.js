@@ -2799,5 +2799,12 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 168,
     "originX": 68,
     "originY": 94.6
+  },
+  "b1_elevator": {
+    "src": "assets/miniature/pilot153/buildings/b1_elevator.webp",
+    "logW": 140,
+    "logH": 108,
+    "originX": 70,
+    "originY": 66
   }
 };

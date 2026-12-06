@@ -214,7 +214,7 @@ ZS.MiniatureBg = (function () {
         registerRec(bldgRecs, k, BLDG_MANIFEST[k].src, BLDG_MANIFEST[k], 'building');
       }
       // Eagerly warm ONLY starter Lv.1 assets (~28 sprites); remaining 370+ variants load lazily on demand
-      ['hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns'].forEach((k) => {
+      ['hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns', 'b1_elevator'].forEach((k) => {
         if (bldgRecs[k]) ensureRec(bldgRecs[k]);
       });
       for (let m = 0; m < 16; m++) {
@@ -449,7 +449,8 @@ ZS.MiniatureBg = (function () {
     'vending_machine',
     'lounge_set',
     'arcade_neon',
-    'boss_trophy'
+    'boss_trophy',
+    'b1_elevator'
   ]);
 
   function getStructureSpriteKey(st, state, wallMask, tx, ty, timeSec) {
@@ -601,6 +602,12 @@ ZS.MiniatureBg = (function () {
       }
     }
     return true;
+  }
+
+  function tryDrawB1Elevator(ctx, tx, ty, zScale) {
+    preload();
+    if (!isBuildingsEnabled()) return false;
+    return drawTileSprite(ctx, bldgRecs, 'b1_elevator', tx, ty, zScale, 0);
   }
 
   const WALK_CYCLE = [0, 1, 2, 1];
@@ -826,6 +833,7 @@ ZS.MiniatureBg = (function () {
     hasStructureSprite,
     getItemThumbnailUrl,
     tryDrawStructure,
+    tryDrawB1Elevator,
     tryDrawMountedUnit,
     tryDrawZombie,
     tryDrawDyingZombie,
