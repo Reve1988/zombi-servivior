@@ -1143,7 +1143,7 @@ window.ZS = window.ZS || {};
 
     // Track horizontal dividers + SVG edges
     let edgesSvg = TECH_TRACK_DIVIDERS
-      .map((dy) => `<line x1="0" y1="${dy}" x2="1000" y2="${dy}" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>`)
+      .map((dy) => `<line x1="0" y1="${dy}" x2="1000" y2="${dy}" stroke="rgba(146,154,134,0.16)" stroke-width="1"/>`)
       .join('');
     for (let i = 0; i < order.length; i++) {
       const tid = order[i];
@@ -1180,7 +1180,7 @@ window.ZS = window.ZS || {};
         }
         const isConnSelected = selectedTechId === tid || selectedTechId === rid;
 
-        const strokeCol = edgeState === 'locked' && !isConnSelected ? '#475569' : br.accent || '#C084FC';
+        const strokeCol = edgeState === 'locked' && !isConnSelected ? '#4B5248' : br.accent || '#C084FC';
         const strokeOp = edgeState === 'done' ? '0.92' : edgeState === 'ready' ? '0.88' : isConnSelected ? '0.72' : '0.45';
         const strokeWidth = isConnSelected || edgeState === 'done' ? '2.8' : '2.2';
         const dashAttr = edgeState === 'locked' ? ' stroke-dasharray="5 4"' : '';
@@ -1261,7 +1261,7 @@ window.ZS = window.ZS || {};
           const state = edgeEl.getAttribute('data-state') || 'locked';
           const accent = edgeEl.getAttribute('data-accent') || '#C084FC';
           const isConn = tid === fromId || tid === toId;
-          const col = state === 'locked' && !isConn ? '#475569' : accent;
+          const col = state === 'locked' && !isConn ? '#4B5248' : accent;
           const op = state === 'done' ? '0.92' : state === 'ready' ? '0.88' : isConn ? '0.72' : '0.45';
           const w = isConn || state === 'done' ? '2.8' : '2.2';
           edgeEl.classList.toggle('selected', isConn);
@@ -1275,7 +1275,7 @@ window.ZS = window.ZS || {};
           const state = arrEl.getAttribute('data-state') || 'locked';
           const accent = arrEl.getAttribute('data-accent') || '#C084FC';
           const isConn = tid === fromId || tid === toId;
-          const col = state === 'locked' && !isConn ? '#475569' : accent;
+          const col = state === 'locked' && !isConn ? '#4B5248' : accent;
           const op = state === 'done' ? '0.92' : state === 'ready' ? '0.88' : isConn ? '0.72' : '0.45';
           arrEl.setAttribute('fill', col);
           arrEl.setAttribute('fill-opacity', op);

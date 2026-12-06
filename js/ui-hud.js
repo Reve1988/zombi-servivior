@@ -102,12 +102,13 @@ window.ZS = window.ZS || {};
     const pwrPct = st.powerCap > 0 ? Math.min(100, (st.power / st.powerCap) * 100) : 0;
     const pwrBar = document.getElementById('res-power-bar');
     pwrBar.style.width = `${Math.max(0, pwrPct)}%`;
+    const pwrTicks = 'repeating-linear-gradient(90deg, transparent 0 5px, rgba(8, 18, 22, 0.44) 5px 6.5px)';
     pwrBar.style.background =
       pwrPct > 35
-        ? 'linear-gradient(180deg, #8FF6FF 0%, #5EF2FF 50%, #24B9CB 100%)'
+        ? `${pwrTicks}, linear-gradient(180deg, #8FF6FF 0%, #5EF2FF 50%, #22B5C7 100%)`
         : pwrPct > 5
-        ? P.healthMid
-        : P.danger;
+        ? `${pwrTicks}, linear-gradient(180deg, #FDE047 0%, ${P.healthMid} 55%, #B45309 100%)`
+        : `${pwrTicks}, linear-gradient(180deg, #FF8FA3 0%, ${P.danger} 55%, #9F1239 100%)`;
 
     const nextPwrKey = isNightBlackout ? 'pwr-off' : 'pwr-on';
     const pwrIconEl = document.getElementById('res-power-icon');
@@ -549,7 +550,7 @@ window.ZS = window.ZS || {};
       document.getElementById('cozy-tooltip').innerHTML = `
         <div class="cozy-popover-head">
           <span class="inline-icon-text" style="font-weight:800;color:${P.gold};">${ozIcon('res-cozy', 15, 'icon-coin')}<span>안락함 (Lv.${tier.level} ${escapeHtml(tier.title)})</span></span>
-          <span style="font-size:12px;color:#e6eef7;"><b>${st.cozyScore}점</b></span>
+          <span style="font-size:12px;color:#ECEFE9;"><b>${st.cozyScore}점</b></span>
         </div>
         <div class="cozy-buff-line">${escapeHtml(buffLine)}</div>
         ${starveNote}
@@ -2685,7 +2686,7 @@ window.ZS = window.ZS || {};
         const cy = 10 + 32 * u;
         const dx = 12 + 48 * u;
         const dy = 42 + 32 * u;
-        return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="rgba(130, 195, 215, 0.16)" stroke-width="0.9"/><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(130, 195, 215, 0.16)" stroke-width="0.9"/>`;
+        return `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="rgba(146, 154, 134, 0.18)" stroke-width="0.9"/><line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" stroke="rgba(146, 154, 134, 0.18)" stroke-width="0.9"/>`;
       })
       .join('');
 
@@ -2703,7 +2704,7 @@ window.ZS = window.ZS || {};
             ? 'stroke="#FF8FA3" stroke-width="2.2"'
             : k === 'min'
             ? 'stroke="#FF8FA3" stroke-width="1.5" stroke-dasharray="3 3"'
-            : 'stroke="#3A4D5E" stroke-width="1.4"';
+            : 'stroke="#4A5246" stroke-width="1.4"';
         return `<line x1="${e[0]}" y1="${e[1]}" x2="${e[2]}" y2="${e[3]}" ${strokeAttr} stroke-linecap="round"/>`;
       })
       .join('');
@@ -2728,7 +2729,7 @@ window.ZS = window.ZS || {};
         const pW1 = `${(mx + ix * back + tx * wing).toFixed(1)},${(my + iy * back + ty * wing).toFixed(1)}`;
         const pNotch = `${(mx + ix * (back + 3.2)).toFixed(1)},${(my + iy * (back + 3.2)).toFixed(1)}`;
         const pW2 = `${(mx + ix * back - tx * wing).toFixed(1)},${(my + iy * back - ty * wing).toFixed(1)}`;
-        return `<polygon points="${pTip} ${pW1} ${pNotch} ${pW2}" fill="${col}" stroke="#0E1722" stroke-width="0.9" stroke-linejoin="round"/>`;
+        return `<polygon points="${pTip} ${pW1} ${pNotch} ${pW2}" fill="${col}" stroke="#111512" stroke-width="0.9" stroke-linejoin="round"/>`;
       })
       .join('');
 
@@ -2772,11 +2773,11 @@ window.ZS = window.ZS || {};
       </div>
       <div class="recon-radar-wrap">
         <svg class="recon-compass" viewBox="0 0 120 84" aria-hidden="true">
-          <polygon points="60,10 108,42 60,74 12,42" fill="rgba(22, 48, 56, 0.90)"/>
+          <polygon points="60,10 108,42 60,74 12,42" fill="rgba(28, 35, 29, 0.92)"/>
           ${gridLines}
           ${linesSvg}
           <circle cx="60" cy="42" r="7.5" fill="rgba(255, 210, 122, 0.22)"/>
-          <circle cx="60" cy="42" r="3.4" fill="#FFD27A" stroke="#0B1119" stroke-width="0.8"/>
+          <circle cx="60" cy="42" r="3.4" fill="#FFD27A" stroke="#111512" stroke-width="0.8"/>
           ${arrowsSvg}
           ${bossDot}
         </svg>
