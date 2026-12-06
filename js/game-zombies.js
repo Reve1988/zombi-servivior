@@ -1507,6 +1507,7 @@ window.ZS = window.ZS || {};
     buyNightConsumable: G.buyNightConsumable,
     buyTraderOffer: G.buyTraderOffer,
     setGameSpeed: G.setGameSpeed,
+    toggleNightPause: G.toggleNightPause,
     startNightWave: G.startNightWave,
     triggerBlackout: G.triggerBlackout,
     completeWave: G.completeWave,

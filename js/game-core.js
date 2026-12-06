@@ -28,6 +28,7 @@ window.ZS = window.ZS || {};
     gameOverPrevBestWave: 0,
     bossDefeated: false,
     gameSpeed: 1,
+    lastActiveSpeed: 1,
 
     wood: DATA.INITIAL_RESOURCES.wood,
     scrap: DATA.INITIAL_RESOURCES.scrap,
@@ -1675,6 +1676,7 @@ window.ZS = window.ZS || {};
     state.gameOverPrevBestWave = 0;
     state.bossDefeated = false;
     state.gameSpeed = 1;
+    state.lastActiveSpeed = 1;
 
     state.wood = DATA.INITIAL_RESOURCES.wood;
     state.scrap = DATA.INITIAL_RESOURCES.scrap;
@@ -2465,6 +2467,7 @@ window.ZS = window.ZS || {};
       state.phase = 'day';
       state.isNight = false;
       state.gameSpeed = 1;
+      state.lastActiveSpeed = 1;
       state.nightAlpha = 0;
       state.blackoutActive = false;
       state.blackoutTriggered = false;
@@ -3044,6 +3047,11 @@ window.ZS = window.ZS || {};
   function setGameSpeed(speed) {
     const num = Number(speed);
     const next = (num === 0 || num === 1 || num === 2) ? num : 1;
+    if (next === 1 || next === 2) {
+      state.lastActiveSpeed = next;
+    } else if (state.gameSpeed === 1 || state.gameSpeed === 2) {
+      state.lastActiveSpeed = state.gameSpeed;
+    }
     if (state.gameSpeed === next) return state.gameSpeed;
     state.gameSpeed = next;
     if (state.phase === 'night') notifyCombatHud();
@@ -3051,8 +3059,17 @@ window.ZS = window.ZS || {};
     return state.gameSpeed;
   }
 
+  function toggleNightPause() {
+    if (state.gameSpeed === 0) {
+      return setGameSpeed(state.lastActiveSpeed === 2 ? 2 : 1);
+    }
+    state.lastActiveSpeed = state.gameSpeed === 2 ? 2 : 1;
+    return setGameSpeed(0);
+  }
+
   Object.assign(G, {
     setGameSpeed,
+    toggleNightPause,
     isScreenShakeEnabled,
     setScreenShakeEnabled,
     toggleScreenShake,

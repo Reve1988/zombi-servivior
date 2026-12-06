@@ -1146,10 +1146,10 @@ window.ZS = window.ZS || {};
       keys[e.code] = true;
       const activeTag = document.activeElement && document.activeElement.tagName;
       const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-      if (e.code === 'Space' || e.code === 'Enter') {
+      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Numpad1' || e.code === 'Numpad2') {
         if (!isTyping && U.isNightTourActive && U.isNightTourActive() && ZS.Game.state && ZS.Game.state.tutorialPaused) {
           e.preventDefault();
-          U.advanceW1NightTour();
+          if (!e.repeat) U.advanceW1NightTour();
           return;
         }
       }
@@ -1181,6 +1181,29 @@ window.ZS = window.ZS || {};
           if (U.closeWaveReportModal) U.closeWaveReportModal();
         }
         return;
+      }
+      if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && ZS.Game.state.phase === 'night') {
+        const traderHidden = !traderEl || traderEl.classList.contains('hidden');
+        const guideHidden = !guideEl || guideEl.classList.contains('hidden');
+        const settingsEl = document.getElementById('settings-popover');
+        const settingsHidden = !settingsEl || settingsEl.classList.contains('hidden');
+        if (traderHidden && guideHidden && settingsHidden && !isTechModalOpen()) {
+          if (e.code === 'Digit1' || e.code === 'Numpad1') {
+            e.preventDefault();
+            if (!e.repeat && ZS.Game.setGameSpeed) ZS.Game.setGameSpeed(1);
+            return;
+          }
+          if (e.code === 'Digit2' || e.code === 'Numpad2') {
+            e.preventDefault();
+            if (!e.repeat && ZS.Game.setGameSpeed) ZS.Game.setGameSpeed(2);
+            return;
+          }
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (!e.repeat && ZS.Game.toggleNightPause) ZS.Game.toggleNightPause();
+            return;
+          }
+        }
       }
       if (!isTyping && e.code === 'KeyB' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const traderHidden = !traderEl || traderEl.classList.contains('hidden');

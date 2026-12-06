@@ -700,9 +700,9 @@ window.ZS = window.ZS || {};
         iconCls: '',
         title: '전투 배속 [일시정지 · 1배 · 2배]',
         chips: [
-          { icon: 'act-pause', text: '일시정지(전술 판단)' },
-          { icon: 'act-play', text: '1배속' },
-          { icon: 'act-speed', text: '2배속' }
+          { icon: 'act-pause', text: '일시정지 [Space]' },
+          { icon: 'act-play', text: '1배속 [1]' },
+          { icon: 'act-speed', text: '2배속 [2]' }
         ],
         target: { selector: '#night-speed-group', label: '1/3 전투 배속 (일시정지·1배·2배)', side: 'left' }
       },
@@ -3752,18 +3752,21 @@ window.ZS = window.ZS || {};
           tone: 'gold',
           icon: 'act-pause',
           title: '전투 일시정지',
-          body: '야간 전투 진행을 일시 정지합니다. 정지 중에도 카메라 이동과 시설 상태 확인, 공습·수리 드론 지정이 가능합니다.'
+          kbd: 'Space',
+          body: '야간 전투 진행을 일시 정지하거나 재개합니다. 정지 중에도 카메라 이동과 시설 상태 확인, 공습·수리 드론 지정이 가능합니다.'
         },
         'btn-speed-1': {
           tone: 'scrap',
           icon: 'act-play',
           title: '전투 1배속',
+          kbd: '1',
           body: '표준 전투 속도로 야간 방어전을 진행합니다.'
         },
         'btn-speed-2': {
           tone: 'gold',
           icon: 'act-speed',
           title: '전투 2배속',
+          kbd: '2',
           body: '야간 전투 진행 속도를 2배로 가속합니다.'
         }
       };
@@ -3774,6 +3777,7 @@ window.ZS = window.ZS || {};
         html: renderPopoverHtml({
           icon: sp.icon,
           title: sp.title,
+          kbd: sp.kbd,
           body: sp.body
         })
       };
