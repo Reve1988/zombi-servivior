@@ -2505,13 +2505,34 @@ window.ZS = window.ZS || {};
 
       let migratedTechOrJobs = false;
       if (d.researchedTechs && typeof d.researchedTechs === 'object') {
+        const rawTechs = { ...d.researchedTechs };
+        const LEGACY_TECH_EXPANSIONS = {
+          inf_lv2: ['inf_bunker_2', 'inf_shotgun_2', 'inf_sniper_2'],
+          inf_lv3: ['inf_bunker_3', 'inf_shotgun_3', 'inf_sniper_3'],
+          tur_lv2: ['tur_vulcan_2'],
+          tur_lv3: ['tur_vulcan_3', 'tur_missile_2', 'tur_missile_3'],
+          inf_tier2: ['pwr_set_1', 'inf_workshop_2', 'inf_lab_2', 'inf_barracks_2', 'inf_amenities', 'inf_flood_1', 'inf_flood_2', 'inf_repair_1', 'inf_repair_2'],
+          inf_tier3: ['pwr_solar_2', 'pwr_wind_2', 'pwr_battery_2', 'inf_workshop_3', 'inf_lab_3', 'inf_barracks_3', 'inf_flood_3', 'inf_repair_3'],
+          inf_tier4: ['pwr_solar_3', 'pwr_wind_3', 'pwr_battery_3', 'inf_workshop_4', 'inf_lab_4', 'inf_barracks_4']
+        };
+        const rawKeys = Object.keys(rawTechs);
+        for (let i = 0; i < rawKeys.length; i++) {
+          const oldId = rawKeys[i];
+          const expList = LEGACY_TECH_EXPANSIONS[oldId];
+          if (expList && Math.floor(Number(rawTechs[oldId]) || 0) > 0) {
+            for (let j = 0; j < expList.length; j++) {
+              rawTechs[expList[j]] = Math.max(rawTechs[expList[j]] || 0, 1);
+            }
+            migratedTechOrJobs = true;
+          }
+        }
         const sanitizedTechs = {};
         const tTree = DATA.TECH_TREE || {};
-        const keys = Object.keys(d.researchedTechs);
+        const keys = Object.keys(rawTechs);
         for (let i = 0; i < keys.length; i++) {
           const tid = keys[i];
           const tDef = tTree[tid];
-          const lvVal = Math.floor(Number(d.researchedTechs[tid]) || 0);
+          const lvVal = Math.floor(Number(rawTechs[tid]) || 0);
           if (tDef && lvVal > 0) {
             sanitizedTechs[tid] = Math.min(tDef.maxLv || 1, lvVal);
           }
@@ -2526,13 +2547,25 @@ window.ZS = window.ZS || {};
       } else {
         // Legacy save (v0.7.0 and earlier) tech auto-unlock migration based on saved hqLevel
         const inferred = {};
+        if (state.hqLevel >= 1) {
+          inferred.inf_workshop = 1;
+          inferred.inf_flood_1 = 1;
+          inferred.inf_repair_1 = 1;
+        }
         if (state.hqLevel >= 2) {
           inferred.def_t1 = 1;
           inferred.inf_sniper = 1;
-          inferred.inf_lv2 = 1;
+          inferred.inf_bunker_2 = 1;
+          inferred.inf_shotgun_2 = 1;
+          inferred.inf_sniper_2 = 1;
           inferred.tur_vulcan = 1;
-          inferred.tur_lv2 = 1;
-          inferred.inf_tier2 = 1;
+          inferred.pwr_set_1 = 1;
+          inferred.inf_workshop_2 = 1;
+          inferred.inf_lab_2 = 1;
+          inferred.inf_barracks_2 = 1;
+          inferred.inf_amenities = 1;
+          inferred.inf_flood_2 = 1;
+          inferred.inf_repair_2 = 1;
           state.undergroundUnlocked = true;
           if (d.digAp === undefined) {
             state.digAp = Math.min(state.digApCap, 16);
@@ -2544,13 +2577,29 @@ window.ZS = window.ZS || {};
         }
         if (state.hqLevel >= 3) {
           inferred.def_t2 = 1;
-          inferred.inf_lv3 = 1;
+          inferred.inf_bunker_3 = 1;
+          inferred.inf_shotgun_3 = 1;
+          inferred.inf_sniper_3 = 1;
+          inferred.tur_vulcan_2 = 1;
           inferred.tur_missile = 1;
-          inferred.tur_lv3 = 1;
-          inferred.inf_tier3 = 1;
+          inferred.pwr_solar_2 = 1;
+          inferred.pwr_wind_2 = 1;
+          inferred.pwr_battery_2 = 1;
+          inferred.inf_workshop_3 = 1;
+          inferred.inf_lab_3 = 1;
+          inferred.inf_barracks_3 = 1;
+          inferred.inf_flood_3 = 1;
+          inferred.inf_repair_3 = 1;
         }
         if (state.hqLevel >= 4) {
-          inferred.inf_tier4 = 1;
+          inferred.tur_vulcan_3 = 1;
+          inferred.tur_missile_2 = 1;
+          inferred.pwr_solar_3 = 1;
+          inferred.pwr_wind_3 = 1;
+          inferred.pwr_battery_3 = 1;
+          inferred.inf_workshop_4 = 1;
+          inferred.inf_lab_4 = 1;
+          inferred.inf_barracks_4 = 1;
         }
         state.researchedTechs = inferred;
         migratedTechOrJobs = true;
@@ -2642,12 +2691,19 @@ window.ZS = window.ZS || {};
             s.id === 'solar_array' ||
             s.id === 'wind_turbine' ||
             s.id === 'battery_bank' ||
-            s.id === 'supply_workshop' ||
-            s.id === 'research_lab' ||
             s.id === 'led_floodlight'
           ) {
             if ((s.level || 1) > 3) {
               s.level = 3;
+              migratedV2 = true;
+            }
+          } else if (
+            s.id === 'field_tent' ||
+            s.id === 'supply_workshop' ||
+            s.id === 'research_lab'
+          ) {
+            if ((s.level || 1) > 4) {
+              s.level = 4;
               migratedV2 = true;
             }
           }

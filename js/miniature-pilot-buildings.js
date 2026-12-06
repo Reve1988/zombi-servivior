@@ -910,8 +910,22 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "originX": 64,
     "originY": 100
   },
+  "supply_workshop_lv4": {
+    "src": "assets/miniature/pilot153/buildings/supply_workshop_lv4.webp",
+    "logW": 128,
+    "logH": 128,
+    "originX": 64,
+    "originY": 100
+  },
   "research_lab_lv3": {
     "src": "assets/miniature/pilot153/buildings/research_lab_lv3.webp",
+    "logW": 128,
+    "logH": 132,
+    "originX": 64,
+    "originY": 104
+  },
+  "research_lab_lv4": {
+    "src": "assets/miniature/pilot153/buildings/research_lab_lv4.webp",
     "logW": 128,
     "logH": 132,
     "originX": 64,

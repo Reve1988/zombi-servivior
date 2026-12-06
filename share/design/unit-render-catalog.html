@@ -1060,9 +1060,11 @@
         supply_workshop: 'Lv.1 임시보급소',
         supply_workshop_lv2: 'Lv.2 야전보급소',
         supply_workshop_lv3: 'Lv.3 군수보급소',
+        supply_workshop_lv4: 'Lv.4 통합보급소',
         research_lab: 'Lv.1 간이연구소',
         research_lab_lv2: 'Lv.2 야전연구소',
         research_lab_lv3: 'Lv.3 군사연구소',
+        research_lab_lv4: 'Lv.4 첨단국방연구소',
         repair_bay: 'Lv.1 간이수리소',
         repair_bay_lv2: 'Lv.2 전술수리소',
         repair_bay_lv3: 'Lv.3 무인정비소',
@@ -1159,7 +1161,7 @@
         { id: 'unit', title: '유닛', note: '7종 · 감염체 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
         { id: 'combat', title: '전투', note: '5종 · 벙커·초소·감시탑·자동포탑·로켓포대 (Lv.1~3 · 8방위 회전)' },
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
-        { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사(Lv.1~4), 보급소·연구소·수리소(Lv.1~3), 공원·기념비·광장' },
+        { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
         { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
       ];
@@ -1417,11 +1419,12 @@
             id: 'supply_workshop',
             section: 'base',
             overrideName: '보급소',
-            overrideDesc: 'Lv.1 임시보급소 → Lv.2 야전보급소 → Lv.3 군수보급소까지 3단계 진화.',
+            overrideDesc: 'Lv.1 임시보급소 → Lv.2 야전보급소 → Lv.3 군수보급소 → Lv.4 통합보급소까지 4단계 진화.',
             variants: [
               { id: 'supply_lv1', label: 'Lv.1', fullLabel: 'Lv.1 임시보급소', key: 'supply_workshop' },
               { id: 'supply_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전보급소', key: 'supply_workshop_lv2' },
-              { id: 'supply_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군수보급소', key: 'supply_workshop_lv3' }
+              { id: 'supply_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군수보급소', key: 'supply_workshop_lv3' },
+              { id: 'supply_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합보급소', key: 'supply_workshop_lv4' }
             ],
             defId: 'supply_lv1',
             defKey: 'supply_workshop'
@@ -1430,11 +1433,12 @@
             id: 'research_lab',
             section: 'base',
             overrideName: '연구소',
-            overrideDesc: 'Lv.1 간이연구소 → Lv.2 야전연구소 → Lv.3 군사연구소까지 3단계 진화.',
+            overrideDesc: 'Lv.1 간이연구소 → Lv.2 야전연구소 → Lv.3 군사연구소 → Lv.4 첨단국방연구소까지 4단계 진화.',
             variants: [
               { id: 'lab_lv1', label: 'Lv.1', fullLabel: 'Lv.1 간이연구소', key: 'research_lab' },
               { id: 'lab_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전연구소', key: 'research_lab_lv2' },
-              { id: 'lab_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군사연구소', key: 'research_lab_lv3' }
+              { id: 'lab_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군사연구소', key: 'research_lab_lv3' },
+              { id: 'lab_lv4', label: 'Lv.4', fullLabel: 'Lv.4 첨단국방연구소', key: 'research_lab_lv4' }
             ],
             defId: 'lab_lv1',
             defKey: 'research_lab'

@@ -487,8 +487,8 @@ ZS.MiniatureBg = (function () {
     if (id === 'battery_bank') return lv <= 1 ? 'battery_lv1' : lv >= 3 ? 'battery_lv3' : 'battery_bank';
     if (id === 'shelter_pod') return 'field_tent_lv3';
     if (id === 'field_tent') return lv <= 1 ? 'field_tent' : lv === 2 ? 'field_tent_lv2' : lv === 3 ? 'field_tent_lv3' : 'field_tent_lv4';
-    if (id === 'supply_workshop') return lv <= 1 ? 'supply_workshop' : lv === 2 ? 'supply_workshop_lv2' : 'supply_workshop_lv3';
-    if (id === 'research_lab') return lv <= 1 ? 'research_lab' : lv === 2 ? 'research_lab_lv2' : 'research_lab_lv3';
+    if (id === 'supply_workshop') return lv <= 1 ? 'supply_workshop' : lv === 2 ? 'supply_workshop_lv2' : lv === 3 ? 'supply_workshop_lv3' : 'supply_workshop_lv4';
+    if (id === 'research_lab') return lv <= 1 ? 'research_lab' : lv === 2 ? 'research_lab_lv2' : lv === 3 ? 'research_lab_lv3' : 'research_lab_lv4';
     if (id === 'repair_bay') return lv <= 1 ? 'repair_bay' : lv === 2 ? 'repair_bay_lv2' : 'repair_bay_lv3';
     if (id === 'led_floodlight') {
       const fDir = st.dir != null ? ((st.dir | 0) % 4 + 4) % 4 : (st.aimAngle != null ? quantizeDir4(st.aimAngle) : 0);
@@ -588,7 +588,8 @@ ZS.MiniatureBg = (function () {
       } else if (st.id === 'repair_bay') {
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 20), r: 9 * zScale, hex: '#4ADE80', alpha: 0.20 });
       } else if (st.id === 'research_lab') {
-        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.45, ty + 0.45, 20), r: 8 * zScale, hex: '#A855F7', alpha: 0.18 });
+        const rLz = (st.level || 1) >= 4 ? 26 : 20;
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.45, ty + 0.45, rLz), r: 8 * zScale, hex: '#A855F7', alpha: 0.18 });
       } else if (st.id === 'tactical_gate' && (st.level || 1) >= 2) {
         const bz = (st.level || 1) >= 3 ? 16 : 17;
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, bz), r: 7.5 * zScale, hex: '#F59E0B', alpha: 0.18 });

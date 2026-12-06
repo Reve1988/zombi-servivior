@@ -127,6 +127,16 @@ window.ZS = window.ZS || {};
       case 'sniper_tower': return 'inf_sniper';
       case 'vulcan_turret': return 'tur_vulcan';
       case 'missile_pod': return 'tur_missile';
+      case 'supply_workshop': return 'inf_workshop';
+      case 'led_floodlight': return 'inf_flood_1';
+      case 'repair_bay': return 'inf_repair_1';
+      case 'urban_planter':
+      case 'lounge_set':
+        return 'inf_amenities';
+      case 'solar_array':
+      case 'wind_turbine':
+      case 'battery_bank':
+        return 'pwr_set_1';
       default: {
         const def = DATA.ITEMS && DATA.ITEMS[id];
         return (def && def.reqTech) || null;
@@ -137,33 +147,34 @@ window.ZS = window.ZS || {};
   function getUpgradeRequiredTech(defOrId, targetLv) {
     const def = typeof defOrId === 'string' ? DATA.ITEMS[defOrId] : defOrId;
     if (!def || !targetLv || targetLv <= 1) return null;
+    const tierMap = getTierMap(def);
+    if (tierMap) {
+      const tier = tierMap[targetLv];
+      if (tier && tier.reqTech !== undefined) return tier.reqTech;
+    }
     if (def.id === 'barricade_wall' || def.id === 'tactical_gate' || def.id === 'razor_pad') {
       if (targetLv === 2) return 'def_t1';
       if (targetLv >= 3) return 'def_t2';
     }
-    if (def.subType === 'manned') {
-      if (targetLv === 2) return 'inf_lv2';
-      if (targetLv >= 3) return 'inf_lv3';
+    if (def.id === 'rifle_bunker') {
+      if (targetLv === 2) return 'inf_bunker_2';
+      if (targetLv >= 3) return 'inf_bunker_3';
     }
-    if (def.subType === 'turret') {
-      if (targetLv === 2) return 'tur_lv2';
-      if (targetLv >= 3) return 'tur_lv3';
+    if (def.id === 'shotgun_post') {
+      if (targetLv === 2) return 'inf_shotgun_2';
+      if (targetLv >= 3) return 'inf_shotgun_3';
     }
-    if (
-      def.id === 'solar_array' ||
-      def.id === 'wind_turbine' ||
-      def.id === 'battery_bank' ||
-      def.id === 'field_tent' ||
-      def.id === 'repair_bay' ||
-      def.id === 'led_floodlight'
-    ) {
-      if (targetLv === 2) return 'inf_tier2';
-      if (targetLv === 3) return 'inf_tier3';
-      if (targetLv >= 4) return 'inf_tier4';
+    if (def.id === 'sniper_tower') {
+      if (targetLv === 2) return 'inf_sniper_2';
+      if (targetLv >= 3) return 'inf_sniper_3';
     }
-    if (def.id === 'supply_workshop' || def.id === 'research_lab') {
-      if (targetLv === 2) return 'inf_tier3';
-      if (targetLv >= 3) return 'inf_tier4';
+    if (def.id === 'vulcan_turret') {
+      if (targetLv === 2) return 'tur_vulcan_2';
+      if (targetLv >= 3) return 'tur_vulcan_3';
+    }
+    if (def.id === 'missile_pod') {
+      if (targetLv === 2) return 'tur_missile_2';
+      if (targetLv >= 3) return 'tur_missile_3';
     }
     return null;
   }

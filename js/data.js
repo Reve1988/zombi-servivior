@@ -173,7 +173,7 @@ ZS.DATA = (function () {
     rampFlagstone: '#7E786E'
   };
 
-  // Structures & upgrades unlock via the 5-branch RP Tech Tree gated by HQ Lv.1~5
+  // Structures & upgrades unlock via the 6-branch RP Tech Tree gated by HQ Lv.1~5
   const WALL_TIERS = {
     1: { level: 1, name: '철조망', reqTech: null, cost: { wood: 6, scrap: 2 }, maxHp: 180, thornsRatio: 0.15, thornsMin: 4, allowWallMount: false, mountBaseZ: 0, topZ: 10.9 },
     2: { level: 2, name: '헤스코 방벽', reqTech: 'def_t1', upCost: { wood: 8, scrap: 6 }, maxHp: 360, thornsRatio: 0, thornsMin: 0, allowWallMount: true, mountBaseZ: 15.2, topZ: 14.0 },
@@ -181,40 +181,42 @@ ZS.DATA = (function () {
   };
 
   const SOLAR_TIERS = {
-    1: { level: 1, name: '소형 태양광 발전기', reqTech: null, cost: { wood: 10, scrap: 20 }, maxHp: 135, dayCharge: 28, nightGen: 0, powerCap: 15, cozy: 1, cozyGroup: 'infra_solar', topZ: 12 },
-    2: { level: 2, name: '중형 태양광 발전기', reqTech: 'inf_tier2', upCost: { wood: 6, scrap: 34, coin: 10 }, maxHp: 195, dayCharge: 58, nightGen: 0, powerCap: 30, cozy: 3, cozyGroup: 'infra_solar', topZ: 17 },
-    3: { level: 3, name: '대형 태양광 발전기', reqTech: 'inf_tier3', upCost: { wood: 8, scrap: 58, coin: 26 }, maxHp: 280, dayCharge: 110, nightGen: 0, powerCap: 50, cozy: 6, cozyGroup: 'infra_solar', topZ: 24 }
+    1: { level: 1, name: '소형 태양광 발전기', reqTech: 'pwr_set_1', cost: { wood: 10, scrap: 20 }, maxHp: 135, dayCharge: 28, nightGen: 0, powerCap: 15, cozy: 1, cozyGroup: 'infra_solar', topZ: 12 },
+    2: { level: 2, name: '중형 태양광 발전기', reqTech: 'pwr_solar_2', upCost: { wood: 6, scrap: 34, coin: 10 }, maxHp: 195, dayCharge: 58, nightGen: 0, powerCap: 30, cozy: 3, cozyGroup: 'infra_solar', topZ: 17 },
+    3: { level: 3, name: '대형 태양광 발전기', reqTech: 'pwr_solar_3', upCost: { wood: 8, scrap: 58, coin: 26 }, maxHp: 280, dayCharge: 110, nightGen: 0, powerCap: 50, cozy: 6, cozyGroup: 'infra_solar', topZ: 24 }
   };
 
   const WIND_TIERS = {
-    1: { level: 1, name: '소형 풍력 발전기', reqTech: null, cost: { wood: 8, scrap: 18 }, maxHp: 140, dayCharge: 14, nightGen: 0.65, powerCap: 10, cozy: 1, cozyGroup: 'infra_wind', topZ: 34 },
-    2: { level: 2, name: '중형 풍력 발전기', reqTech: 'inf_tier2', upCost: { wood: 6, scrap: 32, coin: 10 }, maxHp: 200, dayCharge: 30, nightGen: 1.45, powerCap: 20, cozy: 3, cozyGroup: 'infra_wind', topZ: 46 },
-    3: { level: 3, name: '대형 풍력 발전기', reqTech: 'inf_tier3', upCost: { wood: 8, scrap: 56, coin: 26 }, maxHp: 280, dayCharge: 55, nightGen: 2.60, powerCap: 35, cozy: 6, cozyGroup: 'infra_wind', topZ: 60 }
+    1: { level: 1, name: '소형 풍력 발전기', reqTech: 'pwr_set_1', cost: { wood: 8, scrap: 18 }, maxHp: 140, dayCharge: 14, nightGen: 0.65, powerCap: 10, cozy: 1, cozyGroup: 'infra_wind', topZ: 34 },
+    2: { level: 2, name: '중형 풍력 발전기', reqTech: 'pwr_wind_2', upCost: { wood: 6, scrap: 32, coin: 10 }, maxHp: 200, dayCharge: 30, nightGen: 1.45, powerCap: 20, cozy: 3, cozyGroup: 'infra_wind', topZ: 46 },
+    3: { level: 3, name: '대형 풍력 발전기', reqTech: 'pwr_wind_3', upCost: { wood: 8, scrap: 56, coin: 26 }, maxHp: 280, dayCharge: 55, nightGen: 2.60, powerCap: 35, cozy: 6, cozyGroup: 'infra_wind', topZ: 60 }
   };
 
   const BATTERY_TIERS = {
-    1: { level: 1, name: '야전축전지', reqTech: null, cost: { wood: 6, scrap: 18 }, maxHp: 165, powerCap: 60, dayCharge: 4, nightGen: 0, cozy: 1, cozyGroup: 'infra_battery', topZ: 14 },
-    2: { level: 2, name: '군용축전지', reqTech: 'inf_tier2', upCost: { wood: 4, scrap: 30, coin: 12 }, maxHp: 235, powerCap: 145, dayCharge: 10, nightGen: 0, cozy: 3, cozyGroup: 'infra_battery', topZ: 22 },
-    3: { level: 3, name: '전력저장소', reqTech: 'inf_tier3', upCost: { wood: 6, scrap: 50, coin: 26 }, maxHp: 320, powerCap: 280, dayCharge: 20, nightGen: 0, cozy: 5, cozyGroup: 'infra_battery', topZ: 33 }
+    1: { level: 1, name: '야전축전지', reqTech: 'pwr_set_1', cost: { wood: 6, scrap: 18 }, maxHp: 165, powerCap: 60, dayCharge: 4, nightGen: 0, cozy: 1, cozyGroup: 'infra_battery', topZ: 14 },
+    2: { level: 2, name: '군용축전지', reqTech: 'pwr_battery_2', upCost: { wood: 4, scrap: 30, coin: 12 }, maxHp: 235, powerCap: 145, dayCharge: 10, nightGen: 0, cozy: 3, cozyGroup: 'infra_battery', topZ: 22 },
+    3: { level: 3, name: '전력저장소', reqTech: 'pwr_battery_3', upCost: { wood: 6, scrap: 50, coin: 26 }, maxHp: 320, powerCap: 280, dayCharge: 20, nightGen: 0, cozy: 5, cozyGroup: 'infra_battery', topZ: 33 }
   };
 
   const BARRACKS_TIERS = {
     1: { level: 1, name: '야전텐트', reqTech: null, cost: { wood: 60, scrap: 30 }, maxHp: 170, popCap: 3, cozy: 5, cozyGroup: 'infra_housing', lightRadius: 1.8, lightColor: 'rgba(255, 206, 112, 0.34)', topZ: 16 },
-    2: { level: 2, name: '임시막사', reqTech: 'inf_tier2', upCost: { wood: 60, scrap: 75, coin: 35 }, maxHp: 230, popCap: 5, cozy: 10, cozyGroup: 'infra_housing', lightRadius: 2.0, lightColor: 'rgba(255, 206, 112, 0.35)', topZ: 19 },
-    3: { level: 3, name: '군용막사', reqTech: 'inf_tier3', upCost: { wood: 90, scrap: 140, coin: 75 }, maxHp: 310, popCap: 9, cozy: 18, cozyGroup: 'infra_housing', lightRadius: 2.3, lightColor: 'rgba(255, 214, 145, 0.36)', topZ: 22 },
-    4: { level: 4, name: '통합막사', reqTech: 'inf_tier4', upCost: { wood: 140, scrap: 240, coin: 140 }, maxHp: 420, popCap: 14, cozy: 28, cozyGroup: 'infra_housing', lightRadius: 2.7, lightColor: 'rgba(255, 214, 145, 0.38)', topZ: 32 }
+    2: { level: 2, name: '임시막사', reqTech: 'inf_barracks_2', upCost: { wood: 60, scrap: 75, coin: 35 }, maxHp: 230, popCap: 5, cozy: 10, cozyGroup: 'infra_housing', lightRadius: 2.0, lightColor: 'rgba(255, 206, 112, 0.35)', topZ: 19 },
+    3: { level: 3, name: '군용막사', reqTech: 'inf_barracks_3', upCost: { wood: 90, scrap: 140, coin: 75 }, maxHp: 310, popCap: 9, cozy: 18, cozyGroup: 'infra_housing', lightRadius: 2.3, lightColor: 'rgba(255, 214, 145, 0.36)', topZ: 22 },
+    4: { level: 4, name: '통합막사', reqTech: 'inf_barracks_4', upCost: { wood: 140, scrap: 240, coin: 140 }, maxHp: 420, popCap: 14, cozy: 28, cozyGroup: 'infra_housing', lightRadius: 2.7, lightColor: 'rgba(255, 214, 145, 0.38)', topZ: 32 }
   };
 
   const WORKSHOP_TIERS = {
-    1: { level: 1, name: '임시보급소', reqTech: null, cost: { wood: 45, scrap: 20 }, maxHp: 150, prodSlots: 2, dawnFood: 0, dawnAmmo: 8, ammoCap: 30, cozy: 3, cozyGroup: 'infra_workshop', lightRadius: 0, topZ: 17 },
-    2: { level: 2, name: '야전보급소', reqTech: 'inf_tier3', upCost: { wood: 55, scrap: 50, coin: 25 }, maxHp: 240, prodSlots: 4, dawnFood: 0, dawnAmmo: 15, ammoCap: 60, cozy: 6, cozyGroup: 'infra_workshop', lightRadius: 0, topZ: 21 },
-    3: { level: 3, name: '군수보급소', reqTech: 'inf_tier4', upCost: { wood: 80, scrap: 95, coin: 55 }, maxHp: 360, prodSlots: 6, dawnFood: 0, dawnAmmo: 24, ammoCap: 100, cozy: 10, cozyGroup: 'infra_workshop', lightRadius: 0, topZ: 25 }
+    1: { level: 1, name: '임시보급소', reqTech: 'inf_workshop', cost: { wood: 45, scrap: 20 }, maxHp: 150, prodSlots: 2, dawnFood: 0, dawnAmmo: 8, ammoCap: 30, cozy: 3, cozyGroup: 'infra_workshop', lightRadius: 0, topZ: 17 },
+    2: { level: 2, name: '야전보급소', reqTech: 'inf_workshop_2', upCost: { wood: 55, scrap: 50, coin: 25 }, maxHp: 240, prodSlots: 4, dawnFood: 0, dawnAmmo: 15, ammoCap: 60, cozy: 6, cozyGroup: 'infra_workshop', lightRadius: 0, topZ: 21 },
+    3: { level: 3, name: '군수보급소', reqTech: 'inf_workshop_3', upCost: { wood: 80, scrap: 95, coin: 55 }, maxHp: 360, prodSlots: 6, dawnFood: 0, dawnAmmo: 24, ammoCap: 100, cozy: 10, cozyGroup: 'infra_workshop', lightRadius: 0, topZ: 25 },
+    4: { level: 4, name: '통합보급소', reqTech: 'inf_workshop_4', upCost: { wood: 115, scrap: 165, coin: 105 }, maxHp: 490, prodSlots: 9, dawnFood: 0, dawnAmmo: 36, ammoCap: 150, cozy: 16, cozyGroup: 'infra_workshop', lightRadius: 2.2, lightColor: 'rgba(255, 206, 112, 0.34)', topZ: 34 }
   };
 
   const RESEARCH_LAB_TIERS = {
     1: { level: 1, name: '간이연구소', reqTech: null, cost: { wood: 40, scrap: 25 }, maxHp: 140, researchSlots: 2, cozy: 4, cozyGroup: 'infra_lab', lightRadius: 0, topZ: 17 },
-    2: { level: 2, name: '야전연구소', reqTech: 'inf_tier3', upCost: { wood: 50, scrap: 55, coin: 30 }, maxHp: 220, researchSlots: 4, cozy: 7, cozyGroup: 'infra_lab', lightRadius: 0, topZ: 21 },
-    3: { level: 3, name: '군사연구소', reqTech: 'inf_tier4', upCost: { wood: 75, scrap: 105, coin: 60 }, maxHp: 340, researchSlots: 6, cozy: 11, cozyGroup: 'infra_lab', lightRadius: 0, topZ: 25 }
+    2: { level: 2, name: '야전연구소', reqTech: 'inf_lab_2', upCost: { wood: 50, scrap: 55, coin: 30 }, maxHp: 220, researchSlots: 4, cozy: 7, cozyGroup: 'infra_lab', lightRadius: 0, topZ: 21 },
+    3: { level: 3, name: '군사연구소', reqTech: 'inf_lab_3', upCost: { wood: 75, scrap: 105, coin: 60 }, maxHp: 340, researchSlots: 6, cozy: 11, cozyGroup: 'infra_lab', lightRadius: 0, topZ: 25 },
+    4: { level: 4, name: '첨단국방연구소', reqTech: 'inf_lab_4', upCost: { wood: 105, scrap: 180, coin: 115 }, maxHp: 470, researchSlots: 9, cozy: 17, cozyGroup: 'infra_lab', lightRadius: 0, topZ: 34 }
   };
 
   const GATE_TIERS = {
@@ -230,15 +232,15 @@ ZS.DATA = (function () {
   };
 
   const REPAIR_TIERS = {
-    1: { level: 1, name: '간이수리소', reqTech: null, cost: { wood: 10, scrap: 14 }, maxHp: 165, auraRadius: 2.2, regenPerSec: 2.5, cozy: 5, cozyGroup: 'repair_t1', lightRadius: 0, topZ: 18 },
-    2: { level: 2, name: '전술수리소', reqTech: 'inf_tier2', upCost: { wood: 8, scrap: 18, coin: 12 }, maxHp: 230, auraRadius: 2.6, regenPerSec: 5.0, cozy: 9, cozyGroup: 'repair_t2', lightRadius: 0, topZ: 25 },
-    3: { level: 3, name: '무인정비소', reqTech: 'inf_tier3', upCost: { wood: 12, scrap: 32, coin: 24 }, maxHp: 320, auraRadius: 3.2, regenPerSec: 9.5, cozy: 15, cozyGroup: 'repair_t3', lightRadius: 2.2, lightColor: 'rgba(74, 222, 128, 0.32)', topZ: 30 }
+    1: { level: 1, name: '간이수리소', reqTech: 'inf_repair_1', cost: { wood: 10, scrap: 14 }, maxHp: 165, auraRadius: 2.2, regenPerSec: 2.5, cozy: 5, cozyGroup: 'repair_t1', lightRadius: 0, topZ: 18 },
+    2: { level: 2, name: '전술수리소', reqTech: 'inf_repair_2', upCost: { wood: 8, scrap: 18, coin: 12 }, maxHp: 230, auraRadius: 2.6, regenPerSec: 5.0, cozy: 9, cozyGroup: 'repair_t2', lightRadius: 0, topZ: 25 },
+    3: { level: 3, name: '무인정비소', reqTech: 'inf_repair_3', upCost: { wood: 12, scrap: 32, coin: 24 }, maxHp: 320, auraRadius: 3.2, regenPerSec: 9.5, cozy: 15, cozyGroup: 'repair_t3', lightRadius: 2.2, lightColor: 'rgba(74, 222, 128, 0.32)', topZ: 30 }
   };
 
   const FLOODLIGHT_TIERS = {
-    1: { level: 1, name: '전술 탐조등', reqTech: null, cost: { wood: 6, scrap: 16 }, maxHp: 140, powerIdle: 0.50, cozy: 5, cozyGroup: 'decor_flood', lightRadius: 5.5, beamHalfAngle: Math.PI * 0.22, auraRadius: 3.2, rangeMult: 0.12, critChance: 0.10, lightColor: 'rgba(94, 242, 255, 0.38)', topZ: 22 },
-    2: { level: 2, name: '고출력 전술 탐조등', reqTech: 'inf_tier2', upCost: { wood: 4, scrap: 24, coin: 12 }, maxHp: 195, powerIdle: 0.70, cozy: 8, cozyGroup: 'decor_flood', lightRadius: 7.5, beamHalfAngle: Math.PI * 0.25, auraRadius: 3.8, rangeMult: 0.18, critChance: 0.15, lightColor: 'rgba(94, 242, 255, 0.44)', topZ: 28 },
-    3: { level: 3, name: '초고휘도 전술 탐조등', reqTech: 'inf_tier3', upCost: { wood: 6, scrap: 38, coin: 24 }, maxHp: 265, powerIdle: 0.90, cozy: 12, cozyGroup: 'decor_flood', lightRadius: 9.8, beamHalfAngle: Math.PI * 0.28, auraRadius: 4.5, rangeMult: 0.25, critChance: 0.22, lightColor: 'rgba(94, 242, 255, 0.50)', topZ: 34 }
+    1: { level: 1, name: '전술 탐조등', reqTech: 'inf_flood_1', cost: { wood: 6, scrap: 16 }, maxHp: 140, powerIdle: 0.50, cozy: 5, cozyGroup: 'decor_flood', lightRadius: 5.5, beamHalfAngle: Math.PI * 0.22, auraRadius: 3.2, rangeMult: 0.12, critChance: 0.10, lightColor: 'rgba(94, 242, 255, 0.38)', topZ: 22 },
+    2: { level: 2, name: '고출력 전술 탐조등', reqTech: 'inf_flood_2', upCost: { wood: 4, scrap: 24, coin: 12 }, maxHp: 195, powerIdle: 0.70, cozy: 8, cozyGroup: 'decor_flood', lightRadius: 7.5, beamHalfAngle: Math.PI * 0.25, auraRadius: 3.8, rangeMult: 0.18, critChance: 0.15, lightColor: 'rgba(94, 242, 255, 0.44)', topZ: 28 },
+    3: { level: 3, name: '초고휘도 전술 탐조등', reqTech: 'inf_flood_3', upCost: { wood: 6, scrap: 38, coin: 24 }, maxHp: 265, powerIdle: 0.90, cozy: 12, cozyGroup: 'decor_flood', lightRadius: 9.8, beamHalfAngle: Math.PI * 0.28, auraRadius: 4.5, rangeMult: 0.25, critChance: 0.22, lightColor: 'rgba(94, 242, 255, 0.50)', topZ: 34 }
   };
 
   const TIER_MAPS = {
@@ -735,44 +737,49 @@ ZS.DATA = (function () {
     }
   ],
 
-  // 5-Branch RP Tech Tree gated by HQ Lv.1~5 (Wave 1/10/20/35/50)
+  // 6-Branch RP Tech Tree gated by HQ Lv.1~5 (Wave 1/10/20/35/50)
   TECH_BRANCHES: [
-    { id: 'defense_eng', name: '방어선 공학', desc: '성벽·게이트·트랩 진화 및 복합 장갑 연구', accent: '#4ADE80' },
-    { id: 'infantry_weap', name: '보병 화기 개량', desc: '저격탑 해금 및 무전력 요원 초소 2·3단계 개량', accent: '#FACC15' },
-    { id: 'auto_turret', name: '자동화 화력 공학', desc: '자동포탑·로켓포대 해금 및 화력 관제 강화', accent: '#FF9F43' },
-    { id: 'power_infra', name: '전력·인프라 공학', desc: '발전·배터리·탐조등·막사·보급소·연구소·수리소 진화', accent: '#C084FC' },
-    { id: 'bunker_eng', name: '지하 쉘터 공학', desc: '심부 굴착·고급 설비·레이저 파쇄기 연구', accent: '#F59E0B' }
+    { id: 'defense_eng', name: '방벽', desc: '방벽·게이트·스파이크 트랩 단계 강화 및 복합 장갑 연구', accent: '#4ADE80' },
+    { id: 'infantry_weap', name: '보병 화기', desc: '감시탑 배치 및 벙커·초소·감시탑 단계별 화기 개량', accent: '#FACC15' },
+    { id: 'auto_turret', name: '자동 화기', desc: '자동포탑·로켓포대 배치 및 단계별 화력 관제 강화', accent: '#FF9F43' },
+    { id: 'infra', name: '인프라', desc: '보급소·연구소·막사·편의시설·탐조등·수리소 단계별 확충', accent: '#C084FC' },
+    { id: 'power', name: '전기', desc: '태양광·풍력 발전기·배터리저장소 전력망 구축 및 ESS 증설', accent: '#5EF2FF' },
+    { id: 'bunker_eng', name: '지하', desc: '심부 굴착·고급 설비·레이저 파쇄기 연구', accent: '#F59E0B' }
   ],
 
   TECH_ORDER: [
     'def_t1', 'def_t2', 'def_repeat',
-    'inf_sniper', 'inf_lv2', 'inf_lv3', 'inf_repeat',
-    'tur_vulcan', 'tur_lv2', 'tur_missile', 'tur_lv3', 'tur_repeat',
-    'inf_workshop', 'inf_tier2', 'inf_tier3', 'inf_tier4', 'infra_repeat',
+    'inf_sniper', 'inf_bunker_2', 'inf_sniper_2', 'inf_shotgun_2', 'inf_bunker_3', 'inf_sniper_3', 'inf_shotgun_3', 'inf_repeat',
+    'tur_vulcan', 'tur_vulcan_2', 'tur_missile', 'tur_vulcan_3', 'tur_missile_2', 'tur_missile_3', 'tur_repeat',
+    'inf_workshop', 'inf_flood_1', 'inf_repair_1',
+    'inf_workshop_2', 'inf_lab_2', 'inf_barracks_2', 'inf_amenities', 'inf_flood_2', 'inf_repair_2',
+    'inf_workshop_3', 'inf_lab_3', 'inf_barracks_3', 'inf_flood_3', 'inf_repair_3',
+    'inf_workshop_4', 'inf_lab_4', 'inf_barracks_4',
+    'pwr_set_1', 'pwr_solar_2', 'pwr_wind_2', 'pwr_battery_2', 'pwr_solar_3', 'pwr_wind_3', 'pwr_battery_3', 'infra_repeat',
     'b1_drill_1', 'b1_gadgets_adv', 'b1_drill_2'
   ],
 
-  // Note: Branch 4 repeatable ESS tech uses ID 'infra_repeat' to stay distinct from Branch 2 'inf_repeat'
+  // Note: Branch 5 repeatable ESS tech keeps ID 'infra_repeat' for save/stat compatibility
   TECH_TREE: {
     def_t1: {
       id: 'def_t1',
       branch: 'defense_eng',
-      name: '중장갑 방어선 1단계',
-      costRp: 4,
+      name: '헤스코 방벽',
+      costRp: 5,
       maxLv: 1,
-      reqHqLevel: 1,
+      reqHqLevel: 2,
       req: [],
-      desc: '헤스코 방벽(상부 거치 해금), 헤스코 전술 게이트, 강철 스파이크 트랩 Lv.2 해금'
+      desc: '헤스코 방벽(Lv.2 · 상부 거치 개방), 헤스코 전술 게이트, 강철 스파이크 트랩 Lv.2 강화 가능'
     },
     def_t2: {
       id: 'def_t2',
       branch: 'defense_eng',
-      name: '고압·반사 방어선 2단계',
-      costRp: 10,
+      name: '강철 콘크리트 방벽',
+      costRp: 9,
       maxLv: 1,
-      reqHqLevel: 2,
+      reqHqLevel: 3,
       req: ['def_t1'],
-      desc: '강철 콘크리트 방벽, 강철 콘크리트 게이트, 고전압 강철 스파이크 트랩 Lv.3 해금'
+      desc: '강철 콘크리트 방벽(Lv.3 · 반사 피해), 강철 콘크리트 게이트, 고전압 스파이크 트랩 Lv.3 강화 가능'
     },
     def_repeat: {
       id: 'def_repeat',
@@ -785,35 +792,76 @@ ZS.DATA = (function () {
       req: ['def_t2'],
       desc: '레벨당 방벽·게이트·스파이크 트랩 HP +15% & 근접 반사·트랩 피해 +12%'
     },
+
     inf_sniper: {
       id: 'inf_sniper',
       branch: 'infantry_weap',
-      name: '대물 저격 체계',
+      name: '감시탑 Lv.1',
       costRp: 4,
       maxLv: 1,
       reqHqLevel: 1,
       req: [],
-      desc: '감시탑(간이 저격 감시탑 · 무전력 장거리) 건설 해금'
+      desc: '간이 저격 감시탑(무전력 장거리 대물 저격 진지) 건설 가능'
     },
-    inf_lv2: {
-      id: 'inf_lv2',
+    inf_bunker_2: {
+      id: 'inf_bunker_2',
       branch: 'infantry_weap',
-      name: '전술 화기 개량 Lv.2',
-      costRp: 7,
-      maxLv: 1,
-      reqHqLevel: 1,
-      req: ['inf_sniper'],
-      desc: '모든 요원 진지(전술벙커·경계초소·저격 감시탑) Lv.2 강화 해금'
-    },
-    inf_lv3: {
-      id: 'inf_lv3',
-      branch: 'infantry_weap',
-      name: '특수 작전 화기 Lv.3',
-      costRp: 15,
+      name: '벙커 Lv.2',
+      costRp: 4,
       maxLv: 1,
       reqHqLevel: 2,
-      req: ['inf_lv2'],
-      desc: '모든 요원 진지 Lv.3 특수 개조(강화벙커·요새초소·정밀 저격 감시탑) 해금'
+      req: ['inf_sniper'],
+      desc: '전술벙커(Lv.2 · 최대 3명 배치 · 화력 및 내구도 상승) 강화 가능'
+    },
+    inf_shotgun_2: {
+      id: 'inf_shotgun_2',
+      branch: 'infantry_weap',
+      name: '초소 Lv.2',
+      costRp: 4,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: ['inf_sniper'],
+      desc: '경계초소(Lv.2 · 최대 2명 배치 · 근접 산탄 제압력 상승) 강화 가능'
+    },
+    inf_sniper_2: {
+      id: 'inf_sniper_2',
+      branch: 'infantry_weap',
+      name: '감시탑 Lv.2',
+      costRp: 4,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: ['inf_sniper'],
+      desc: '저격 감시탑(Lv.2 · 최대 2명 배치 · 장거리 저격 화력 상승) 강화 가능'
+    },
+    inf_bunker_3: {
+      id: 'inf_bunker_3',
+      branch: 'infantry_weap',
+      name: '벙커 Lv.3',
+      costRp: 8,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['inf_bunker_2'],
+      desc: '강화벙커(Lv.3 · 최대 4명 배치 · 전술 2점사 개조) 강화 가능'
+    },
+    inf_shotgun_3: {
+      id: 'inf_shotgun_3',
+      branch: 'infantry_weap',
+      name: '초소 Lv.3',
+      costRp: 8,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['inf_shotgun_2'],
+      desc: '요새초소(Lv.3 · 중산탄 6펠릿 및 넉백 개조) 강화 가능'
+    },
+    inf_sniper_3: {
+      id: 'inf_sniper_3',
+      branch: 'infantry_weap',
+      name: '감시탑 Lv.3',
+      costRp: 8,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['inf_sniper_2'],
+      desc: '정밀 저격 감시탑(Lv.3 · 사거리 +1.0 및 2기 관통탄 개조) 강화 가능'
     },
     inf_repeat: {
       id: 'inf_repeat',
@@ -823,48 +871,69 @@ ZS.DATA = (function () {
       costStep: 9,
       maxLv: 5,
       reqHqLevel: 5,
-      req: ['inf_lv3'],
+      req: ['inf_bunker_3', 'inf_shotgun_3', 'inf_sniper_3'],
       desc: '레벨당 모든 요원 진지 공격력 +12% & 치명타율 +3%p'
     },
+
     tur_vulcan: {
       id: 'tur_vulcan',
       branch: 'auto_turret',
-      name: '무인 자동포탑 체계',
+      name: '자동포탑 Lv.1',
       costRp: 5,
       maxLv: 1,
-      reqHqLevel: 1,
-      req: [],
-      desc: '자동포탑(기본자동포탑) 건설 해금'
-    },
-    tur_lv2: {
-      id: 'tur_lv2',
-      branch: 'auto_turret',
-      name: '자동 화력 강화 Lv.2',
-      costRp: 9,
-      maxLv: 1,
       reqHqLevel: 2,
+      req: [],
+      desc: '기본자동포탑(무인 고속 기관포 · 전력 및 탄환 소모) 건설 가능'
+    },
+    tur_vulcan_2: {
+      id: 'tur_vulcan_2',
+      branch: 'auto_turret',
+      name: '자동포탑 Lv.2',
+      costRp: 8,
+      maxLv: 1,
+      reqHqLevel: 3,
       req: ['tur_vulcan'],
-      desc: '장갑자동포탑·전술로켓포대 Lv.2 강화 해금'
+      desc: '장갑자동포탑(Lv.2 · 화력 및 내구도 강화) 개량 가능'
     },
     tur_missile: {
       id: 'tur_missile',
       branch: 'auto_turret',
-      name: '다연장 로켓 체계',
-      costRp: 12,
+      name: '로켓포대 Lv.1',
+      costRp: 9,
       maxLv: 1,
       reqHqLevel: 3,
       req: ['tur_vulcan'],
-      desc: '로켓포대(경량로켓포대 · 산맥 너머 광역 곡사 포격) 건설 해금'
+      desc: '경량로켓포대(산맥 너머 광역 곡사 2연장 포격) 건설 가능'
     },
-    tur_lv3: {
-      id: 'tur_lv3',
+    tur_vulcan_3: {
+      id: 'tur_vulcan_3',
       branch: 'auto_turret',
-      name: '초전도 오토터렛 특전 Lv.3',
-      costRp: 16,
+      name: '자동포탑 Lv.3',
+      costRp: 14,
       maxLv: 1,
-      reqHqLevel: 3,
-      req: ['tur_lv2'],
-      desc: '레이더자동포탑·다연장로켓포대 Lv.3 특수 개조(초전도 급탄·6연장 포격) 해금'
+      reqHqLevel: 4,
+      req: ['tur_vulcan_2'],
+      desc: '레이더자동포탑(Lv.3 · 초전도 급탄 · 치명타 +15%p) 개조 가능'
+    },
+    tur_missile_2: {
+      id: 'tur_missile_2',
+      branch: 'auto_turret',
+      name: '로켓포대 Lv.2',
+      costRp: 13,
+      maxLv: 1,
+      reqHqLevel: 4,
+      req: ['tur_missile'],
+      desc: '전술로켓포대(Lv.2 · 3연장 광역 일제 포격) 강화 가능'
+    },
+    tur_missile_3: {
+      id: 'tur_missile_3',
+      branch: 'auto_turret',
+      name: '로켓포대 Lv.3',
+      costRp: 18,
+      maxLv: 1,
+      reqHqLevel: 5,
+      req: ['tur_missile_2'],
+      desc: '다연장로켓포대(Lv.3 · 6연장 융단 포격 개조) 강화 가능'
     },
     tur_repeat: {
       id: 'tur_repeat',
@@ -874,60 +943,263 @@ ZS.DATA = (function () {
       costStep: 10,
       maxLv: 5,
       reqHqLevel: 5,
-      req: ['tur_lv3'],
+      req: ['tur_vulcan_3', 'tur_missile_3'],
       desc: '레벨당 자동포탑·로켓포대 공격력 +12% & 사격 전력 소모 -6%'
     },
+
     inf_workshop: {
       id: 'inf_workshop',
-      branch: 'power_infra',
-      name: '야전 보급소 해금',
+      branch: 'infra',
+      name: '보급소 Lv.1',
       costRp: 1,
       maxLv: 1,
       reqHqLevel: 1,
       req: [],
-      desc: '보급소(임시보급소 · 생산 슬롯 +2 · 일일 탄환 +8 · 탄환 용량 +30) 건설 해금'
+      desc: '임시보급소(생산 슬롯 +2 · 일일 탄환 +8 · 탄환 용량 +30) 건설 가능'
     },
-    inf_tier2: {
-      id: 'inf_tier2',
-      branch: 'power_infra',
-      name: '기지 인프라 2단계 진화',
-      costRp: 5,
+    inf_flood_1: {
+      id: 'inf_flood_1',
+      branch: 'infra',
+      name: '탐조등 Lv.1',
+      costRp: 3,
       maxLv: 1,
       reqHqLevel: 1,
       req: ['inf_workshop'],
-      desc: '태양광·풍력 발전기, 군용축전지, 고출력 탐조등, 임시막사, 전술수리소 Lv.2 해금'
+      desc: '전술 탐조등(전방 5.5칸 조사 · 반경 사거리 +12% · 치명타 +10%) 건설 가능'
     },
-    inf_tier3: {
-      id: 'inf_tier3',
-      branch: 'power_infra',
-      name: '기지 인프라 3단계 진화',
-      costRp: 12,
+    inf_repair_1: {
+      id: 'inf_repair_1',
+      branch: 'infra',
+      name: '수리소 Lv.1',
+      costRp: 3,
+      maxLv: 1,
+      reqHqLevel: 1,
+      req: ['inf_workshop'],
+      desc: '간이수리소(반경 2.2칸 시설 초당 +2.5 HP 자동 수리) 건설 가능'
+    },
+    inf_workshop_2: {
+      id: 'inf_workshop_2',
+      branch: 'infra',
+      name: '보급소 Lv.2',
+      costRp: 4,
       maxLv: 1,
       reqHqLevel: 2,
-      req: ['inf_tier2'],
-      desc: '대형 태양광·풍력, 전력저장소, 초고휘도 탐조등, 무인정비소(Lv.3) 및 군용막사·야전보급소·야전연구소 해금'
+      req: ['inf_workshop'],
+      desc: '야전보급소(Lv.2 · 생산 슬롯 +4 · 일일 탄환 +15 · 용량 +60) 증축 가능'
     },
-    inf_tier4: {
-      id: 'inf_tier4',
-      branch: 'power_infra',
-      name: '통합 기지 인프라 4단계',
-      costRp: 22,
+    inf_lab_2: {
+      id: 'inf_lab_2',
+      branch: 'infra',
+      name: '연구소 Lv.2',
+      costRp: 4,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: ['inf_workshop'],
+      desc: '야전연구소(Lv.2 · 연구 슬롯 +4 · 안락함 +7) 증축 가능'
+    },
+    inf_barracks_2: {
+      id: 'inf_barracks_2',
+      branch: 'infra',
+      name: '막사 Lv.2',
+      costRp: 4,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: ['inf_workshop'],
+      desc: '임시막사(Lv.2 · 요원 수용 +5명 · 안락함 +10) 증축 가능'
+    },
+    inf_amenities: {
+      id: 'inf_amenities',
+      branch: 'infra',
+      name: '편의시설',
+      costRp: 3,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: ['inf_barracks_2'],
+      desc: '공원(안락함 +10) · 광장(안락함 +16) 건설 가능'
+    },
+    inf_flood_2: {
+      id: 'inf_flood_2',
+      branch: 'infra',
+      name: '탐조등 Lv.2',
+      costRp: 3,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: ['inf_flood_1'],
+      desc: '고출력 전술 탐조등(Lv.2 · 전방 7.5칸 · 사거리 +18% · 치명타 +15%) 강화 가능'
+    },
+    inf_repair_2: {
+      id: 'inf_repair_2',
+      branch: 'infra',
+      name: '수리소 Lv.2',
+      costRp: 3,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: ['inf_repair_1'],
+      desc: '전술수리소(Lv.2 · 반경 2.6칸 초당 +5.0 HP 자동 수리) 강화 가능'
+    },
+    inf_workshop_3: {
+      id: 'inf_workshop_3',
+      branch: 'infra',
+      name: '보급소 Lv.3',
+      costRp: 7,
       maxLv: 1,
       reqHqLevel: 3,
-      req: ['inf_tier3'],
-      desc: '통합막사(Lv.4)·군수보급소(Lv.3)·군사연구소(Lv.3) 최종 증축 해금'
+      req: ['inf_workshop_2'],
+      desc: '군수보급소(Lv.3 · 생산 슬롯 +6 · 일일 탄환 +24 · 용량 +100) 증축 가능'
+    },
+    inf_lab_3: {
+      id: 'inf_lab_3',
+      branch: 'infra',
+      name: '연구소 Lv.3',
+      costRp: 7,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['inf_lab_2'],
+      desc: '군사연구소(Lv.3 · 연구 슬롯 +6 · 안락함 +11) 증축 가능'
+    },
+    inf_barracks_3: {
+      id: 'inf_barracks_3',
+      branch: 'infra',
+      name: '막사 Lv.3',
+      costRp: 7,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['inf_barracks_2'],
+      desc: '군용막사(Lv.3 · 요원 수용 +9명 · 안락함 +18) 증축 가능'
+    },
+    inf_flood_3: {
+      id: 'inf_flood_3',
+      branch: 'infra',
+      name: '탐조등 Lv.3',
+      costRp: 7,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['inf_flood_2'],
+      desc: '초고휘도 전술 탐조등(Lv.3 · 전방 9.8칸 · 사거리 +25% · 치명타 +22%) 강화 가능'
+    },
+    inf_repair_3: {
+      id: 'inf_repair_3',
+      branch: 'infra',
+      name: '수리소 Lv.3',
+      costRp: 7,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['inf_repair_2'],
+      desc: '무인정비소(Lv.3 · 반경 3.2칸 초당 +9.5 HP 수리 및 야간 조명) 강화 가능'
+    },
+    inf_workshop_4: {
+      id: 'inf_workshop_4',
+      branch: 'infra',
+      name: '보급소 Lv.4',
+      costRp: 13,
+      maxLv: 1,
+      reqHqLevel: 4,
+      req: ['inf_workshop_3'],
+      desc: '통합보급소(Lv.4 · 생산 슬롯 +9 · 일일 탄환 +36 · 용량 +150) 증축 가능'
+    },
+    inf_lab_4: {
+      id: 'inf_lab_4',
+      branch: 'infra',
+      name: '연구소 Lv.4',
+      costRp: 13,
+      maxLv: 1,
+      reqHqLevel: 4,
+      req: ['inf_lab_3'],
+      desc: '첨단국방연구소(Lv.4 · 연구 슬롯 +9 · 안락함 +17) 증축 가능'
+    },
+    inf_barracks_4: {
+      id: 'inf_barracks_4',
+      branch: 'infra',
+      name: '막사 Lv.4',
+      costRp: 14,
+      maxLv: 1,
+      reqHqLevel: 4,
+      req: ['inf_barracks_3'],
+      desc: '통합막사(Lv.4 · 요원 수용 +14명 · 안락함 +28) 증축 가능'
+    },
+
+    pwr_set_1: {
+      id: 'pwr_set_1',
+      branch: 'power',
+      name: '전력세트 Lv.1',
+      costRp: 4,
+      maxLv: 1,
+      reqHqLevel: 2,
+      req: [],
+      desc: '소형 태양광 발전기 · 소형 풍력 발전기 · 야전축전지 건설 가능'
+    },
+    pwr_solar_2: {
+      id: 'pwr_solar_2',
+      branch: 'power',
+      name: '태양광 Lv.2',
+      costRp: 6,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['pwr_set_1'],
+      desc: '중형 태양광 발전기(Lv.2 · 주간 충전 +58 · 용량 +30) 강화 가능'
+    },
+    pwr_wind_2: {
+      id: 'pwr_wind_2',
+      branch: 'power',
+      name: '풍력 Lv.2',
+      costRp: 6,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['pwr_set_1'],
+      desc: '중형 풍력 발전기(Lv.2 · 주간 +30 · 야간 +1.45/s · 용량 +20) 강화 가능'
+    },
+    pwr_battery_2: {
+      id: 'pwr_battery_2',
+      branch: 'power',
+      name: '배터리 Lv.2',
+      costRp: 6,
+      maxLv: 1,
+      reqHqLevel: 3,
+      req: ['pwr_set_1'],
+      desc: '군용축전지(Lv.2 · 전력 저장 용량 +145 · 주간 +10) 강화 가능'
+    },
+    pwr_solar_3: {
+      id: 'pwr_solar_3',
+      branch: 'power',
+      name: '태양광 Lv.3',
+      costRp: 11,
+      maxLv: 1,
+      reqHqLevel: 4,
+      req: ['pwr_solar_2'],
+      desc: '대형 태양광 발전기(Lv.3 · 주간 충전 +110 · 용량 +50) 강화 가능'
+    },
+    pwr_wind_3: {
+      id: 'pwr_wind_3',
+      branch: 'power',
+      name: '풍력 Lv.3',
+      costRp: 11,
+      maxLv: 1,
+      reqHqLevel: 4,
+      req: ['pwr_wind_2'],
+      desc: '대형 풍력 발전기(Lv.3 · 주간 +55 · 야간 +2.60/s · 용량 +35) 강화 가능'
+    },
+    pwr_battery_3: {
+      id: 'pwr_battery_3',
+      branch: 'power',
+      name: '배터리 Lv.3',
+      costRp: 11,
+      maxLv: 1,
+      reqHqLevel: 4,
+      req: ['pwr_battery_2'],
+      desc: '전력저장소(Lv.3 · 전력 저장 용량 +280 · 주간 +20) 강화 가능'
     },
     infra_repeat: {
       id: 'infra_repeat',
-      branch: 'power_infra',
+      branch: 'power',
       name: '고밀도 ESS 전력망',
       costRp: 16,
       costStep: 9,
       maxLv: 5,
       reqHqLevel: 5,
-      req: ['inf_tier4'],
+      req: ['pwr_solar_3', 'pwr_wind_3', 'pwr_battery_3'],
       desc: '레벨당 본부·태양광·풍력·배터리 주간 충전량 및 전력 용량 +10%'
     },
+
     b1_drill_1: {
       id: 'b1_drill_1',
       branch: 'bunker_eng',
@@ -1246,7 +1518,8 @@ ZS.DATA = (function () {
       category: 'infra',
       layer: 'struct',
       subType: 'power',
-      reqHqLevel: 1,
+      reqHqLevel: 2,
+      reqTech: 'pwr_set_1',
       cost: { wood: 10, scrap: 20 },
       maxHp: 135,
       dayCharge: 28,
@@ -1262,7 +1535,8 @@ ZS.DATA = (function () {
       category: 'infra',
       layer: 'struct',
       subType: 'power',
-      reqHqLevel: 1,
+      reqHqLevel: 2,
+      reqTech: 'pwr_set_1',
       cost: { wood: 8, scrap: 18 },
       maxHp: 140,
       dayCharge: 14,
@@ -1278,7 +1552,8 @@ ZS.DATA = (function () {
       category: 'infra',
       layer: 'struct',
       subType: 'power',
-      reqHqLevel: 1,
+      reqHqLevel: 2,
+      reqTech: 'pwr_set_1',
       cost: { wood: 6, scrap: 18 },
       maxHp: 165,
       dayCharge: 4,
@@ -1320,7 +1595,7 @@ ZS.DATA = (function () {
       ammoCap: 30,
       cozy: 3,
       cozyGroup: 'infra_workshop',
-      desc: '[생산 슬롯 +2→+4→+6 · 3단 진화 · 무전력] 임시보급소 → 야전보급소 → 군수보급소. 생산 슬롯과 매일 아침 탄환 비축량을 늘립니다.'
+      desc: '[생산 슬롯 +2→+4→+6→+9 · 4단 진화 · 무전력] 임시보급소 → 야전보급소 → 군수보급소 → 통합보급소. 생산 슬롯과 매일 아침 탄환 비축량을 늘립니다.'
     },
     research_lab: {
       id: 'research_lab',
@@ -1334,7 +1609,7 @@ ZS.DATA = (function () {
       researchSlots: 2,
       cozy: 4,
       cozyGroup: 'infra_lab',
-      desc: '[연구 슬롯 +2→+4→+6 · 3단 진화 · 무전력] 간이연구소 → 야전연구소 → 군사연구소. 연구요원 배치 상한을 확장합니다.'
+      desc: '[연구 슬롯 +2→+4→+6→+9 · 4단 진화 · 무전력] 간이연구소 → 야전연구소 → 군사연구소 → 첨단국방연구소. 연구요원 배치 상한을 확장합니다.'
     },
     repair_bay: {
       id: 'repair_bay',
@@ -1343,6 +1618,7 @@ ZS.DATA = (function () {
       layer: 'struct',
       subType: 'decor',
       reqHqLevel: 1,
+      reqTech: 'inf_repair_1',
       cost: { wood: 10, scrap: 14 },
       maxHp: 165,
       cozy: 5,
@@ -1359,6 +1635,7 @@ ZS.DATA = (function () {
       layer: 'struct',
       subType: 'decor',
       reqHqLevel: 1,
+      reqTech: 'inf_flood_1',
       cost: { wood: 6, scrap: 16 },
       requiresPower: true,
       powerIdle: 0.50,
@@ -1379,7 +1656,8 @@ ZS.DATA = (function () {
       category: 'decor',
       layer: 'struct',
       subType: 'decor',
-      reqHqLevel: 1,
+      reqHqLevel: 2,
+      reqTech: 'inf_amenities',
       cost: { wood: 14, coin: 8 },
       maxHp: 145,
       cozy: 10,
@@ -1414,7 +1692,8 @@ ZS.DATA = (function () {
       category: 'decor',
       layer: 'struct',
       subType: 'decor',
-      reqHqLevel: 1,
+      reqHqLevel: 2,
+      reqTech: 'inf_amenities',
       cost: { wood: 18, coin: 14 },
       maxHp: 135,
       cozy: 16,
@@ -2468,11 +2747,11 @@ ZS.DATA = (function () {
           icon: 'tech-sniper',
           iconCls: 'icon-rp',
           badge: '1단계',
-          title: '연구에서 감시탑 해금',
+          title: '연구에서 감시탑 개방',
           chips: [
-            { icon: 'res-rp', iconCls: 'icon-rp', text: '4 RP · 대물 저격 체계' }
+            { icon: 'res-rp', iconCls: 'icon-rp', text: '4 RP · 감시탑 Lv.1' }
           ],
-          target: { selector: '#btn-open-tech', label: '방어선 연구 [T] 열기', side: 'bottom' }
+          target: { selector: '#btn-open-tech', label: '연구 [T] 열기', side: 'bottom' }
         },
         {
           id: 'w4_build_sniper',
@@ -2493,11 +2772,11 @@ ZS.DATA = (function () {
           icon: 'cat-infra',
           iconCls: 'icon-rp',
           badge: '3단계',
-          title: '연구에서 보급소 해금',
+          title: '연구에서 보급소 개방',
           chips: [
-            { icon: 'res-rp', iconCls: 'icon-rp', text: '1 RP · 야전 보급소' }
+            { icon: 'res-rp', iconCls: 'icon-rp', text: '1 RP · 보급소 Lv.1' }
           ],
-          target: { selector: '#btn-open-tech', label: '방어선 연구 [T] 열기', side: 'bottom' }
+          target: { selector: '#btn-open-tech', label: '연구 [T] 열기', side: 'bottom' }
         },
         {
           id: 'w4_trade_wood',

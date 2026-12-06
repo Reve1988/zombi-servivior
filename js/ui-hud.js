@@ -655,7 +655,7 @@ window.ZS = window.ZS || {};
 
   const ACTION_TARGET_MAP = {
     open_pop: { selector: '#btn-open-pop', label: '여기 클릭 · 인구 배치 [P]', side: 'bottom' },
-    open_tech: { selector: '#btn-open-tech', label: '여기 클릭 · 공학 연구 [T]', side: 'bottom' },
+    open_tech: { selector: '#btn-open-tech', label: '여기 클릭 · 연구 [T]', side: 'bottom' },
     open_trader: { selector: '#btn-trader', label: '여기 클릭 · 보급 교역소', side: 'bottom' },
     open_recon: { selector: '#btn-toggle-recon', label: '여기 클릭 · 정찰 레이더', side: 'bottom' },
     open_wind: { selector: '#btn-toggle-wind-layer', label: '여기 클릭 · 강풍 지대 보기 [V]', side: 'right' },
@@ -995,13 +995,13 @@ window.ZS = window.ZS || {};
       const b = activeBriefingState.briefing;
       if (b && b.tutorialWave === 4 && isWaveBriefingPanelOpen()) {
         if (!activeBriefingState.completedSteps.has(0)) {
-          return '먼저 연구 [T]에서 감시탑을 해금하세요.';
+          return '먼저 연구 [T]에서 감시탑 Lv.1을 완료하세요.';
         }
         if (!activeBriefingState.completedSteps.has(1)) {
           return '먼저 본부 좌하단에 감시탑을 건설하세요.';
         }
         if (!activeBriefingState.completedSteps.has(2)) {
-          return '먼저 연구 [T]에서 보급소를 해금하세요.';
+          return '먼저 연구 [T]에서 보급소 Lv.1을 완료하세요.';
         }
         if (!activeBriefingState.completedSteps.has(3)) {
           return '먼저 상점에서 목재 ×1 교환을 진행하세요.';
@@ -1619,7 +1619,7 @@ window.ZS = window.ZS || {};
     if (ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel(targetTechId) > 0) {
       return {
         selector: '#btn-close-tech',
-        label: targetTechId === 'inf_sniper' ? '감시탑 해금 완료! 닫기' : '보급소 해금 완료! 닫기',
+        label: targetTechId === 'inf_sniper' ? '감시탑 연구 완료! 닫기' : '보급소 연구 완료! 닫기',
         side: 'left',
         insideTechModal: true
       };
@@ -1628,7 +1628,7 @@ window.ZS = window.ZS || {};
     if (selId !== targetTechId) {
       return {
         selector: `#tech-modal .tech-graph-node[data-tech-id="${targetTechId}"]`,
-        label: targetTechId === 'inf_sniper' ? '1) 대물 저격 체계 클릭' : '1) 야전 보급소 해금 클릭',
+        label: targetTechId === 'inf_sniper' ? '1) 감시탑 Lv.1 클릭' : '1) 보급소 Lv.1 클릭',
         side: 'right',
         insideTechModal: true,
         techNodeId: targetTechId
@@ -3408,7 +3408,7 @@ window.ZS = window.ZS || {};
           iconCls: 'icon-rp',
           title: '연구포인트 (RP)',
           badge: `${Math.floor(st.rp || 0)} RP`,
-          body: '연구 요원이 매일 아침 생산하며 5계열 연구 트리를 해금',
+          body: '연구 요원이 매일 아침 생산하며 6계열 연구트랙에 사용',
           foot: `연구 요원 ${jobs.research || 0}명 배치 · 상단 연구 버튼 [T]`
         })
       };
@@ -3601,7 +3601,7 @@ window.ZS = window.ZS || {};
           title: '연구',
           kbd: 'T',
           highlight: `보유 연구포인트 ${Math.floor(st.rp || 0)} RP`,
-          body: '5계열 공학 기술을 연구해 고급 포탑과 기지 인프라를 해금합니다.'
+          body: '6계열 연구트랙을 발전시켜 고급 포탑과 기지 인프라를 강화합니다.'
         })
       };
     }

@@ -841,12 +841,20 @@ def render_supply_workshop_lv3():
     return workshop_builder_153.render_workshop_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
+def render_supply_workshop_lv4():
+    return workshop_builder_153.render_workshop_level_detailed(4, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+
+
 def render_research_lab():
     return lab_builder_153.render_lab_level_detailed(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_research_lab_lv3():
     return lab_builder_153.render_lab_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+
+
+def render_research_lab_lv4():
+    return lab_builder_153.render_lab_level_detailed(4, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_repair_bay():
@@ -1172,6 +1180,7 @@ def main():
             ("supply_workshop", render_supply_workshop),
             ("supply_workshop_lv2", render_supply_workshop_lv2),
             ("supply_workshop_lv3", render_supply_workshop_lv3),
+            ("supply_workshop_lv4", render_supply_workshop_lv4),
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
@@ -1181,6 +1190,7 @@ def main():
             ("research_lab", render_research_lab),
             ("research_lab_lv2", render_research_lab_lv2),
             ("research_lab_lv3", render_research_lab_lv3),
+            ("research_lab_lv4", render_research_lab_lv4),
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
@@ -1350,8 +1360,10 @@ def main():
             ("field_tent_lv4", render_field_tent_lv4),
             ("supply_workshop_lv2", render_supply_workshop_lv2),
             ("supply_workshop_lv3", render_supply_workshop_lv3),
+            ("supply_workshop_lv4", render_supply_workshop_lv4),
             ("research_lab_lv2", render_research_lab_lv2),
             ("research_lab_lv3", render_research_lab_lv3),
+            ("research_lab_lv4", render_research_lab_lv4),
             ("repair_bay_lv2", render_repair_bay_lv2),
             ("repair_bay_lv3", render_repair_bay_lv3),
         ):
