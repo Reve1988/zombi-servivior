@@ -835,8 +835,8 @@ window.ZS = window.ZS || {};
     if (goal.mode === 'exact') {
       const items = [
         { label: '전투', icon: 'cat-defense', cls: 'icon-coin', cur: jobs.combat || 0, tgt: goal.combat },
-        { label: '생산', icon: 'act-repair', cls: 'icon-ap', cur: jobs.prod || 0, tgt: goal.prod },
-        { label: '연구', icon: 'res-rp', cls: 'icon-rp', cur: jobs.research || 0, tgt: goal.research }
+        { label: '연구', icon: 'res-rp', cls: 'icon-rp', cur: jobs.research || 0, tgt: goal.research },
+        { label: '생산', icon: 'act-repair', cls: 'icon-ap', cur: jobs.prod || 0, tgt: goal.prod }
       ];
       return `
         <div class="pop-tut-bar">
@@ -889,7 +889,7 @@ window.ZS = window.ZS || {};
         return '먼저 본부 아래쪽 지정 위치에 초소를 1기 배치하세요.';
       }
       if (!(jobs.combat === 2 && jobs.prod === 2 && jobs.research === 2)) {
-        return `인구 배치 [P]에서 전투 2 · 생산 2 · 연구 2로 배치해야 전투를 시작할 수 있습니다. (현재 ${jobs.combat || 0}/${jobs.prod || 0}/${jobs.research || 0})`;
+        return `인구 배치 [P]에서 전투 2 · 연구 2 · 생산 2로 배치해야 전투를 시작할 수 있습니다. (현재 ${jobs.combat || 0}/${jobs.research || 0}/${jobs.prod || 0})`;
       }
       return '';
     }
@@ -1294,17 +1294,17 @@ window.ZS = window.ZS || {};
       if ((jobs.combat || 0) > 2) {
         return { selector: '#pop-modal .pop-step-btn.minus[data-job-role="combat"]', label: `전투 − 클릭 (${jobs.combat || 0}/2)`, side: 'top', insidePopModal: true };
       }
-      if ((jobs.prod || 0) < 2) {
-        return { selector: '#pop-modal .pop-step-btn.plus[data-job-role="prod"]', label: `생산 + 클릭 (${jobs.prod || 0}/2)`, side: 'top', insidePopModal: true };
-      }
-      if ((jobs.prod || 0) > 2) {
-        return { selector: '#pop-modal .pop-step-btn.minus[data-job-role="prod"]', label: `생산 − 클릭 (${jobs.prod || 0}/2)`, side: 'top', insidePopModal: true };
-      }
       if ((jobs.research || 0) < 2) {
         return { selector: '#pop-modal .pop-step-btn.plus[data-job-role="research"]', label: `연구 + 클릭 (${jobs.research || 0}/2)`, side: 'top', insidePopModal: true };
       }
       if ((jobs.research || 0) > 2) {
         return { selector: '#pop-modal .pop-step-btn.minus[data-job-role="research"]', label: `연구 − 클릭 (${jobs.research || 0}/2)`, side: 'top', insidePopModal: true };
+      }
+      if ((jobs.prod || 0) < 2) {
+        return { selector: '#pop-modal .pop-step-btn.plus[data-job-role="prod"]', label: `생산 + 클릭 (${jobs.prod || 0}/2)`, side: 'top', insidePopModal: true };
+      }
+      if ((jobs.prod || 0) > 2) {
+        return { selector: '#pop-modal .pop-step-btn.minus[data-job-role="prod"]', label: `생산 − 클릭 (${jobs.prod || 0}/2)`, side: 'top', insidePopModal: true };
       }
       return { selector: '#btn-close-pop', label: '2·2·2 배치 완료! 닫기', side: 'left', insidePopModal: true };
     }

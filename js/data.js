@@ -2297,8 +2297,8 @@ ZS.DATA = (function () {
           title: '인구 2·2·2 배치',
           chips: [
             { icon: 'cat-defense', iconCls: 'icon-coin', text: '전투 2' },
-            { icon: 'act-repair', iconCls: 'icon-ap', text: '생산 2' },
-            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 2' }
+            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 2' },
+            { icon: 'act-repair', iconCls: 'icon-ap', text: '생산 2' }
           ],
           target: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }
         },
