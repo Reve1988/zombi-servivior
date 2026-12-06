@@ -2030,11 +2030,156 @@ window.ZS = window.ZS || {};
 
   const _b1CatalogSpriteCache = new Map();
 
-  function getB1CatalogSpriteDims(specKey) {
-    if (specKey === 'b1s_elevator') {
-      return { logW: 112, logH: 136 };
+  function catalogTileSeed(x, y) {
+    let h = ((x * 374761393) ^ (y * 668265263) ^ 0x51a7b3c9) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+
+  function buildCatalogB1BoardUg(mode) {
+    const B1_SIZE = (ZS.DATA && ZS.DATA.B1_SIZE) || 23;
+    const ELEV_POS = (ZS.DATA && ZS.DATA.B1_ELEVATOR_POS) || { x: 11, y: 11 };
+    const grid = [];
+    const b1StructGrid = [];
+    const corridorConnected = new Uint8Array(B1_SIZE * B1_SIZE);
+    for (let y = 0; y < B1_SIZE; y++) {
+      const row = [];
+      const sRow = [];
+      for (let x = 0; x < B1_SIZE; x++) {
+        const isBedrock = x === 0 || y === 0 || x === B1_SIZE - 1 || y === B1_SIZE - 1;
+        const isElev = x === ELEV_POS.x && y === ELEV_POS.y;
+        const isCore3x3 = Math.abs(x - ELEV_POS.x) <= 1 && Math.abs(y - ELEV_POS.y) <= 1;
+        const isPermCorridor = isCore3x3 && !isElev;
+        if (isPermCorridor) corridorConnected[y * B1_SIZE + x] = 1;
+        const d = Math.max(Math.abs(x - ELEV_POS.x), Math.abs(y - ELEV_POS.y));
+        const rockTier = d <= 4 ? 1 : d <= 7 ? 2 : 3;
+        row.push({
+          excavated: isCore3x3,
+          bedrock: isBedrock,
+          permanentCorridor: isPermCorridor,
+          corridor: isPermCorridor,
+          elevator: isElev,
+          permanentCore: isElev,
+          rockTier,
+          roomId: null,
+          dirtSeed: +catalogTileSeed(x, y).toFixed(4)
+        });
+        sRow.push(null);
+      }
+      grid.push(row);
+      b1StructGrid.push(sRow);
     }
-    return { logW: 112, logH: 116 };
+
+    const ug = {
+      grid,
+      corridorConnected,
+      rooms: {},
+      doors: {},
+      b1StructGrid
+    };
+
+    if (mode !== 'showcase') return ug;
+
+    // Cross corridor arms
+    for (let y = 4; y <= 18; y++) {
+      const c = grid[y][11];
+      if (!c.bedrock && !c.elevator) {
+        c.excavated = true;
+        c.corridor = true;
+        corridorConnected[y * B1_SIZE + 11] = 1;
+      }
+    }
+    for (let x = 4; x <= 18; x++) {
+      const c = grid[11][x];
+      if (!c.bedrock && !c.elevator) {
+        c.excavated = true;
+        c.corridor = true;
+        corridorConnected[11 * B1_SIZE + x] = 1;
+      }
+    }
+
+    const roomSpecs = [
+      {
+        id: 1, role: 'quarters', x0: 8, y0: 5, x1: 10, y1: 7, door: '10,6|11,6',
+        gadgets: [
+          [8, 5, 'b1_bunk_bed', 0], [9, 5, 'b1_bunk_bed', 0],
+          [8, 6, 'b1_locker', 1], [8, 7, 'b1_shower_booth', 1], [9, 7, 'b1_air_purifier', 0]
+        ]
+      },
+      {
+        id: 2, role: 'lounge', x0: 12, y0: 5, x1: 14, y1: 7, door: '11,6|12,6',
+        gadgets: [
+          [13, 5, 'vending_machine', 0], [14, 5, 'arcade_neon', 0],
+          [14, 6, 'b1_coffee_bar', 3], [13, 7, 'b1_media_screen', 2]
+        ]
+      },
+      {
+        id: 3, role: 'research_lab', x0: 5, y0: 8, x1: 7, y1: 10, door: '6,10|6,11',
+        gadgets: [
+          [5, 8, 'b1_research_desk', 0], [6, 8, 'b1_server_rack', 0],
+          [7, 8, 'b1_specimen_bench', 0], [6, 9, 'b1_holo_table', 0]
+        ]
+      },
+      {
+        id: 4, role: 'power_vault', x0: 15, y0: 8, x1: 17, y1: 10, door: '16,10|16,11',
+        gadgets: [
+          [15, 8, 'b1_ess_rack', 0], [16, 8, 'b1_power_panel', 0], [17, 8, 'b1_backup_gen', 0]
+        ]
+      },
+      {
+        id: 5, role: 'supply_depot', x0: 5, y0: 12, x1: 7, y1: 14, door: '6,11|6,12',
+        gadgets: [
+          [5, 13, 'b1_pallet_rack', 1], [6, 13, 'b1_logistics_term', 0],
+          [5, 14, 'b1_ammo_press', 2], [7, 14, 'b1_rocket_rig', 2]
+        ]
+      },
+      {
+        id: 6, role: 'hydroponics', x0: 8, y0: 14, x1: 10, y1: 16, door: '10,15|11,15',
+        gadgets: [
+          [8, 14, 'b1_hydro_bed', 0], [9, 14, 'b1_grow_led', 0],
+          [8, 16, 'b1_nutrient_tank', 2], [9, 16, 'b1_cold_storage', 2]
+        ]
+      },
+      {
+        id: 7, role: 'armory', x0: 12, y0: 14, x1: 14, y1: 16, door: '11,15|12,15',
+        gadgets: [
+          [13, 14, 'b1_powder_bench', 0], [14, 14, 'b1_armor_welder', 0], [13, 16, 'b1_drone_station', 0]
+        ]
+      }
+    ];
+
+    for (let i = 0; i < roomSpecs.length; i++) {
+      const rs = roomSpecs[i];
+      const tiles = [];
+      for (let y = rs.y0; y <= rs.y1; y++) {
+        for (let x = rs.x0; x <= rs.x1; x++) {
+          const c = grid[y][x];
+          c.excavated = true;
+          c.corridor = false;
+          c.permanentCorridor = false;
+          c.roomId = rs.id;
+          tiles.push([x, y]);
+        }
+      }
+      ug.rooms[rs.id] = { id: rs.id, role: rs.role, connected: true, tiles };
+      ug.doors[rs.door] = true;
+      for (let g = 0; g < rs.gadgets.length; g++) {
+        const [gx, gy, gid, rot] = rs.gadgets[g];
+        b1StructGrid[gy][gx] = { id: gid, rot };
+      }
+    }
+
+    return ug;
+  }
+
+  function getB1CatalogSpriteDims(specKey) {
+    if (specKey === 'b1s_board_initial' || specKey === 'b1s_board_showcase') {
+      return { logW: 1612, logH: 868, scale: 2 };
+    }
+    if (specKey === 'b1s_elevator') {
+      return { logW: 112, logH: 136, scale: 4 };
+    }
+    return { logW: 112, logH: 116, scale: 4 };
   }
 
   function renderB1CatalogSprite(specKey) {
@@ -2045,7 +2190,7 @@ window.ZS = window.ZS || {};
     const Iso = ZS.Iso;
     if (!Iso) return '';
     const dims = getB1CatalogSpriteDims(specKey);
-    const scale = 4;
+    const scale = dims.scale || 4;
     const cv = document.createElement('canvas');
     cv.width = dims.logW * scale;
     cv.height = dims.logH * scale;
@@ -2064,15 +2209,75 @@ window.ZS = window.ZS || {};
       Iso.setViewport(dims.logW, dims.logH);
       Iso.resetRenderModifiers();
       Iso.cam.zoom = 1.0;
-      Iso.cam.x = 0;
-      Iso.cam.y = 17;
 
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.clearRect(0, 0, dims.logW, dims.logH);
+      if (specKey === 'b1s_board_initial' || specKey === 'b1s_board_showcase') {
+        const isShowcase = specKey === 'b1s_board_showcase';
+        const B1_SIZE = (ZS.DATA && ZS.DATA.B1_SIZE) || 23;
+        const ug = buildCatalogB1BoardUg(isShowcase ? 'showcase' : 'initial');
+        Iso.cam.x = 0;
+        Iso.cam.y = 402;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, dims.logW, dims.logH);
 
-      // Subterranean 2-layer diorama plinth underneath (0, 0)
-      Iso.drawVoxelBox(ctx, 0, 0, -5.5, 1, 1, 2.8, { base: '#2B323D', noTop: true });
-      Iso.drawVoxelBox(ctx, 0, 0, -2.7, 1, 1, 2.7, { base: '#3B424E', noTop: true });
+        drawB1DioramaSlab(ctx, B1_SIZE, false);
+        for (let y = 0; y < B1_SIZE; y++) {
+          for (let x = 0; x < B1_SIZE; x++) {
+            drawB1TileFloor(ctx, ug, x, y, ug.grid[y][x], B1_SIZE, false, 1.0);
+          }
+        }
+        for (let dSum = 0; dSum <= (B1_SIZE - 1) * 2; dSum++) {
+          const minX = Math.max(0, dSum - (B1_SIZE - 1));
+          const maxX = Math.min(B1_SIZE - 1, dSum);
+          for (let tx = minX; tx <= maxX; tx++) {
+            const ty = dSum - tx;
+            const cell = ug.grid[ty][tx];
+            if (!cell) continue;
+            if (!cell.excavated) {
+              drawB1RockBlock(ctx, ug, tx, ty, cell, B1_SIZE, false, 1.0);
+              continue;
+            }
+            const cellSpace = getB1SpaceKey(cell);
+            if (!cell.elevator && ty > 1) {
+              const north = ug.grid[ty - 1][tx];
+              if (north && north.excavated && !north.elevator && getB1SpaceKey(north) !== cellSpace) {
+                const key = `${tx},${ty - 1}|${tx},${ty}`;
+                drawB1PartitionWallOrDoor(ctx, 'x', tx, ty, !!ug.doors[key], false, 1.0);
+              }
+            }
+            if (!cell.elevator && tx > 1) {
+              const west = ug.grid[ty][tx - 1];
+              if (west && west.excavated && !west.elevator && getB1SpaceKey(west) !== cellSpace) {
+                const key = `${tx - 1},${ty}|${tx},${ty}`;
+                drawB1PartitionWallOrDoor(ctx, 'y', tx, ty, !!ug.doors[key], false, 1.0);
+              }
+            }
+            if (cell.elevator) {
+              drawB1ElevatorCore(ctx, tx, ty, 0.45, false, 1.0);
+            }
+            const gadget = ug.b1StructGrid && ug.b1StructGrid[ty] && ug.b1StructGrid[ty][tx];
+            if (gadget) {
+              const painter = makeB1WorldPainter(ctx, tx, ty, 2.0, false, 0.45, {
+                rot: gadget.rot || 0,
+                active: true,
+                blackoutPaused: false
+              });
+              paintB1Gadget(painter, gadget.id);
+            }
+          }
+        }
+        if (isShowcase) {
+          drawB1RoomLabelsAndWarnings(ctx, ug, B1_SIZE, 1.0);
+        }
+      } else {
+        Iso.cam.x = 0;
+        Iso.cam.y = 17;
+
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, dims.logW, dims.logH);
+
+        // Subterranean 2-layer diorama plinth underneath (0, 0)
+        Iso.drawVoxelBox(ctx, 0, 0, -5.5, 1, 1, 2.8, { base: '#2B323D', noTop: true });
+        Iso.drawVoxelBox(ctx, 0, 0, -2.7, 1, 1, 2.7, { base: '#3B424E', noTop: true });
 
       const gMatch = /^b1g_(.+)_d([0-3])$/.exec(specKey);
       if (gMatch) {
@@ -2187,6 +2392,7 @@ window.ZS = window.ZS || {};
         drawB1RockFaceWall(ctx, 'east', -1, 0, 9.5, roomCell, mockUg, false, 1.0);
         Iso.drawVoxelBox(ctx, -0.09, -0.09, 9.5, 1.09, 0.09, 0.9, { base: '#8B96A4' });
         Iso.drawVoxelBox(ctx, -0.09, -0.09, 9.5, 0.09, 1.09, 0.9, { base: '#8B96A4' });
+        }
       }
     } finally {
       if (Iso.setElevationOffset) Iso.setElevationOffset(prevElev);

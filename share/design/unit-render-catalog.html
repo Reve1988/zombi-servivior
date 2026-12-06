@@ -1018,6 +1018,7 @@
           skey,
           logW: dims.logW,
           logH: dims.logH,
+          scale: dims.scale || 4,
           get src() {
             return R.renderB1CatalogSprite(skey);
           }
@@ -1029,6 +1030,12 @@
       function getAnySpriteMeta(skey) {
         if (!skey) return null;
         return BLDGS[skey] || TERRAIN[skey] || getB1DynamicMeta(skey) || null;
+      }
+
+      function formatSpriteRes(meta, withSuffix = true) {
+        if (!meta) return '';
+        const sc = meta.scale || 4;
+        return `${meta.logW * sc}×${meta.logH * sc}${withSuffix ? ` (${sc}x)` : ''}`;
       }
 
       function resolveSpriteSrc(meta) {
@@ -1131,6 +1138,8 @@
         ramp_gate_w: '게이트 경사로 (W · 서향 오르막)',
         ramp_gate_s: '게이트 경사로 (S · 남향 오르막)',
         ramp_gate_n: '게이트 경사로 (N · 북향 오르막)',
+        b1s_board_initial: '전체 지하 층 · 초기 원형 (23×23)',
+        b1s_board_showcase: '전체 지하 층 · 7대 구역 전개 예시 (23×23)',
         b1s_elevator: '지하 B1 승강기 코어 (11,11)',
         b1s_rock_t1: '1단계 연암 블록 (Dig AP 1)',
         b1s_rock_t2: '2단계 중경암 블록 (Dig AP 2)',
@@ -1229,7 +1238,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
-        { id: 'underground', title: '지하', note: '32종 · 지하 B1 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 2종 + B1 4x 캔버스 4방위 회전)' },
+        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 2종 + B1 캔버스)' },
         { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
       ];
 
@@ -1576,8 +1585,22 @@
           });
         });
 
-        // 3b. Underground (B1 Structural Tiles 5 + Facilities 27 = 32)
+        // 3b. Underground (B1 Full Board 1 + Structural Tiles 5 + Facilities 27 = 33)
         const b1StructEntries = [
+          {
+            key: 'b1:underground_board',
+            id: 'b1_layer_board',
+            name: '전체 지하 층',
+            defaultVariantId: 'b1s_board_initial',
+            defaultSpriteKey: 'b1s_board_initial',
+            badgeCorner: 'B1 전체 보드',
+            variants: [
+              { id: 'b1s_board_initial', label: '초기 원형 (23×23)', fullLabel: '전체 지하 층 · 초기 원형 (23×23)', key: 'b1s_board_initial' },
+              { id: 'b1s_board_showcase', label: '7대 구역 전개', fullLabel: '전체 지하 층 · 7대 구역 전개 예시 (23×23)', key: 'b1s_board_showcase' }
+            ],
+            desc: '23×23 지하 B1 전체 지층 단면 보드 (3단 지하 암반 슬래브 · 외곽 불굴 암반 · 1~3단계 암반 · 중앙 승강기 코어 및 7대 전용 구역 전개 비교).',
+            badges: [{ text: '23×23 B1 보드', cls: '' }, { text: '3224×1736 (2x)', cls: '' }]
+          },
           {
             key: 'b1:elevator',
             id: 'b1_elevator',
@@ -2012,9 +2035,11 @@
         } else {
           const skey = getActiveSpriteKey(entry, tickStep);
           const meta = getAnySpriteMeta(skey);
-          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
+          const fitW = lay.boxMaxW || (meta.logW > 600 ? 540 : 0);
+          const fitH = lay.boxMaxH || (meta.logW > 600 ? 500 : 0);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, fitW, fitH);
           stageHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, '', entry.key, entry.name);
-          resText = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
+          resText = formatSpriteRes(meta, true);
         }
 
         const selV = getSelectedVariant(entry);
@@ -2152,7 +2177,9 @@
           const skey = getActiveSpriteKey(entry, animStep);
           const meta = getAnySpriteMeta(skey);
           if (!meta) return;
-          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
+          const fitW = lay.boxMaxW || (meta.logW > 600 ? 540 : 0);
+          const fitH = lay.boxMaxH || (meta.logW > 600 ? 500 : 0);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, fitW, fitH);
           img.style.width = `${sz.w}px`;
           img.style.height = `${sz.h}px`;
           const guide = img.parentElement && img.parentElement.querySelector('.tile-guide-svg');
@@ -2165,14 +2192,15 @@
         if (ui.modalEntry) renderModalBody();
       }
 
-      function getSheetCellLayout(count, scaleMode, maxLogW, maxLogH) {
+      function getSheetCellLayout(count, scaleMode, maxLogW, maxLogH, nativeScale = 4) {
         if (scaleMode === 'native4x') {
-          const natW = maxLogW * 4;
-          const natH = maxLogH * 4;
+          const scNat = nativeScale || 4;
+          const natW = maxLogW * scNat;
+          const natH = maxLogH * scNat;
           return {
             minW: Math.max(300, natW + 32),
             stageH: natH + 28,
-            desiredScale: 4.0,
+            desiredScale: scNat,
             maxBoxW: 0,
             maxBoxH: 0,
             useFit: count <= 4
@@ -2225,7 +2253,7 @@
             </div>
             <div class="sheet-cell-foot">
               <div class="sheet-cell-label">${label}</div>
-              <div class="sheet-cell-sub">${spriteKey} · ${meta.logW * 4}×${meta.logH * 4}px${noteText}</div>
+              <div class="sheet-cell-sub">${spriteKey} · ${formatSpriteRes(meta, false)}px${noteText}</div>
             </div>
           </div>
         `;
@@ -2291,11 +2319,11 @@
           const meta = getAnySpriteMeta(skey);
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
           if (skey.includes('_hesco_') || skey.includes('_conc_')) {
-            heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
+            heroTag = `${getStageLabel(skey)} (${formatSpriteRes(meta, false)})`;
           } else if (matchedVar) {
-            heroTag = `${matchedVar.fullLabel} (${meta.logW * 4}×${meta.logH * 4})`;
+            heroTag = `${matchedVar.fullLabel} (${formatSpriteRes(meta, false)})`;
           } else if (getAnySpriteMeta(skey)) {
-            heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
+            heroTag = `${getStageLabel(skey)} (${formatSpriteRes(meta, false)})`;
           }
           previewHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, 'modal-hero-img', '', entry.name);
         }
@@ -2530,7 +2558,8 @@
           ).filter((it) => getAnySpriteMeta(it.key));
           const maxLogW = Math.max(...items.map((it) => getAnySpriteMeta(it.key).logW));
           const maxLogH = Math.max(...items.map((it) => getAnySpriteMeta(it.key).logH));
-          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const natSc = Math.max(...items.map((it) => getAnySpriteMeta(it.key).scale || 4));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH, natSc);
           const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
           const cells = items.map((it) => buildImgCell(getAnySpriteMeta(it.key), it.key, it.id, it.fullLabel, it.note, cellLay, activeSel === it.id));
           sheetHtml = `
@@ -2713,7 +2742,9 @@
             const img = card.querySelector('[data-bldg-entry]');
             const meta = getAnySpriteMeta(getActiveSpriteKey(entry, animStep));
             if (img && meta) {
-              const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
+              const fitW = lay.boxMaxW || (meta.logW > 600 ? 540 : 0);
+              const fitH = lay.boxMaxH || (meta.logW > 600 ? 500 : 0);
+              const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, fitW, fitH);
               img.setAttribute('src', resolveSpriteSrc(meta));
               img.style.width = `${sz.w}px`;
               img.style.height = `${sz.h}px`;
@@ -2723,7 +2754,7 @@
                 guide.setAttribute('height', String(Math.round(34 * sz.sc)));
               }
               const resBadge = card.querySelector('.stage-res-badge');
-              if (resBadge) resBadge.textContent = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
+              if (resBadge) resBadge.textContent = formatSpriteRes(meta, true);
             }
           }
           return;
