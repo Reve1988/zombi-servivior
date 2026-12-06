@@ -673,6 +673,7 @@ window.ZS = window.ZS || {};
     completedSteps: new Set(),
     manualDone: new Set(),
     baselines: { fieldTents: 0, labs: 0, researchers: 0, bunkers: 0, snipers: 0, workshops: 0 },
+    panDist: 0,
     nightTourMode: false,
     nightTourIdx: 0,
     popCloseHintPending: false,
@@ -763,7 +764,7 @@ window.ZS = window.ZS || {};
     const N = ZS.DATA.GRID_SIZE || 26;
     const checkId = itemId || 'field_tent';
     const innerCandidates = [
-      [12, 12], [13, 12], [12, 14], [13, 14], [12, 13], [14, 13], [14, 12], [14, 14]
+      [12, 12], [13, 12], [13, 14], [12, 14], [12, 13], [14, 13], [14, 12], [14, 14]
     ];
     for (let i = 0; i < innerCandidates.length; i++) {
       const tx = innerCandidates[i][0];
@@ -810,19 +811,13 @@ window.ZS = window.ZS || {};
     const b = activeBriefingState.briefing;
     if (st.wave === 1 && ((b && b.tutorialWave === 1) || !(st.onboarding && st.onboarding.seenW1NightTour))) {
       const jobs = st.jobs || { combat: 0, research: 0, prod: 0 };
-      if (jobs.combat === 2 && jobs.prod === 2 && jobs.research === 2 && (!b || activeBriefingState.completedSteps.has(1))) {
+      if (jobs.combat === 2 && jobs.prod === 2 && jobs.research === 2 && (!b || activeBriefingState.completedSteps.has(3))) {
         return null;
       }
       return { mode: 'exact', combat: 2, prod: 2, research: 2 };
     }
     if (b && b.tutorialWave === 2 && !activeBriefingState.completedSteps.has(3)) {
       return { mode: 'combat_min', targetCombat: 4 };
-    }
-    if (b && b.tutorialWave === 3 && !activeBriefingState.completedSteps.has(2)) {
-      const capR = (st.jobCaps && st.jobCaps.research) || 2;
-      const baseR = activeBriefingState.baselines ? (activeBriefingState.baselines.researchers || 0) : 0;
-      const targetResearch = Math.min(capR, Math.max(4, baseR + 2));
-      return { mode: 'research_min', targetResearch };
     }
     return null;
   }
@@ -884,6 +879,15 @@ window.ZS = window.ZS || {};
     if ((st.wave || 1) === 1) {
       const ob = st.onboarding || {};
       if (ob.seenW1NightTour) return '';
+      const b1 = activeBriefingState.briefing;
+      if (b1 && b1.tutorialWave === 1 && isWaveBriefingPanelOpen()) {
+        if (!activeBriefingState.completedSteps.has(0)) {
+          return '먼저 마우스 휠로 화면을 확대·축소해보세요.';
+        }
+        if (!activeBriefingState.completedSteps.has(1)) {
+          return '먼저 좌클릭 드래그(또는 WASD)로 화면을 이동해보세요.';
+        }
+      }
       const botPost = st.structGrid && st.structGrid[HQ.y + 1] && st.structGrid[HQ.y + 1][HQ.x + 1];
       if (!(botPost && botPost.id === 'shotgun_post')) {
         return '먼저 본부 아래쪽 지정 위치에 초소를 1기 배치하세요.';
@@ -912,6 +916,39 @@ window.ZS = window.ZS || {};
         }
       }
     }
+
+    if ((st.wave || 1) === 3) {
+      const b = activeBriefingState.briefing;
+      if (b && b.tutorialWave === 3 && isWaveBriefingPanelOpen()) {
+        if (!activeBriefingState.completedSteps.has(0)) {
+          return '먼저 막사를 추가 건설하세요.';
+        }
+        if (!activeBriefingState.completedSteps.has(1)) {
+          return '먼저 연구소를 건설하세요.';
+        }
+      }
+    }
+
+    if ((st.wave || 1) === 4) {
+      const b = activeBriefingState.briefing;
+      if (b && b.tutorialWave === 4 && isWaveBriefingPanelOpen()) {
+        if (!activeBriefingState.completedSteps.has(0)) {
+          return '먼저 연구 [T]에서 감시탑을 해금하세요.';
+        }
+        if (!activeBriefingState.completedSteps.has(1)) {
+          return '먼저 본부 좌하단에 감시탑을 건설하세요.';
+        }
+        if (!activeBriefingState.completedSteps.has(2)) {
+          return '먼저 연구 [T]에서 보급소를 해금하세요.';
+        }
+        if (!activeBriefingState.completedSteps.has(3)) {
+          return '먼저 상점에서 목재 ×1 교환을 진행하세요.';
+        }
+        if (!activeBriefingState.completedSteps.has(4)) {
+          return '먼저 본부 왼쪽에 보급소를 건설하세요.';
+        }
+      }
+    }
     return '';
   }
 
@@ -921,7 +958,7 @@ window.ZS = window.ZS || {};
     const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
     const st = ZS.Game && ZS.Game.state;
     const idx = activeBriefingState.activeIndex;
-    if (b.tutorialWave === 1 && idx === 0 && uiState.mode === 'build' && uiState.selectedItemId === 'shotgun_post') {
+    if (b.tutorialWave === 1 && idx === 2 && uiState.mode === 'build' && uiState.selectedItemId === 'shotgun_post') {
       return { mode: 'build_dest', itemId: 'shotgun_post', tx: HQ.x + 1, ty: HQ.y + 1, hint: '가이드 위치(본부 아래쪽)를 클릭해 초소를 배치하세요.' };
     }
     if (b.tutorialWave === 2 && idx === 1 && uiState.mode === 'build' && uiState.selectedItemId === 'field_tent') {
@@ -932,6 +969,16 @@ window.ZS = window.ZS || {};
     if (b.tutorialWave === 2 && idx === 2 && uiState.mode === 'build' && uiState.selectedItemId === 'rifle_bunker') {
       if (st && st.structGrid && st.structGrid[HQ.y] && !st.structGrid[HQ.y][HQ.x + 1]) {
         return { mode: 'build_dest', itemId: 'rifle_bunker', tx: HQ.x + 1, ty: HQ.y, hint: '가이드 위치(본부와 게이트 사이)를 클릭해 벙커를 건설하세요.' };
+      }
+    }
+    if (b.tutorialWave === 4 && idx === 1 && uiState.mode === 'build' && uiState.selectedItemId === 'sniper_tower') {
+      if (ZS.Game && ZS.Game.canPlaceItem && ZS.Game.canPlaceItem('sniper_tower', HQ.x, HQ.y + 1).ok) {
+        return { mode: 'build_dest', itemId: 'sniper_tower', tx: HQ.x, ty: HQ.y + 1, hint: '가이드 위치(본부 좌하단)를 클릭해 감시탑을 건설하세요.' };
+      }
+    }
+    if (b.tutorialWave === 4 && idx === 4 && uiState.mode === 'build' && uiState.selectedItemId === 'supply_workshop') {
+      if (ZS.Game && ZS.Game.canPlaceItem && ZS.Game.canPlaceItem('supply_workshop', HQ.x - 1, HQ.y + 1).ok) {
+        return { mode: 'build_dest', itemId: 'supply_workshop', tx: HQ.x - 1, ty: HQ.y + 1, hint: '가이드 위치(본부 왼쪽)를 클릭해 보급소를 건설하세요.' };
       }
     }
     return null;
@@ -958,9 +1005,11 @@ window.ZS = window.ZS || {};
       const botHasPost = !!(botPost && botPost.id === 'shotgun_post');
       const jobsExact = jobs.combat === 2 && jobs.prod === 2 && jobs.research === 2;
       const tourDone = !!(st.onboarding && st.onboarding.seenW1NightTour) || st.phase === 'night';
-      if (botHasPost) done.add(0);
-      if (botHasPost && jobsExact) done.add(1);
-      if (tourDone) done.add(2);
+      if (activeBriefingState.manualDone.has(0)) done.add(0);
+      if (activeBriefingState.manualDone.has(1)) done.add(1);
+      if (botHasPost) done.add(2);
+      if (botHasPost && jobsExact) done.add(3);
+      if (tourDone) done.add(4);
     } else if (b.tutorialWave === 2) {
       if (activeBriefingState.manualDone.has(0)) done.add(0);
       const tentSpot = st.structGrid[HQ.y] && st.structGrid[HQ.y][HQ.x - 1];
@@ -972,23 +1021,20 @@ window.ZS = window.ZS || {};
       if (hasBunker && (jobs.combat || 0) >= 4) done.add(3);
     } else if (b.tutorialWave === 3) {
       const labOk = countStructuresById(st, 'research_lab') >= (base.labs || 0) + 1;
-      const capR = (st.jobCaps && st.jobCaps.research) || 2;
-      const targetR = Math.min(capR, Math.max(4, (base.researchers || 0) + 2));
-      const bunkerOk = countStructuresById(st, 'rifle_bunker') >= (base.bunkers || 0) + 1;
       if (countStructuresById(st, 'field_tent') >= (base.fieldTents || 0) + 1) done.add(0);
       if (labOk) done.add(1);
-      if (labOk && (jobs.research || 0) >= targetR) done.add(2);
-      if (activeBriefingState.manualDone.has(3) || bunkerOk) done.add(3);
-      if (bunkerOk) done.add(4);
     } else if (b.tutorialWave === 4) {
       const hasSniperTech = !!(ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel('inf_sniper') > 0);
       const hasWorkshopTech = !!(ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel('inf_workshop') > 0);
-      const sniperBuilt = countStructuresById(st, 'sniper_tower') >= (base.snipers || 0) + 1;
-      const workshopBuilt = countStructuresById(st, 'supply_workshop') >= (base.workshops || 0) + 1;
+      const sniperSpot = st.structGrid[HQ.y + 1] && st.structGrid[HQ.y + 1][HQ.x];
+      const sniperBuilt = !!(sniperSpot && sniperSpot.id === 'sniper_tower') || countStructuresById(st, 'sniper_tower') >= (base.snipers || 0) + 1;
+      const workshopSpot = st.structGrid[HQ.y + 1] && st.structGrid[HQ.y + 1][HQ.x - 1];
+      const workshopBuilt = !!(workshopSpot && workshopSpot.id === 'supply_workshop') || countStructuresById(st, 'supply_workshop') >= (base.workshops || 0) + 1;
       if (hasSniperTech) done.add(0);
       if (sniperBuilt) done.add(1);
       if (hasWorkshopTech) done.add(2);
-      if (workshopBuilt) done.add(3);
+      if (activeBriefingState.manualDone.has(3) || workshopBuilt) done.add(3);
+      if (workshopBuilt) done.add(4);
     }
 
     activeBriefingState.completedSteps = done;
@@ -1026,6 +1072,24 @@ window.ZS = window.ZS || {};
     activeBriefingState.manualDone.add(idx);
     onTutorialStateChanged();
     return true;
+  }
+
+  function notifyTutorialCameraZoom() {
+    const b = activeBriefingState.briefing;
+    if (!b || !b.isTutorial || b.tutorialWave !== 1 || !isWaveBriefingPanelOpen()) return false;
+    if (activeBriefingState.completedSteps.has(0)) return false;
+    return markTutorialStepAck('w1_camera_zoom');
+  }
+
+  function notifyTutorialCameraPan(dx, dy) {
+    const b = activeBriefingState.briefing;
+    if (!b || !b.isTutorial || b.tutorialWave !== 1 || !isWaveBriefingPanelOpen()) return false;
+    if (!activeBriefingState.completedSteps.has(0) || activeBriefingState.completedSteps.has(1)) return false;
+    activeBriefingState.panDist = (activeBriefingState.panDist || 0) + Math.hypot(dx || 0, dy || 0);
+    if (activeBriefingState.panDist >= 20) {
+      return markTutorialStepAck('w1_camera_pan');
+    }
+    return false;
   }
 
   function hideBriefingCallout() {
@@ -1169,7 +1233,7 @@ window.ZS = window.ZS || {};
           stepEl.classList.toggle('is-done', sIdx < curBuildStage);
           stepEl.classList.toggle('is-current', !isDone && sIdx === curBuildStage);
         });
-      } else if (c && c.scenario === 'w2_build_barracks') {
+      } else if (c && (c.scenario === 'w2_build_barracks' || c.scenario === 'w3_build_barracks')) {
         const curBuildStage = isDone ? 2 : (uiState.mode === 'build' && uiState.selectedItemId === 'field_tent' ? 1 : 0);
         cardEl.querySelectorAll('.wb-flow-step').forEach((stepEl) => {
           const sIdx = Number(stepEl.getAttribute('data-flow-idx'));
@@ -1178,6 +1242,27 @@ window.ZS = window.ZS || {};
         });
       } else if (c && c.scenario === 'w2_build_bunker') {
         const curBuildStage = isDone ? 2 : (uiState.mode === 'build' && uiState.selectedItemId === 'rifle_bunker' ? 1 : 0);
+        cardEl.querySelectorAll('.wb-flow-step').forEach((stepEl) => {
+          const sIdx = Number(stepEl.getAttribute('data-flow-idx'));
+          stepEl.classList.toggle('is-done', sIdx < curBuildStage);
+          stepEl.classList.toggle('is-current', !isDone && sIdx === curBuildStage);
+        });
+      } else if (c && c.scenario === 'w3_build_lab') {
+        const curBuildStage = isDone ? 2 : (uiState.mode === 'build' && uiState.selectedItemId === 'research_lab' ? 1 : 0);
+        cardEl.querySelectorAll('.wb-flow-step').forEach((stepEl) => {
+          const sIdx = Number(stepEl.getAttribute('data-flow-idx'));
+          stepEl.classList.toggle('is-done', sIdx < curBuildStage);
+          stepEl.classList.toggle('is-current', !isDone && sIdx === curBuildStage);
+        });
+      } else if (c && c.scenario === 'w4_build_sniper') {
+        const curBuildStage = isDone ? 2 : (uiState.mode === 'build' && uiState.selectedItemId === 'sniper_tower' ? 1 : 0);
+        cardEl.querySelectorAll('.wb-flow-step').forEach((stepEl) => {
+          const sIdx = Number(stepEl.getAttribute('data-flow-idx'));
+          stepEl.classList.toggle('is-done', sIdx < curBuildStage);
+          stepEl.classList.toggle('is-current', !isDone && sIdx === curBuildStage);
+        });
+      } else if (c && c.scenario === 'w4_build_workshop') {
+        const curBuildStage = isDone ? 2 : (uiState.mode === 'build' && uiState.selectedItemId === 'supply_workshop' ? 1 : 0);
         cardEl.querySelectorAll('.wb-flow-step').forEach((stepEl) => {
           const sIdx = Number(stepEl.getAttribute('data-flow-idx'));
           stepEl.classList.toggle('is-done', sIdx < curBuildStage);
@@ -1338,7 +1423,7 @@ window.ZS = window.ZS || {};
       if (btn) {
         return {
           selector: '#trader-modal .exchange-mult-btn[data-route="coin_to_wood"][data-mult="1"]',
-          label: '코인 12 → 목재 22 교환 클릭',
+          label: '목재 ×1 클릭 (12코인 → +22목재)',
           side: 'top',
           insideTraderModal: true
         };
@@ -1356,7 +1441,7 @@ window.ZS = window.ZS || {};
     if (ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel(targetTechId) > 0) {
       return {
         selector: '#btn-close-tech',
-        label: targetTechId === 'inf_sniper' ? '저격 해금 완료! 닫기' : '작업장 해금 완료! 닫기',
+        label: targetTechId === 'inf_sniper' ? '감시탑 해금 완료! 닫기' : '보급소 해금 완료! 닫기',
         side: 'left',
         insideTechModal: true
       };
@@ -1365,7 +1450,7 @@ window.ZS = window.ZS || {};
     if (selId !== targetTechId) {
       return {
         selector: `#tech-modal .tech-graph-node[data-tech-id="${targetTechId}"]`,
-        label: targetTechId === 'inf_sniper' ? '1) 대물 저격 체계 클릭' : '1) 야전 작업장 해금 클릭',
+        label: targetTechId === 'inf_sniper' ? '1) 대물 저격 체계 클릭' : '1) 야전 보급소 해금 클릭',
         side: 'right',
         insideTechModal: true,
         techNodeId: targetTechId
@@ -1414,7 +1499,7 @@ window.ZS = window.ZS || {};
         return { spec: resolvePopModalStepCallout(st, activeBriefingState.popCloseHintMode), canvasInfo: null };
       }
     }
-    if (b && b.isTutorial && traderOpen && b.tutorialWave === 3) {
+    if (b && b.isTutorial && traderOpen && b.tutorialWave === 4) {
       if (activeBriefingState.activeIndex === 3) {
         activeBriefingState.traderCloseHintPending = true;
         return { spec: resolveTraderModalStepCallout(), canvasInfo: null };
@@ -1440,6 +1525,30 @@ window.ZS = window.ZS || {};
     }
 
     if (!activeChange) return { spec: null, canvasInfo: null };
+
+    if (activeChange.scenario === 'w1_camera_zoom') {
+      const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
+      const rect = projectCanvasTileRect(HQ.x, HQ.y, 16, 86, 58);
+      if (rect) {
+        return {
+          spec: { label: '마우스 휠을 위·아래로 굴려 확대·축소해보세요', side: 'top' },
+          canvasInfo: { tx: HQ.x, ty: HQ.y, zPx: 16, w: 86, h: 58, rect }
+        };
+      }
+      return { spec: activeChange.target || null, canvasInfo: null };
+    }
+
+    if (activeChange.scenario === 'w1_camera_pan') {
+      const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
+      const rect = projectCanvasTileRect(HQ.x, HQ.y, 16, 86, 58);
+      if (rect) {
+        return {
+          spec: { label: '좌클릭 드래그(또는 WASD)로 화면을 이동해보세요', side: 'top' },
+          canvasInfo: { tx: HQ.x, ty: HQ.y, zPx: 16, w: 86, h: 58, rect }
+        };
+      }
+      return { spec: activeChange.target || null, canvasInfo: null };
+    }
 
     if (activeChange.scenario === 'w1_build_post') {
       const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
@@ -1543,9 +1652,9 @@ window.ZS = window.ZS || {};
       return { spec: { selector: '#item-cards [data-item-id="research_lab"]', label: '연구소 선택', side: 'top' }, canvasInfo: null };
     }
 
-    if (activeChange.scenario === 'w3_trade_wood') {
+    if (activeChange.scenario === 'w4_trade_wood') {
       if (!isTraderModalOpenDom()) {
-        return { spec: { selector: '#btn-trader', label: '보급 상점 [T] 열기', side: 'bottom' }, canvasInfo: null };
+        return { spec: { selector: '#btn-trader', label: '보급 상점 열기', side: 'bottom' }, canvasInfo: null };
       }
       return { spec: resolveTraderModalStepCallout(), canvasInfo: null };
     }
@@ -1577,20 +1686,23 @@ window.ZS = window.ZS || {};
     }
 
     if (activeChange.scenario === 'w4_build_sniper') {
+      const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
       if (uiState.mode === 'build' && uiState.selectedItemId === 'sniper_tower') {
-        const tile = findTutorialEmptyTile(st, 'sniper_tower');
+        const prefValid =
+          ZS.Game && ZS.Game.canPlaceItem && ZS.Game.canPlaceItem('sniper_tower', HQ.x, HQ.y + 1).ok;
+        const tile = prefValid ? { tx: HQ.x, ty: HQ.y + 1 } : findTutorialEmptyTile(st, 'sniper_tower');
         if (tile) {
           const rect = projectCanvasTileRect(tile.tx, tile.ty, 0, 56, 46);
           if (rect) {
             return {
-              spec: { label: '2) 방벽 안쪽 빈 땅에 감시탑 건설', side: 'top' },
+              spec: { label: '2) 본부 좌하단에 감시탑 건설', side: 'top' },
               canvasInfo: { tx: tile.tx, ty: tile.ty, zPx: 0, w: 56, h: 46, rect }
             };
           }
         }
       }
       if (uiState.activeCategory !== 'defense') {
-        return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 포탑 탭 클릭', side: 'top' }, canvasInfo: null };
+        return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="sniper_tower"]', label: '감시탑 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
@@ -1603,13 +1715,16 @@ window.ZS = window.ZS || {};
     }
 
     if (activeChange.scenario === 'w4_build_workshop') {
+      const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
       if (uiState.mode === 'build' && uiState.selectedItemId === 'supply_workshop') {
-        const tile = findTutorialEmptyTile(st, 'supply_workshop');
+        const prefValid =
+          ZS.Game && ZS.Game.canPlaceItem && ZS.Game.canPlaceItem('supply_workshop', HQ.x - 1, HQ.y + 1).ok;
+        const tile = prefValid ? { tx: HQ.x - 1, ty: HQ.y + 1 } : findTutorialEmptyTile(st, 'supply_workshop');
         if (tile) {
           const rect = projectCanvasTileRect(tile.tx, tile.ty, 0, 56, 38);
           if (rect) {
             return {
-              spec: { label: '2) 방벽 안쪽 빈 땅에 보급소 건설', side: 'top' },
+              spec: { label: '2) 본부 왼쪽에 보급소 건설', side: 'top' },
               canvasInfo: { tx: tile.tx, ty: tile.ty, zPx: 0, w: 56, h: 38, rect }
             };
           }
@@ -2114,6 +2229,7 @@ window.ZS = window.ZS || {};
     activeBriefingState.canvasTarget = null;
     activeBriefingState.completedSteps = new Set();
     activeBriefingState.manualDone = new Set();
+    activeBriefingState.panDist = 0;
     activeBriefingState.nightTourMode = false;
     activeBriefingState.nightTourIdx = 0;
     activeBriefingState.popCloseHintPending = false;
@@ -2145,6 +2261,7 @@ window.ZS = window.ZS || {};
     activeBriefingState.canvasTarget = null;
     activeBriefingState.completedSteps = new Set();
     activeBriefingState.manualDone = new Set();
+    activeBriefingState.panDist = 0;
     activeBriefingState.popCloseHintPending = false;
     activeBriefingState.popCloseHintMode = null;
     activeBriefingState.traderCloseHintPending = false;
@@ -3628,6 +3745,8 @@ window.ZS = window.ZS || {};
     onBriefingMoveCompleted,
     onTutorialStateChanged,
     markTutorialStepAck,
+    notifyTutorialCameraZoom,
+    notifyTutorialCameraPan,
     getTutorialCanvasConstraint,
     getTutorialWaveBlockReason,
     getPopTutorialGoalHtml,

@@ -897,6 +897,7 @@ window.ZS = window.ZS || {};
         panStart.x = e.clientX;
         panStart.y = e.clientY;
         ZS.Iso.panByScreen(dx, dy);
+        if (U.notifyTutorialCameraPan) U.notifyTutorialCameraPan(dx, dy);
         return;
       }
 
@@ -1004,6 +1005,7 @@ window.ZS = window.ZS || {};
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.1 : 0.91;
         ZS.Iso.zoomAtScreen(factor, e.clientX, e.clientY);
+        if (U.notifyTutorialCameraZoom) U.notifyTutorialCameraZoom();
       },
       { passive: false }
     );
@@ -1631,10 +1633,16 @@ window.ZS = window.ZS || {};
     if (!uiState.mainMenuOpen) {
       // Smooth WASD / Arrow camera pan
       const panSpd = 380 * rawDt;
-      if (keys['KeyW'] || keys['ArrowUp']) ZS.Iso.panByScreen(0, panSpd);
-      if (keys['KeyS'] || keys['ArrowDown']) ZS.Iso.panByScreen(0, -panSpd);
-      if (keys['KeyA'] || keys['ArrowLeft']) ZS.Iso.panByScreen(panSpd, 0);
-      if (keys['KeyD'] || keys['ArrowRight']) ZS.Iso.panByScreen(-panSpd, 0);
+      let wasdDx = 0;
+      let wasdDy = 0;
+      if (keys['KeyW'] || keys['ArrowUp']) wasdDy += panSpd;
+      if (keys['KeyS'] || keys['ArrowDown']) wasdDy -= panSpd;
+      if (keys['KeyA'] || keys['ArrowLeft']) wasdDx += panSpd;
+      if (keys['KeyD'] || keys['ArrowRight']) wasdDx -= panSpd;
+      if (wasdDx !== 0 || wasdDy !== 0) {
+        ZS.Iso.panByScreen(wasdDx, wasdDy);
+        if (U.notifyTutorialCameraPan) U.notifyTutorialCameraPan(wasdDx, wasdDy);
+      }
 
       if (!ZS.Game.state.tutorialPaused) {
         ZS.Game.update(rawDt);

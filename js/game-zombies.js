@@ -961,7 +961,7 @@ window.ZS = window.ZS || {};
     let recruitWaiting = false;
 
     if (clearedWave === 1 || clearedWave === 2 || clearedWave === 3) {
-      const forcedAdd = clearedWave === 1 ? 2 : 3;
+      const forcedAdd = 2;
       incomingAgents = forcedAdd;
       arrivedAgent = forcedAdd;
       turnedAway = 0;

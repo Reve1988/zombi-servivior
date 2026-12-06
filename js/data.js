@@ -510,8 +510,8 @@ ZS.DATA = (function () {
   PALETTE,
 
   INITIAL_RESOURCES: {
-    wood: 120,
-    scrap: 90,
+    wood: 135,
+    scrap: 95,
     coin: 60
   },
 
@@ -575,7 +575,7 @@ ZS.DATA = (function () {
       basePowerCap: 70,
       baseDayCharge: 32,
       basePopCap: 9,
-      baseRpPerScientist: 0.8,
+      baseRpPerScientist: 0.85,
       baseFoodRation: 0,
       baseAmmoSupply: 14,
       baseRocketSupply: 0,
@@ -2272,15 +2272,41 @@ ZS.DATA = (function () {
       isTutorial: true,
       tutorialWave: 1,
       eyebrow: 'WAVE 01 · 튜토리얼',
-      title: '기초 방어 · 배치 훈련',
+      title: '조작 · 초소 · 인원 배치 훈련',
       summary: '',
       changes: [
+        {
+          id: 'w1_camera_zoom',
+          scenario: 'w1_camera_zoom',
+          explainOnly: true,
+          icon: 'stat-range',
+          iconCls: 'icon-coin',
+          badge: '1단계',
+          title: '화면 확대 · 축소',
+          chips: [
+            { icon: 'stat-range', iconCls: 'icon-coin', text: '마우스 휠 스크롤로 확대 · 축소' }
+          ],
+          target: { selector: '#game-canvas', label: '마우스 휠로 확대·축소', side: 'top' }
+        },
+        {
+          id: 'w1_camera_pan',
+          scenario: 'w1_camera_pan',
+          explainOnly: true,
+          icon: 'tool-move',
+          iconCls: 'icon-coin',
+          badge: '2단계',
+          title: '화면 이동',
+          chips: [
+            { icon: 'tool-move', iconCls: 'icon-coin', text: '좌클릭·휠 드래그 또는 WASD 이동' }
+          ],
+          target: { selector: '#game-canvas', label: '좌클릭 드래그로 화면 이동', side: 'top' }
+        },
         {
           id: 'w1_build_post',
           scenario: 'w1_build_post',
           icon: 'cat-defense',
           iconCls: 'icon-coin',
-          badge: '1단계',
+          badge: '3단계',
           title: '본부 아래쪽에 초소 배치',
           steps: [
             { icon: 'cat-defense', text: '초소 선택' },
@@ -2293,7 +2319,7 @@ ZS.DATA = (function () {
           scenario: 'w1_pop_assign',
           icon: 'res-agent',
           iconCls: 'icon-coin',
-          badge: '2단계',
+          badge: '4단계',
           title: '인구 2·2·2 배치',
           chips: [
             { icon: 'cat-defense', iconCls: 'icon-coin', text: '전투 2' },
@@ -2307,7 +2333,7 @@ ZS.DATA = (function () {
           scenario: 'w1_start_combat',
           icon: 'phase-night',
           iconCls: 'icon-coin',
-          badge: '3단계',
+          badge: '5단계',
           title: '웨이브 시작',
           chips: [
             { icon: 'phase-night', iconCls: 'icon-coin', text: '우하단 야간 방어 돌입' }
@@ -2384,7 +2410,7 @@ ZS.DATA = (function () {
       isTutorial: true,
       tutorialWave: 3,
       eyebrow: 'WAVE 03 · 튜토리얼',
-      title: '막사 · 연구 +2 · 코인교환 · 벙커',
+      title: '막사 · 연구소 증설',
       summary: '',
       changes: [
         {
@@ -2393,9 +2419,10 @@ ZS.DATA = (function () {
           icon: 'cat-infra',
           iconCls: 'icon-coin',
           badge: '1단계',
-          title: '막사 추가 (방벽 안쪽)',
-          chips: [
-            { icon: 'res-agent', iconCls: 'icon-coin', text: '수용 +3 · 안쪽 빈 땅' }
+          title: '막사 건설',
+          steps: [
+            { icon: 'cat-infra', text: '막사 선택' },
+            { icon: 'stat-check', text: '방벽 안쪽 빈 땅' }
           ],
           target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
         },
@@ -2405,47 +2432,12 @@ ZS.DATA = (function () {
           icon: 'res-rp',
           iconCls: 'icon-rp',
           badge: '2단계',
-          title: '연구소 (방벽 안쪽)',
-          chips: [
-            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 +2 · 안쪽 빈 땅' }
+          title: '연구소 건설',
+          steps: [
+            { icon: 'res-rp', text: '연구소 선택' },
+            { icon: 'stat-check', text: '방벽 안쪽 빈 땅' }
           ],
           target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
-        },
-        {
-          id: 'w3_add_researcher',
-          scenario: 'w3_add_researcher',
-          icon: 'res-agent',
-          iconCls: 'icon-rp',
-          badge: '3단계',
-          title: '연구요원 +2명 추가',
-          chips: [
-            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 +2명 배치' }
-          ],
-          target: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }
-        },
-        {
-          id: 'w3_trade_wood',
-          scenario: 'w3_trade_wood',
-          icon: 'res-wood',
-          iconCls: 'icon-coin',
-          badge: '4단계',
-          title: '상점 코인→목재 교환',
-          chips: [
-            { icon: 'res-coin', iconCls: 'icon-coin', text: '12코인 → 22목재' }
-          ],
-          target: { selector: '#btn-trader', label: '보급 상점 열기', side: 'bottom' }
-        },
-        {
-          id: 'w3_build_bunker',
-          scenario: 'w3_build_bunker',
-          icon: 'cat-defense',
-          iconCls: 'icon-danger',
-          badge: '5단계',
-          title: '벙커 추가 배치',
-          chips: [
-            { icon: 'cat-defense', iconCls: 'icon-danger', text: '방벽 안쪽 빈 땅' }
-          ],
-          target: { selector: '#category-tabs [data-cat="defense"]', label: '방어 포탑 탭 클릭', side: 'top' }
         }
       ],
       actions: []
@@ -2455,7 +2447,7 @@ ZS.DATA = (function () {
       isTutorial: true,
       tutorialWave: 4,
       eyebrow: 'WAVE 04 · 튜토리얼',
-      title: '감시탑 · 보급소 연구 및 건설',
+      title: '감시탑 · 보급소 해금 및 건설',
       summary: '',
       changes: [
         {
@@ -2464,10 +2456,9 @@ ZS.DATA = (function () {
           icon: 'tech-sniper',
           iconCls: 'icon-rp',
           badge: '1단계',
-          title: '감시탑 연구 해금',
+          title: '연구에서 감시탑 해금',
           chips: [
-            { icon: 'res-rp', iconCls: 'icon-rp', text: '4 RP · 대물 저격' },
-            { icon: 'en-spitter', iconCls: 'icon-danger', text: '스피터 저격' }
+            { icon: 'res-rp', iconCls: 'icon-rp', text: '4 RP · 대물 저격 체계' }
           ],
           target: { selector: '#btn-open-tech', label: '방어선 연구 [T] 열기', side: 'bottom' }
         },
@@ -2477,11 +2468,12 @@ ZS.DATA = (function () {
           icon: 'tech-sniper',
           iconCls: 'icon-coin',
           badge: '2단계',
-          title: '감시탑 설치',
-          chips: [
-            { icon: 'cat-defense', iconCls: 'icon-coin', text: '방벽 안쪽 빈 땅' }
+          title: '본부 좌하단에 감시탑 건설',
+          steps: [
+            { icon: 'tech-sniper', text: '감시탑 선택' },
+            { icon: 'stat-check', text: '본부 좌하단' }
           ],
-          target: { selector: '#category-tabs [data-cat="defense"]', label: '방어 포탑 탭 클릭', side: 'top' }
+          target: { selector: '#category-tabs [data-cat="defense"]', label: '방어 탭 클릭', side: 'top' }
         },
         {
           id: 'w4_tech_workshop',
@@ -2489,21 +2481,34 @@ ZS.DATA = (function () {
           icon: 'cat-infra',
           iconCls: 'icon-rp',
           badge: '3단계',
-          title: '보급소 연구 해금',
+          title: '연구에서 보급소 해금',
           chips: [
             { icon: 'res-rp', iconCls: 'icon-rp', text: '1 RP · 야전 보급소' }
           ],
           target: { selector: '#btn-open-tech', label: '방어선 연구 [T] 열기', side: 'bottom' }
         },
         {
+          id: 'w4_trade_wood',
+          scenario: 'w4_trade_wood',
+          icon: 'res-wood',
+          iconCls: 'icon-coin',
+          badge: '4단계',
+          title: '상점에서 목재 ×1 교환',
+          chips: [
+            { icon: 'res-coin', iconCls: 'icon-coin', text: '12코인 → 목재 +22 (×1)' }
+          ],
+          target: { selector: '#btn-trader', label: '보급 상점 열기', side: 'bottom' }
+        },
+        {
           id: 'w4_build_workshop',
           scenario: 'w4_build_workshop',
           icon: 'cat-infra',
           iconCls: 'icon-heal',
-          badge: '4단계',
-          title: '보급소 설치',
-          chips: [
-            { icon: 'res-ammo', iconCls: 'icon-coin', text: '탄환 +8 · 생산 +2' }
+          badge: '5단계',
+          title: '본부 왼쪽에 보급소 건설',
+          steps: [
+            { icon: 'cat-infra', text: '보급소 선택' },
+            { icon: 'stat-check', text: '본부 왼쪽' }
           ],
           target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
         }

@@ -1798,8 +1798,8 @@ window.ZS = window.ZS || {};
           const rId = btn.getAttribute('data-route');
           const mult = Number(btn.getAttribute('data-mult'));
           const ok = ZS.Game.exchangeResource(rId, mult);
-          if (ok && rId === 'coin_to_wood' && U && U.markTutorialStepAck) {
-            U.markTutorialStepAck('w3_trade_wood');
+          if (ok && (rId === 'coin_to_wood' || rId === 'scrap_to_wood') && U && U.markTutorialStepAck) {
+            U.markTutorialStepAck('w4_trade_wood');
           }
         });
       });
@@ -1901,7 +1901,10 @@ window.ZS = window.ZS || {};
         </button>
       `;
       card.querySelector('button').addEventListener('click', () => {
-        ZS.Game.buyTraderOffer(idx);
+        const ok = ZS.Game.buyTraderOffer(idx);
+        if (ok && offer && offer.id === 'wood_pack' && U && U.markTutorialStepAck) {
+          U.markTutorialStepAck('w4_trade_wood');
+        }
       });
       grid.appendChild(card);
     });
