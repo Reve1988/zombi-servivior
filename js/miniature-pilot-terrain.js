@@ -2,157 +2,157 @@ window.ZS = window.ZS || {};
 ZS.MINIATURE_PILOT_TERRAIN = {
   "plateau_m0": {
     "src": "assets/miniature/pilot153/terrain/plateau_m0.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m1": {
     "src": "assets/miniature/pilot153/terrain/plateau_m1.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m2": {
     "src": "assets/miniature/pilot153/terrain/plateau_m2.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m3": {
     "src": "assets/miniature/pilot153/terrain/plateau_m3.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m4": {
     "src": "assets/miniature/pilot153/terrain/plateau_m4.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m5": {
     "src": "assets/miniature/pilot153/terrain/plateau_m5.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m6": {
     "src": "assets/miniature/pilot153/terrain/plateau_m6.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m7": {
     "src": "assets/miniature/pilot153/terrain/plateau_m7.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m8": {
     "src": "assets/miniature/pilot153/terrain/plateau_m8.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m9": {
     "src": "assets/miniature/pilot153/terrain/plateau_m9.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m10": {
     "src": "assets/miniature/pilot153/terrain/plateau_m10.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m11": {
     "src": "assets/miniature/pilot153/terrain/plateau_m11.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m12": {
     "src": "assets/miniature/pilot153/terrain/plateau_m12.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m13": {
     "src": "assets/miniature/pilot153/terrain/plateau_m13.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m14": {
     "src": "assets/miniature/pilot153/terrain/plateau_m14.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m15_v0": {
     "src": "assets/miniature/pilot153/terrain/plateau_m15_v0.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m15_v1": {
     "src": "assets/miniature/pilot153/terrain/plateau_m15_v1.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "plateau_m15_v2": {
     "src": "assets/miniature/pilot153/terrain/plateau_m15_v2.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "ramp_e": {
     "src": "assets/miniature/pilot153/terrain/ramp_e.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "ramp_w": {
     "src": "assets/miniature/pilot153/terrain/ramp_w.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "ramp_s": {
     "src": "assets/miniature/pilot153/terrain/ramp_s.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "ramp_n": {
     "src": "assets/miniature/pilot153/terrain/ramp_n.webp",
-    "logW": 108,
-    "logH": 96,
-    "originX": 54,
-    "originY": 54
+    "logW": 124,
+    "logH": 108,
+    "originX": 62,
+    "originY": 58
   },
   "obs_low_v0": {
     "src": "assets/miniature/pilot153/terrain/obs_low_v0.webp",

@@ -23,6 +23,7 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 import miniature_kit as kit  # noqa: E402
+import hill_builder_153  # noqa: E402
 from mathutils import Vector, Matrix  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -222,45 +223,7 @@ def _place_corner_rocks(tag, cx, cy, rng, M):
 
 
 def render_plateau(key, conn_mask, variant=0):
-    log_w, log_h, origin_x, origin_y = 108, 96, 54, 54
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    M = kit.mats()
-    top_mat = build_plateau_top_mat((variant * 1.9, variant * -1.7, 0.0))
-    build_plateau_slab(conn_mask, top_mat, M["rock"])
-
-    rng = random.Random(2100 + conn_mask * 37 + variant * 97)
-
-    # Dense retaining rock embankment along exposed cliff faces (skip connected edges)
-    for s_name, bit in (("S", 4), ("E", 2)):
-        if conn_mask & bit:
-            continue
-        _place_cliff_cluster(s_name, rng, M)
-        # Bounded shadow catcher strip strictly outside exposed cliff face
-        if s_name == "E":
-            add_shadow_plane(0.88, 0.0, 0.76, 1.08, z=0.0)
-        else:
-            add_shadow_plane(0.0, -0.88, 1.08, 0.76, z=0.0)
-
-    # Wrap exposed slab corners so no boxy 90-degree vertical wall edges peek through
-    if not (conn_mask & 4) and not (conn_mask & 2):
-        _place_corner_rocks("SE", 0.49, -0.49, rng, M)
-    if not (conn_mask & 4) and not (conn_mask & 8):
-        _place_corner_rocks("SW", -0.49, -0.49, rng, M)
-    if not (conn_mask & 2) and not (conn_mask & 1):
-        _place_corner_rocks("EN", 0.49, 0.49, rng, M)
-
-    # Interior m15 variants get subtle low grit pebbles/grass well inside tile center
-    if conn_mask == 15 and variant > 0:
-        pebs = kit.pebble_meshes(M["rock"], 3, 13 + variant)
-        tufts = kit.grass_tuft_meshes(M["grass"], 2, 23 + variant)
-        pts = [(rng.uniform(-0.22, 0.22), rng.uniform(-0.22, 0.22), kit.PLATEAU_Z) for _ in range(3)]
-        kit.scatter_instances(pebs, pts[:2], "TopPeb", rng, (0.025, 0.042), 0.35, 0.55)
-        kit.scatter_instances(tufts, pts[2:], "TopTuft", rng, (0.045, 0.075), 0.1, 0.9)
-
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return hill_builder_153.render_plateau_concept(key, conn_mask, variant, setup_sprite_scene, OUT_DIR, ASSET_REL)
 
 
 def ramp_xyz(u, v, z_add, dx, dy):
@@ -286,62 +249,7 @@ def ramp_pitch_euler(dx, dy):
 
 
 def render_ramp(key, dx, dy):
-    log_w, log_h, origin_x, origin_y = 108, 96, 54, 54
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    M = kit.mats()
-
-    bm = bmesh.new()
-    segs = 8
-    lt, rt, lb, rb = [], [], [], []
-    for i in range(segs + 1):
-        u = i / segs
-        plt = ramp_xyz(u, -0.45, 0.002, dx, dy)
-        prt = ramp_xyz(u, 0.45, 0.002, dx, dy)
-        lt.append(bm.verts.new(plt))
-        rt.append(bm.verts.new(prt))
-        lb.append(bm.verts.new((plt[0], plt[1], 0.0)))
-        rb.append(bm.verts.new((prt[0], prt[1], 0.0)))
-    for i in range(segs):
-        bm.faces.new((lt[i], rt[i], rt[i + 1], lt[i + 1])).material_index = 0
-        bm.faces.new((lb[i], lb[i + 1], lt[i + 1], lt[i])).material_index = 1
-        bm.faces.new((rb[i], rt[i], rt[i + 1], rb[i + 1])).material_index = 1
-    bm.faces.new((lb[segs], rb[segs], rt[segs], lt[segs])).material_index = 1
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    wedge = kit.mesh_obj("RampWedge", bm, M["dirt"])
-    wedge.data.materials.append(M["rock"])
-
-    pitch = ramp_pitch_euler(dx, dy)
-    # 7 low-profile concrete traction sleepers
-    for idx in range(7):
-        u = 0.10 + idx * 0.132
-        p = ramp_xyz(u, 0.0, 0.009, dx, dy)
-        sx = 0.068 if dx != 0 else 0.72
-        sy = 0.72 if dx != 0 else 0.068
-        kit.box(f"Cleat_{idx}", (sx, sy, 0.018), p, rot=pitch, mat=M["concrete"], bevel=0.006, segs=2)
-
-    # Timber / concrete retaining curbs along lateral ramp sides
-    for side_v in (-0.435, 0.435):
-        p = ramp_xyz(0.50, side_v, 0.022, dx, dy)
-        sx = 1.00 if dx != 0 else 0.095
-        sy = 0.095 if dx != 0 else 1.00
-        kit.box(f"Curb_{side_v}", (sx, sy, 0.052), p, rot=pitch, mat=M["concrete"], bevel=0.010, segs=2)
-
-    # Low talus footing stones along outer ramp curbs so ramp joins plateau cliffs smoothly
-    rng_r = random.Random(3100 + dx * 17 + dy * 31)
-    for side_v in (-0.525, 0.525):
-        for idx, u in enumerate((0.26, 0.54, 0.80)):
-            p = ramp_xyz(u, side_v, 0.0, dx, dy)
-            hh = max(0.05, p[2] * 0.72 + 0.04)
-            sz = (0.19, 0.14, hh) if dx != 0 else (0.14, 0.19, hh)
-            rk = add_faceted_rock(f"RampFoot_{side_v}_{idx}", sz, rng_r.randrange(10000), M["rock"], cuts=7, cut_d=0.66)
-            rk.location = (p[0], p[1], hh * 0.32)
-            rk.rotation_euler = (0.0, 0.0, rng_r.uniform(-0.4, 0.4))
-
-    add_shadow_plane(-0.10 * dx, 0.10 * dy, 1.35 if dx == 0 else 1.15, 1.35 if dy == 0 else 1.15, z=0.0)
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+    return hill_builder_153.render_ramp_concept(key, dx, dy, setup_sprite_scene, OUT_DIR, ASSET_REL)
 
 
 def scale_place(objs, scale_xyz=(1, 1, 1), loc=(0, 0, 0), rot_deg=0.0):
@@ -510,9 +418,29 @@ def render_tall_obstacle(idx):
     return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
 
 
+def load_existing_manifest():
+    if not os.path.exists(JS_OUT):
+        return {}
+    txt = open(JS_OUT, encoding="utf-8").read()
+    marker = "ZS.MINIATURE_PILOT_TERRAIN = "
+    return json.loads(txt[txt.index(marker) + len(marker):].rstrip().rstrip(";\n\r "))
+
+
 def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    only_mode = None
+    if "--only" in argv:
+        idx = argv.index("--only")
+        if idx + 1 < len(argv):
+            only_mode = argv[idx + 1]
+
     os.makedirs(OUT_DIR, exist_ok=True)
-    manifest = {}
+    if only_mode == "hill":
+        manifest = load_existing_manifest()
+        if len(manifest) < 30:
+            raise RuntimeError(f"Expected >=30 existing terrain manifest entries for --only hill, found {len(manifest)}")
+    else:
+        manifest = {}
 
     for mask in range(15):
         print(f"[ModularTerrain] Rendering plateau_m{mask}...", flush=True)
@@ -525,13 +453,14 @@ def main():
         print(f"[ModularTerrain] Rendering {key}...", flush=True)
         manifest[key] = render_ramp(key, dx, dy)
 
-    for vi in range(6):
-        print(f"[ModularTerrain] Rendering obs_low_v{vi}...", flush=True)
-        manifest[f"obs_low_v{vi}"] = render_low_obstacle(vi)
+    if only_mode != "hill":
+        for vi in range(6):
+            print(f"[ModularTerrain] Rendering obs_low_v{vi}...", flush=True)
+            manifest[f"obs_low_v{vi}"] = render_low_obstacle(vi)
 
-    for vi in range(6):
-        print(f"[ModularTerrain] Rendering obs_tall_v{vi}...", flush=True)
-        manifest[f"obs_tall_v{vi}"] = render_tall_obstacle(vi)
+        for vi in range(6):
+            print(f"[ModularTerrain] Rendering obs_tall_v{vi}...", flush=True)
+            manifest[f"obs_tall_v{vi}"] = render_tall_obstacle(vi)
 
     js_out = (
         "window.ZS = window.ZS || {};\n"
