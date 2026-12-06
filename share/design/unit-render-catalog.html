@@ -1060,12 +1060,15 @@
         led_floodlight: 'Lv.1 전술 탐조등',
         led_floodlight_lv2: 'Lv.2 고출력 전술 탐조등',
         led_floodlight_lv3: 'Lv.3 초고휘도 전술 탐조등',
-        gate_lv1_ew: 'Lv.1 가로 통문 (EW)',
-        gate_ew: 'Lv.2 방호 게이트 (EW)',
-        gate_lv3_ew: 'Lv.3 쇼크 게이트 (EW)',
-        gate_lv1_ns: 'Lv.1 세로 통문 (NS)',
-        gate_ns: 'Lv.2 방호 게이트 (NS)',
-        gate_lv3_ns: 'Lv.3 쇼크 게이트 (NS)'
+        razor_pad: 'Lv.1 간이 스파이크 트랩',
+        razor_lv2: 'Lv.2 강철 스파이크 트랩',
+        razor_lv3: 'Lv.3 고전압 강철 스파이크 트랩',
+        gate_lv1_ew: 'Lv.1 간이 게이트 (EW)',
+        gate_ew: 'Lv.2 헤스코 전술 게이트 (EW)',
+        gate_lv3_ew: 'Lv.3 강철 콘크리트 게이트 (EW)',
+        gate_lv1_ns: 'Lv.1 간이 게이트 (NS)',
+        gate_ns: 'Lv.2 헤스코 전술 게이트 (NS)',
+        gate_lv3_ns: 'Lv.3 강철 콘크리트 게이트 (NS)'
       };
 
       const WALL_MASK_HINTS = {
@@ -1112,7 +1115,7 @@
         }
         const m = /^(wall_lv1|wall_lv3|wall)_m(\d+)$/.exec(key);
         if (m) {
-          const lv = m[1] === 'wall_lv1' ? 'Lv.1' : m[1] === 'wall_lv3' ? 'Lv.3' : 'Lv.2';
+          const lv = m[1] === 'wall_lv1' ? 'Lv.1 철조망' : m[1] === 'wall_lv3' ? 'Lv.3 강철 콘크리트 방벽' : 'Lv.2 헤스코 방벽';
           const mask = Number(m[2]);
           const hint = WALL_MASK_HINTS[mask];
           return hint ? `${lv} · ${hint}` : `${lv} · m${mask}`;
@@ -1122,7 +1125,7 @@
 
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
-        { id: 'defense', title: '전투 · 방어 유닛', note: '8종 · 벙커·초소·감시탑·자동포탑·로켓포대(Lv.1~3), 철조망 및 16-마스크 진화형 방벽' },
+        { id: 'defense', title: '전투 · 방어 유닛', note: '8종 · 벙커·초소·감시탑·자동포탑·로켓포대·스파이크 트랩·게이트(Lv.1~3) 및 16-마스크 진화형 방벽(Lv.1~3)' },
         { id: 'infra', title: '본부 · 인프라 · 장식', note: '12종 · 지휘본부(Lv.1~5), 발전/배터리/수리소/탐조등(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 공원·기념비·광장' },
         { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
       ];
@@ -1224,6 +1227,43 @@
               { id: 'missile_lv2', label: 'Lv.2 전술로켓포대', fullLabel: 'Lv.2 전술로켓포대', key: 'missile_d0', rotPrefix: 'missile', note: '외형 분리 예정' },
               { id: 'missile_lv3', label: 'Lv.3 다연장로켓포대', fullLabel: 'Lv.3 다연장로켓포대', key: 'missile_d0', rotPrefix: 'missile', note: '외형 분리 예정' }
             ]
+          },
+          razor_pad: {
+            name: '스파이크 트랩',
+            desc: 'Lv.1 간이 스파이크 트랩 → Lv.2 강철 스파이크 트랩 → Lv.3 고전압 강철 스파이크 트랩까지 3단계 진화. 통과하는 감염체에 지속 피해와 감속을 가하는 지면 함정.',
+            rotatable: false,
+            defaultVariant: 'razor_lv1',
+            variants: [
+              { id: 'razor_lv1', label: 'Lv.1 간이 스파이크 트랩', fullLabel: 'Lv.1 간이 스파이크 트랩', key: 'razor_pad' },
+              { id: 'razor_lv2', label: 'Lv.2 강철 스파이크 트랩', fullLabel: 'Lv.2 강철 스파이크 트랩', key: 'razor_pad', note: '외형 분리 예정' },
+              { id: 'razor_lv3', label: 'Lv.3 고전압 강철 스파이크 트랩', fullLabel: 'Lv.3 고전압 강철 스파이크 트랩', key: 'razor_pad', note: '외형 분리 예정' }
+            ]
+          },
+          barricade_wall: {
+            name: '방벽',
+            desc: 'Lv.1 철조망 → Lv.2 헤스코 방벽 → Lv.3 강철 콘크리트 방벽까지 3단계 진화 × 16-마스크 인접 자동 연결.',
+            rotatable: false,
+            defaultVariant: 'wall_m15',
+            variants: [
+              { id: 'wall_lv1_m15', label: 'Lv.1 철조망', fullLabel: 'Lv.1 철조망 · 십자 연결 (m15)', key: 'wall_lv1_m15' },
+              { id: 'wall_m15', label: 'Lv.2 헤스코 방벽', fullLabel: 'Lv.2 헤스코 방벽 · 십자 연결 (m15)', key: 'wall_m15' },
+              { id: 'wall_lv3_m15', label: 'Lv.3 강철 콘크리트 방벽', fullLabel: 'Lv.3 강철 콘크리트 방벽 · 십자 연결 (m15)', key: 'wall_lv3_m15' },
+              { id: 'wall_m10', label: 'Lv.2 직선(m10)', fullLabel: 'Lv.2 헤스코 방벽 · 가로 직선 (m10)', key: 'wall_m10' },
+              { id: 'wall_m0', label: 'Lv.2 기둥(m0)', fullLabel: 'Lv.2 헤스코 방벽 · 단독 기둥 (m0)', key: 'wall_m0' }
+            ]
+          },
+          tactical_gate: {
+            name: '게이트',
+            desc: 'Lv.1 간이 게이트 → Lv.2 헤스코 전술 게이트 → Lv.3 강철 콘크리트 게이트까지 3단계 진화 × 가로(EW)·세로(NS) 2방향.',
+            rotatable: false,
+            defaultVariant: 'gate_ew',
+            variants: [
+              { id: 'gate_lv1_ew', label: 'Lv.1 간이 게이트', fullLabel: 'Lv.1 간이 게이트 (EW)', key: 'gate_lv1_ew' },
+              { id: 'gate_ew', label: 'Lv.2 헤스코 전술 게이트', fullLabel: 'Lv.2 헤스코 전술 게이트 (EW)', key: 'gate_ew' },
+              { id: 'gate_lv3_ew', label: 'Lv.3 강철 콘크리트 게이트', fullLabel: 'Lv.3 강철 콘크리트 게이트 (EW)', key: 'gate_lv3_ew' },
+              { id: 'gate_ns', label: 'Lv.2 세로(NS)', fullLabel: 'Lv.2 헤스코 전술 게이트 (NS)', key: 'gate_ns' },
+              { id: 'gate_lv3_ns', label: 'Lv.3 세로(NS)', fullLabel: 'Lv.3 강철 콘크리트 게이트 (NS)', key: 'gate_lv3_ns' }
+            ]
           }
         };
         const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'razor_pad', 'barricade_wall', 'tactical_gate'];
@@ -1235,25 +1275,7 @@
           let rotatable = false;
           if (ov) {
             ui.variants[`bldg:${id}`] = ov.defaultVariant;
-            rotatable = true;
-          } else if (id === 'barricade_wall') {
-            variants = [
-              { label: 'Lv.1 m15', key: 'wall_lv1_m15' },
-              { label: 'Lv.2 m15', key: 'wall_m15' },
-              { label: 'Lv.3 m15', key: 'wall_lv3_m15' },
-              { label: 'Lv.2 m10', key: 'wall_m10' },
-              { label: 'Lv.2 m0', key: 'wall_m0' }
-            ];
-            ui.variants[`bldg:${id}`] = 'wall_m15';
-          } else if (id === 'tactical_gate') {
-            variants = [
-              { label: 'Lv.1 EW', key: 'gate_lv1_ew' },
-              { label: 'Lv.2 EW', key: 'gate_ew' },
-              { label: 'Lv.3 EW', key: 'gate_lv3_ew' },
-              { label: 'Lv.2 NS', key: 'gate_ns' },
-              { label: 'Lv.3 NS', key: 'gate_lv3_ns' }
-            ];
-            ui.variants[`bldg:${id}`] = 'gate_ew';
+            rotatable = ov.rotatable !== false;
           }
           const badges = [{ text: `HP ${item.maxHp}`, cls: 'heal' }];
           if (item.damage) badges.push({ text: `공격 ${item.damage}`, cls: '' });
@@ -2137,9 +2159,9 @@
           const filterBtnsHtml = `
             <div class="btn-seg" role="group" aria-label="방벽 마스크 필터">
               <button class="ctrl-btn ${ui.wallFilter === 'rep' ? 'active' : ''}" type="button" data-wall-filter="rep">대표 단계 비교 (12종)</button>
-              <button class="ctrl-btn ${ui.wallFilter === 'lv1' ? 'active' : ''}" type="button" data-wall-filter="lv1">Lv.1 (16종)</button>
-              <button class="ctrl-btn ${ui.wallFilter === 'lv2' ? 'active' : ''}" type="button" data-wall-filter="lv2">Lv.2 (16종)</button>
-              <button class="ctrl-btn ${ui.wallFilter === 'lv3' ? 'active' : ''}" type="button" data-wall-filter="lv3">Lv.3 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv1' ? 'active' : ''}" type="button" data-wall-filter="lv1">Lv.1 철조망 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv2' ? 'active' : ''}" type="button" data-wall-filter="lv2">Lv.2 헤스코 방벽 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv3' ? 'active' : ''}" type="button" data-wall-filter="lv3">Lv.3 강철 콘크리트 방벽 (16종)</button>
               <button class="ctrl-btn ${ui.wallFilter === 'all' ? 'active' : ''}" type="button" data-wall-filter="all">전체 마스크 (48종)</button>
             </div>
           `;
