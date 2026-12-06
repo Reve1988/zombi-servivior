@@ -214,7 +214,7 @@ def _build_plateau_core(conn_mask, mats):
     y_min = -0.5 - CONN_PAD if (conn_mask & 4) else -0.436
     y_max = 0.5 + CONN_PAD if (conn_mask & 1) else 0.436
 
-    c_ch = 0.135
+    c_ch = 0.122
     poly_top = []
     # Trace exposed perimeter CCW starting from SW
     if not (conn_mask & 4) and not (conn_mask & 8):
@@ -323,63 +323,100 @@ def _place_edge_courses(edge_name, start_conn, end_conn, conn_mask, mats):
             t_cur += len_t + joint
 
 
+def _curved_corner_arc_block(
+    name,
+    sx,
+    sy,
+    t_join,
+    r_in,
+    r_out,
+    z0,
+    z1,
+    a0,
+    a1,
+    n_segs,
+    seed,
+    mat,
+    top_inner_bevel=False,
+):
+    """Builds a strictly convex superelliptic polygonal arc stone turning cleanly around corner (sx, sy)."""
+    rng = random.Random(seed)
+    h = z1 - z0
+    nr, nz = 2, 2
+    bm = bmesh.new()
+    verts = [[[None] * (n_segs + 1) for _ in range(nr + 1)] for _ in range(nz + 1)]
+
+    for iz in range(nz + 1):
+        fz = iz / nz
+        for ir in range(nr + 1):
+            fr = ir / nr
+            for iu in range(n_segs + 1):
+                fu = iu / n_segs
+                ang = a0 + (a1 - a0) * fu
+                ca = (max(0.0, math.cos(ang))) ** (2.0 / 2.3)
+                sa = (max(0.0, math.sin(ang))) ** (2.0 / 2.3)
+                r = r_in + (r_out - r_in) * fr
+                z = h * fz
+
+                if iz == nz and ir == nr:
+                    z -= 0.14 * h
+                    r -= 0.10 * (r_out - r_in)
+                elif top_inner_bevel and iz == nz and ir == 0:
+                    z -= 0.09 * h
+                    r += 0.05 * (r_out - r_in)
+
+                if 0 < iu < n_segs and ir == nr:
+                    r += rng.uniform(-0.004, 0.004)
+                    if iz == nz:
+                        z += rng.uniform(-0.0025, 0.0025)
+
+                wx = sx * (t_join + (r - t_join) * ca)
+                wy = sy * (t_join + (r - t_join) * sa)
+                verts[iz][ir][iu] = bm.verts.new((wx, wy, z0 + z))
+
+    for iz in range(nz):
+        for ir in range(nr):
+            for iu in range(n_segs):
+                if iz == 0:
+                    bm.faces.new((verts[0][ir][iu], verts[0][ir + 1][iu], verts[0][ir + 1][iu + 1], verts[0][ir][iu + 1]))
+                if iz == nz - 1:
+                    bm.faces.new((verts[nz][ir][iu], verts[nz][ir][iu + 1], verts[nz][ir + 1][iu + 1], verts[nz][ir + 1][iu]))
+                if ir == 0:
+                    bm.faces.new((verts[iz][0][iu], verts[iz][0][iu + 1], verts[iz + 1][0][iu + 1], verts[iz + 1][0][iu]))
+                if ir == nr - 1:
+                    bm.faces.new((verts[iz][nr][iu], verts[iz + 1][nr][iu], verts[iz + 1][nr][iu + 1], verts[iz][nr][iu + 1]))
+                if iu == 0:
+                    bm.faces.new((verts[iz][ir][0], verts[iz + 1][ir][0], verts[iz + 1][ir + 1][0], verts[iz][ir + 1][0]))
+                if iu == n_segs - 1:
+                    bm.faces.new((verts[iz][ir][n_segs], verts[iz][ir + 1][n_segs], verts[iz + 1][ir + 1][n_segs], verts[iz + 1][ir][n_segs]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if bm.edges:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.0045, segments=1, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return kit.mesh_obj(name, bm, mat, smooth=False)
+
+
 def _place_convex_corner_quoin(tag, sx, sy, rng, mats):
-    """Places 3-course sculpted polygonal stone quoin turning smoothly around an exposed corner
-    strictly within |x|, |y| <= 0.495 with zero core poke-through.
+    """Places 3-course strictly convex polygonal arc stone quoins turning smoothly around an exposed corner
+    strictly within |x|, |y| <= 0.494 with staggered joints and zero re-entrant pocket.
     """
-    corner_yaw = math.atan2(-sx, sy)  # local +Y (+r) rotated by yaw points outward along (sx, sy)
+    t_join = 0.320
+    half_pi = math.pi * 0.5
 
-    # Tier 0: Diagonal wrap-around corner stone + orthogonal edge joiners bridging cleanly to +-0.322
-    blk0_diag = _chiseled_stone_block(
-        f"Quoin0D_{tag}",
-        0.185,
-        0.095,
-        0.091,
-        rng.randrange(100000),
-        mats["strata_rock"],
-    )
-    blk0_diag.location = (sx * 0.398, sy * 0.398, 0.000)
-    blk0_diag.rotation_euler = (0.0, 0.0, corner_yaw)
+    # Course 0: Two convex arc base stones meeting cleanly across corner diagonal
+    z0, z1, r_in, r_out, _, _ = COURSE_SPECS[0]
+    _curved_corner_arc_block(f"Quoin0A_{tag}", sx, sy, t_join, r_in, r_out, z0, z1, 0.0, 0.47 * half_pi, 3, rng.randrange(100000), mats["strata_rock"])
+    _curved_corner_arc_block(f"Quoin0B_{tag}", sx, sy, t_join, r_in, r_out, z0, z1, 0.53 * half_pi, half_pi, 3, rng.randrange(100000), mats["strata_rock"])
 
-    for ki, (cx, cy, rot_z) in enumerate((
-        (sx * 0.352, sy * 0.453, math.atan2(0.0, sy)),   # orthogonal face along sy
-        (sx * 0.453, sy * 0.352, math.atan2(-sx, 0.0)),  # orthogonal face along sx
-    )):
-        blk0_s = _chiseled_stone_block(
-            f"Quoin0S_{tag}_{ki}",
-            0.130,
-            0.080,
-            0.090,
-            rng.randrange(100000),
-            mats["strata_rock"],
-        )
-        blk0_s.location = (cx, cy, 0.000)
-        blk0_s.rotation_euler = (0.0, 0.0, rot_z)
+    # Course 1: Single bold wrap-around corner stone bridging Course 0's diagonal joint
+    z0, z1, r_in, r_out, _, _ = COURSE_SPECS[1]
+    _curved_corner_arc_block(f"Quoin1_{tag}", sx, sy, t_join, r_in, r_out, z0, z1, 0.0, half_pi, 4, rng.randrange(100000), mats["strata_rock"])
 
-    # Tier 1: Single bold diagonal corner quoin bridging across Tier 0 joint (stepped inward)
-    blk1 = _chiseled_stone_block(
-        f"Quoin1_{tag}",
-        0.220,
-        0.095,
-        0.089,
-        rng.randrange(100000),
-        mats["strata_rock"],
-    )
-    blk1.location = (sx * 0.386, sy * 0.386, 0.086)
-    blk1.rotation_euler = (0.0, 0.0, corner_yaw)
-
-    # Tier 2: Flat corner rim curb capstone bridging cleanly over core chamfer
-    blk2 = _chiseled_stone_block(
-        f"Quoin2_{tag}",
-        0.250,
-        0.095,
-        (Z_TOP + 0.013) - 0.169,
-        rng.randrange(100000),
-        mats["strata_rock"],
-        top_inner_bevel=True,
-    )
-    blk2.location = (sx * 0.368, sy * 0.368, 0.169)
-    blk2.rotation_euler = (0.0, 0.0, corner_yaw)
+    # Course 2: Two staggered rim curb corner capstones with inner bevel merging into tabletop
+    z0, z1, r_in, r_out, _, top_bev = COURSE_SPECS[2]
+    _curved_corner_arc_block(f"Quoin2A_{tag}", sx, sy, t_join, r_in, r_out, z0, z1, 0.0, 0.52 * half_pi, 3, rng.randrange(100000), mats["strata_rock"], top_inner_bevel=top_bev)
+    _curved_corner_arc_block(f"Quoin2B_{tag}", sx, sy, t_join, r_in, r_out, z0, z1, 0.58 * half_pi, half_pi, 3, rng.randrange(100000), mats["strata_rock"], top_inner_bevel=top_bev)
 
 
 def _scatter_hill_details(rock_pts, tuft_pts, tag, rng, mats):
