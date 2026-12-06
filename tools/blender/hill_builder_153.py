@@ -883,3 +883,164 @@ def render_ramp_wire_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel
     bpy.context.scene.render.filepath = out_path
     bpy.ops.render.render(write_still=True)
     return {"src": asset_rel + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+
+
+def render_ramp_gate_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
+    """Renders Concept 2 stone-flanked ramp fitted with Lv.1 twin-leaf barbed-wire gate across its throat."""
+    log_w, log_h, origin_x, origin_y = 124, 120, 62, 70
+    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
+    mats = build_hill_materials("RG")
+    mats.update(wall_kit.build_wall_materials("RG"))
+    m_br, nb_br, bsdf_br = kit.new_material("RG_Brass")
+    nb_br._in(bsdf_br.inputs["Base Color"], kit.hex_lin("#AE8234"))
+    kit.bsdf_set(bsdf_br, "Roughness", 0.38)
+    kit.bsdf_set(bsdf_br, "Metallic", 0.80)
+    mats["brass"] = m_br
+
+    _build_ramp_base(key, dx, dy, mats)
+
+    u_gate = 0.48
+    z_center = _ramp_trail_z(u_gate, 0.0)
+    z_post_top = z_center + 0.352
+    perp_axis = "x" if dx != 0 else "y"
+    across_x = (dx == 0)
+
+    # 1. Flush concrete sill across sandy trail at gate throat
+    sill_xy = (0.76, 0.110, 0.036) if across_x else (0.110, 0.76, 0.036)
+    kit.box("RG_Sill", sill_xy, _ramp_local_to_world(u_gate, 0.0, z_center + 0.012, dx, dy), mat=mats["precast_conc"], bevel=0.006, segs=2)
+
+    # 2. Twin outer concrete-footed galvanized steel hinge posts + top Y-outriggers + flanking outer sandbags
+    slope_euler = _ramp_local_basis(u_gate, dx, dy)
+    for sv in (-1.0, 1.0):
+        vp = sv * 0.39
+        z_surf = _ramp_uv_z(u_gate, vp)
+        foot_loc = _ramp_local_to_world(u_gate, vp, z_surf + 0.012, dx, dy)
+        kit.box(f"RG_Foot_{sv:.0f}", (0.152, 0.152, 0.052), foot_loc, mat=mats["precast_conc"], bevel=0.007, segs=2, taper_top=(0.74, 0.74))
+        post_z0 = z_surf + 0.024
+        post_len = z_post_top - post_z0
+        kit.cyl(f"RG_Post_{sv:.0f}", r=0.027, depth=post_len, loc=_ramp_local_to_world(u_gate, vp, (post_z0 + z_post_top) * 0.5, dx, dy), mat=mats["galv_pipe"], verts=14)
+        kit.cyl(f"RG_Cap_{sv:.0f}", r=0.031, depth=0.014, loc=_ramp_local_to_world(u_gate, vp, z_post_top + 0.006, dx, dy), mat=mats["dark_steel"], verts=14)
+        for hz in (z_center + 0.105, z_center + 0.265):
+            kit.cyl(f"RG_Hinge_{sv:.0f}_{hz:.2f}", r=0.017, depth=0.024, loc=_ramp_local_to_world(u_gate, vp - sv * 0.020, hz, dx, dy), mat=mats["dark_steel"], verts=10)
+        out_xy = _ramp_local_to_world(u_gate, vp, z_post_top, dx, dy)
+        wall_kit._add_outrigger(f"RG_Out_{sv:.0f}", out_xy[0], out_xy[1], z_post_top, perp_axis, 0.084, mats["galv_pipe"])
+
+        # Flanking sandbags tucked neatly beside hinge posts leaving center leaves readable
+        for ui, du in enumerate((-0.098, 0.098)):
+            ub = u_gate + du
+            vb_sand = sv * 0.28
+            zb = _ramp_trail_z(ub, vb_sand) + 0.022
+            bag = shared.add_sandbag(f"RG_Bag_{sv:.0f}_{ui}", 0.132, 0.104, 0.054, _ramp_local_to_world(ub, vb_sand, zb, dx, dy), 0.0, mats["sandbag"], 8100 + dx * 37 + dy * 61 + ui * 17 + int(sv * 9))
+            bag.rotation_euler = slope_euler
+
+    # 3. Double-leaf tubular swing gate leaves (-0.365..-0.022 and +0.022..+0.365)
+    z_bot = z_center + 0.068
+    z_top = z_center + 0.304
+    z_haz = z_center + 0.190
+    for sv in (-1.0, 1.0):
+        v_out = sv * 0.362
+        v_in = sv * 0.024
+        v_mid = (v_out + v_in) * 0.5
+        leaf_w = abs(v_out - v_in)
+
+        for zb_bar in (z_bot, z_top):
+            wall_kit._add_rod(
+                f"RG_HBar_{sv:.0f}_{zb_bar:.2f}",
+                _ramp_local_to_world(u_gate, v_out, zb_bar, dx, dy),
+                _ramp_local_to_world(u_gate, v_in, zb_bar, dx, dy),
+                0.0125,
+                mats["galv_pipe"],
+                verts=10,
+            )
+        wall_kit._add_rod(
+            f"RG_Diag_{sv:.0f}",
+            _ramp_local_to_world(u_gate, v_out, z_bot + 0.008, dx, dy),
+            _ramp_local_to_world(u_gate, v_in, z_top - 0.008, dx, dy),
+            0.0095,
+            mats["galv_pipe"],
+            verts=8,
+        )
+        for vv in (v_out, v_in):
+            wall_kit._add_rod(
+                f"RG_VStile_{sv:.0f}_{vv:.2f}",
+                _ramp_local_to_world(u_gate, vv, z_bot, dx, dy),
+                _ramp_local_to_world(u_gate, vv, z_top, dx, dy),
+                0.0125,
+                mats["galv_pipe"],
+                verts=10,
+            )
+        in_xy = _ramp_local_to_world(u_gate, v_in, z_top + 0.010, dx, dy)
+        wall_kit._add_outrigger(f"RG_OutIn_{sv:.0f}", in_xy[0], in_xy[1], z_top + 0.010, perp_axis, 0.078, mats["galv_pipe"])
+
+        # Diamond wire mesh across leaf
+        va, vb = min(v_out, v_in) + 0.015, max(v_out, v_in) - 0.015
+        z_a, z_b = z_bot + 0.006, z_top - 0.006
+        step = 0.054
+        n_diag = 11
+        for k in range(-n_diag, n_diag + 1):
+            c1 = va - z_a + k * step
+            u0 = max(va, z_a + c1)
+            u1 = min(vb, z_b + c1)
+            if u1 - u0 > 0.016:
+                wall_kit._add_rod(
+                    f"RG_MeshA_{sv:.0f}_{k}",
+                    _ramp_local_to_world(u_gate, u0, u0 - c1, dx, dy),
+                    _ramp_local_to_world(u_gate, u1, u1 - c1, dx, dy),
+                    0.0036,
+                    mats["wire_metal"],
+                    verts=6,
+                )
+            c2 = va + z_a + k * step
+            u0 = max(va, c2 - z_b)
+            u1 = min(vb, c2 - z_a)
+            if u1 - u0 > 0.016:
+                wall_kit._add_rod(
+                    f"RG_MeshB_{sv:.0f}_{k}",
+                    _ramp_local_to_world(u_gate, u0, c2 - u0, dx, dy),
+                    _ramp_local_to_world(u_gate, u1, c2 - u1, dx, dy),
+                    0.0036,
+                    mats["wire_metal"],
+                    verts=6,
+                )
+
+        # Mid-height yellow-black hazard bar across leaf
+        haz_size = (leaf_w - 0.016, 0.034, 0.042) if across_x else (0.034, leaf_w - 0.016, 0.042)
+        kit.box(f"RG_Haz_{sv:.0f}", haz_size, _ramp_local_to_world(u_gate, v_mid, z_haz, dx, dy), mat=mats["hazard_stripes"], bevel=0.004, segs=1)
+
+    # 4. Center latch plate, brass padlock & drop-bolt rods
+    latch_size = (0.082, 0.042, 0.040) if across_x else (0.042, 0.082, 0.040)
+    pad_size = (0.026, 0.018, 0.034) if across_x else (0.018, 0.026, 0.034)
+    du_front = 0.024 if (dx == 1 or dy == 1) else -0.024
+    kit.box("RG_LatchPlate", latch_size, _ramp_local_to_world(u_gate, 0.0, z_haz, dx, dy), mat=mats["dark_steel"], bevel=0.004, segs=1)
+    kit.box("RG_Padlock", pad_size, _ramp_local_to_world(u_gate + du_front, 0.0, z_haz - 0.026, dx, dy), mat=mats["brass"], bevel=0.003, segs=1)
+    for dv in (-0.015, 0.015):
+        wall_kit._add_rod(
+            f"RG_DropRod_{dv:.3f}",
+            _ramp_local_to_world(u_gate, dv, z_center + 0.028, dx, dy),
+            _ramp_local_to_world(u_gate, dv, z_bot + 0.028, dx, dy),
+            0.0055,
+            mats["dark_steel"],
+            verts=6,
+        )
+
+    # 5. Three continuous upper barbed-wire strands + compact X-barbs strictly inside |v| <= 0.45
+    for si, (du, dz) in enumerate(((-0.072, 0.064), (0.0, 0.030), (0.072, 0.064))):
+        sb_z = z_post_top + dz
+        wall_kit._add_rod(
+            f"RG_BW_{si}",
+            _ramp_local_to_world(u_gate + du, -0.45, sb_z, dx, dy),
+            _ramp_local_to_world(u_gate + du, 0.45, sb_z, dx, dy),
+            0.0046,
+            mats["wire_metal"],
+            verts=6,
+        )
+        for bi in range(1, 9):
+            vb = -0.45 + 0.90 * (bi / 9.0)
+            bx, by, bz = _ramp_local_to_world(u_gate + du, vb, sb_z, dx, dy)
+            wall_kit._add_rod(f"RG_BarbA_{si}_{bi}", (bx - 0.010, by - 0.010, bz - 0.010), (bx + 0.010, by + 0.010, bz + 0.010), 0.0030, mats["wire_metal"], verts=5)
+            wall_kit._add_rod(f"RG_BarbB_{si}_{bi}", (bx + 0.010, by - 0.010, bz - 0.010), (bx - 0.010, by + 0.010, bz + 0.010), 0.0030, mats["wire_metal"], verts=5)
+
+    out_path = os.path.join(out_dir, f"{key}.webp")
+    bpy.context.scene.render.filepath = out_path
+    bpy.ops.render.render(write_still=True)
+    return {"src": asset_rel + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}

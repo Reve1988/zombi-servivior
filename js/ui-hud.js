@@ -1403,7 +1403,7 @@ window.ZS = window.ZS || {};
       if (uiState.activeCategory !== 'defense') {
         return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '방어 탭 클릭', side: 'top' }, canvasInfo: null };
       }
-      return { spec: { selector: '#item-cards [data-item-id="rifle_bunker"]', label: '1) 소총 벙커 선택', side: 'top' }, canvasInfo: null };
+      return { spec: { selector: '#item-cards [data-item-id="rifle_bunker"]', label: '1) 벙커 선택', side: 'top' }, canvasInfo: null };
     }
 
     if (activeChange.scenario === 'w1_pop_assign') {
@@ -1417,7 +1417,7 @@ window.ZS = window.ZS || {};
           const rect = projectCanvasTileRect(tile.tx, tile.ty, 0, 56, 36);
           if (rect) {
             return {
-              spec: { label: '2) 바리케이드 안쪽 빈 땅에 막사 건설', side: 'top' },
+              spec: { label: '2) 방벽 안쪽 빈 땅에 막사 건설', side: 'top' },
               canvasInfo: { tx: tile.tx, ty: tile.ty, zPx: 0, w: 56, h: 36, rect }
             };
           }
@@ -1426,7 +1426,7 @@ window.ZS = window.ZS || {};
       if (uiState.activeCategory !== 'infra') {
         return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 전력·숙소 탭 클릭', side: 'top' }, canvasInfo: null };
       }
-      return { spec: { selector: '#item-cards [data-item-id="field_tent"]', label: '전술 돔 막사 선택', side: 'top' }, canvasInfo: null };
+      return { spec: { selector: '#item-cards [data-item-id="field_tent"]', label: '막사 선택', side: 'top' }, canvasInfo: null };
     }
 
     if (activeChange.scenario === 'w3_build_lab') {
@@ -1436,7 +1436,7 @@ window.ZS = window.ZS || {};
           const rect = projectCanvasTileRect(tile.tx, tile.ty, 0, 56, 36);
           if (rect) {
             return {
-              spec: { label: '2) 바리케이드 안쪽 빈 땅에 연구막사 건설', side: 'top' },
+              spec: { label: '2) 방벽 안쪽 빈 땅에 연구소 건설', side: 'top' },
               canvasInfo: { tx: tile.tx, ty: tile.ty, zPx: 0, w: 56, h: 36, rect }
             };
           }
@@ -1445,7 +1445,7 @@ window.ZS = window.ZS || {};
       if (uiState.activeCategory !== 'infra') {
         return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 전력·숙소 탭 클릭', side: 'top' }, canvasInfo: null };
       }
-      return { spec: { selector: '#item-cards [data-item-id="research_lab"]', label: '연구막사 선택', side: 'top' }, canvasInfo: null };
+      return { spec: { selector: '#item-cards [data-item-id="research_lab"]', label: '연구소 선택', side: 'top' }, canvasInfo: null };
     }
 
     if (activeChange.scenario === 'w3_trade_wood') {
@@ -1462,7 +1462,7 @@ window.ZS = window.ZS || {};
           const rect = projectCanvasTileRect(tile.tx, tile.ty, 0, 56, 40);
           if (rect) {
             return {
-              spec: { label: '2) 바리케이드 안쪽 빈 땅에 벙커 건설', side: 'top' },
+              spec: { label: '2) 방벽 안쪽 빈 땅에 벙커 건설', side: 'top' },
               canvasInfo: { tx: tile.tx, ty: tile.ty, zPx: 0, w: 56, h: 40, rect }
             };
           }
@@ -1471,7 +1471,7 @@ window.ZS = window.ZS || {};
       if (uiState.activeCategory !== 'defense') {
         return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 포탑 탭 클릭', side: 'top' }, canvasInfo: null };
       }
-      return { spec: { selector: '#item-cards [data-item-id="rifle_bunker"]', label: '소총 벙커 선택', side: 'top' }, canvasInfo: null };
+      return { spec: { selector: '#item-cards [data-item-id="rifle_bunker"]', label: '벙커 선택', side: 'top' }, canvasInfo: null };
     }
 
     if (activeChange.scenario === 'w4_tech_sniper') {
@@ -1488,7 +1488,7 @@ window.ZS = window.ZS || {};
           const rect = projectCanvasTileRect(tile.tx, tile.ty, 0, 56, 46);
           if (rect) {
             return {
-              spec: { label: '2) 바리케이드 안쪽 빈 땅에 저격탑 건설', side: 'top' },
+              spec: { label: '2) 방벽 안쪽 빈 땅에 감시탑 건설', side: 'top' },
               canvasInfo: { tx: tile.tx, ty: tile.ty, zPx: 0, w: 56, h: 46, rect }
             };
           }
@@ -1497,7 +1497,7 @@ window.ZS = window.ZS || {};
       if (uiState.activeCategory !== 'defense') {
         return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 포탑 탭 클릭', side: 'top' }, canvasInfo: null };
       }
-      return { spec: { selector: '#item-cards [data-item-id="sniper_tower"]', label: '대물 저격 감시탑 선택', side: 'top', scrollCard: true }, canvasInfo: null };
+      return { spec: { selector: '#item-cards [data-item-id="sniper_tower"]', label: '감시탑 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
 
     if (activeChange.scenario === 'w4_tech_workshop') {
@@ -1514,7 +1514,7 @@ window.ZS = window.ZS || {};
           const rect = projectCanvasTileRect(tile.tx, tile.ty, 0, 56, 38);
           if (rect) {
             return {
-              spec: { label: '2) 바리케이드 안쪽 빈 땅에 작업장 건설', side: 'top' },
+              spec: { label: '2) 방벽 안쪽 빈 땅에 보급소 건설', side: 'top' },
               canvasInfo: { tx: tile.tx, ty: tile.ty, zPx: 0, w: 56, h: 38, rect }
             };
           }
@@ -1523,7 +1523,7 @@ window.ZS = window.ZS || {};
       if (uiState.activeCategory !== 'infra') {
         return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 전력·숙소 탭 클릭', side: 'top' }, canvasInfo: null };
       }
-      return { spec: { selector: '#item-cards [data-item-id="supply_workshop"]', label: '작업장 선택', side: 'top', scrollCard: true }, canvasInfo: null };
+      return { spec: { selector: '#item-cards [data-item-id="supply_workshop"]', label: '보급소 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
 
     if (activeChange.scenario === 'w2_recon') {

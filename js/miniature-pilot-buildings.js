@@ -448,13 +448,6 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "originX": 74,
     "originY": 132
   },
-  "emp_coil": {
-    "src": "assets/miniature/pilot153/buildings/emp_coil.webp",
-    "logW": 124,
-    "logH": 152,
-    "originX": 62,
-    "originY": 102
-  },
   "solar_array": {
     "src": "assets/miniature/pilot153/buildings/solar_array.webp",
     "logW": 116,
@@ -523,13 +516,6 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logW": 128,
     "logH": 116,
     "originX": 64,
-    "originY": 86
-  },
-  "gas_heater": {
-    "src": "assets/miniature/pilot153/buildings/gas_heater.webp",
-    "logW": 108,
-    "logH": 132,
-    "originX": 54,
     "originY": 86
   },
   "urban_planter": {
@@ -924,22 +910,8 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "originX": 64,
     "originY": 100
   },
-  "supply_workshop_lv4": {
-    "src": "assets/miniature/pilot153/buildings/supply_workshop_lv4.webp",
-    "logW": 128,
-    "logH": 128,
-    "originX": 64,
-    "originY": 100
-  },
   "research_lab_lv3": {
     "src": "assets/miniature/pilot153/buildings/research_lab_lv3.webp",
-    "logW": 128,
-    "logH": 132,
-    "originX": 64,
-    "originY": 104
-  },
-  "research_lab_lv4": {
-    "src": "assets/miniature/pilot153/buildings/research_lab_lv4.webp",
     "logW": 128,
     "logH": 132,
     "originX": 64,

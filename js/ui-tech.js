@@ -14,9 +14,9 @@ window.ZS = window.ZS || {};
       x: 204,
       y: 44,
       chips: [
-        { icon: 'stat-unlock', tone: 'heal', text: '헤스코 성벽 Lv.2 해금' },
-        { icon: 'gate', tone: 'heal', text: '방호 게이트 · 트랩 Lv.2' },
-        { icon: 'wall-upgrade', tone: 'gold', text: '성벽 상부 거치 개방' }
+        { icon: 'stat-unlock', tone: 'heal', text: '헤스코 방벽 Lv.2 해금' },
+        { icon: 'gate', tone: 'heal', text: '전술 게이트 · 트랩 Lv.2' },
+        { icon: 'wall-upgrade', tone: 'gold', text: '방벽 상부 거치 개방' }
       ]
     },
     def_t2: {
@@ -25,8 +25,8 @@ window.ZS = window.ZS || {};
       x: 381,
       y: 44,
       chips: [
-        { icon: 'stat-unlock', tone: 'heal', text: '합금 장갑 성벽 Lv.3' },
-        { icon: 'emp-stun', tone: 'heal', text: '쇼크 게이트 · 피에조 트랩' },
+        { icon: 'stat-unlock', tone: 'heal', text: '강철 콘크리트 방벽 Lv.3' },
+        { icon: 'emp-stun', tone: 'heal', text: '콘크리트 게이트·고전압 트랩' },
         { icon: 'stat-dmg', tone: 'gold', text: '근접 반사·둔화 강화' }
       ]
     },
@@ -44,12 +44,12 @@ window.ZS = window.ZS || {};
 
     inf_sniper: {
       icon: 'tech-sniper',
-      shortLabel: '저격탑 해금',
+      shortLabel: '감시탑 해금',
       x: 158,
       y: 114,
       chips: [
-        { icon: 'stat-unlock', tone: 'gold', text: '대물 저격 감시탑 해금' },
-        { icon: 'stat-range', tone: 'gold', text: '무전력 장거리 초소' },
+        { icon: 'stat-unlock', tone: 'gold', text: '간이 저격 감시탑 해금' },
+        { icon: 'stat-range', tone: 'gold', text: '무전력 장거리 진지' },
         { icon: 'res-agent', tone: 'muted', text: '전투요원 1명 배치' }
       ]
     },
@@ -59,8 +59,8 @@ window.ZS = window.ZS || {};
       x: 250,
       y: 114,
       chips: [
-        { icon: 'stat-unlock', tone: 'gold', text: '요원 초소 Lv.2 강화 해금' },
-        { icon: 'stat-dmg', tone: 'gold', text: '소총·샷건·저격탑 개량' },
+        { icon: 'stat-unlock', tone: 'gold', text: '전술벙커·경계초소·감시탑 Lv.2' },
+        { icon: 'stat-dmg', tone: 'gold', text: '요원 진지 Lv.2 개량' },
         { icon: 'res-power', tone: 'muted', text: '정전 면역 무전력 화기' }
       ]
     },
@@ -70,7 +70,7 @@ window.ZS = window.ZS || {};
       x: 381,
       y: 114,
       chips: [
-        { icon: 'stat-unlock', tone: 'gold', text: '요원 초소 Lv.3 특수 개조' },
+        { icon: 'stat-unlock', tone: 'gold', text: '강화벙커·요새초소·정밀 감시탑' },
         { icon: 'stat-dmg', tone: 'gold', text: '2점사 · 중산탄 · 관통탄' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.2 (W10) 인가' }
       ]
@@ -81,7 +81,7 @@ window.ZS = window.ZS || {};
       x: 911,
       y: 114,
       chips: [
-        { icon: 'stat-dmg', tone: 'gold', text: '레벨당 초소 공격력 +12%' },
+        { icon: 'stat-dmg', tone: 'gold', text: '레벨당 요원 진지 공격력 +12%' },
         { icon: 'tech-sniper', tone: 'gold', text: '레벨당 치명타율 +3%p' },
         { icon: 'stat-unlock', tone: 'muted', text: '최대 5단계 반복 연구' }
       ]
@@ -89,11 +89,11 @@ window.ZS = window.ZS || {};
 
     tur_vulcan: {
       icon: 'tech-vulcan',
-      shortLabel: '발칸 해금',
+      shortLabel: '자동포탑 해금',
       x: 204,
       y: 221,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: 'CIWS 발칸 오토터렛 해금' },
+        { icon: 'stat-unlock', tone: 'orange', text: '기본자동포탑 해금' },
         { icon: 'stat-dmg', tone: 'orange', text: '무인 고속 자동 사격' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.1 (W1) 즉시 연구' }
       ]
@@ -104,18 +104,18 @@ window.ZS = window.ZS || {};
       x: 381,
       y: 186,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '자동 포탑 Lv.2 강화 해금' },
-        { icon: 'stat-dmg', tone: 'orange', text: '발칸 · 로켓 · EMP 화력 강화' },
+        { icon: 'stat-unlock', tone: 'orange', text: '장갑자동포탑·전술로켓포대 Lv.2' },
+        { icon: 'stat-dmg', tone: 'orange', text: '무인 화력 Lv.2 개량' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.2 (W10) 인가' }
       ]
     },
     tur_missile: {
       icon: 'tech-missile',
-      shortLabel: '로켓 포대',
+      shortLabel: '로켓포대',
       x: 558,
       y: 256,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '다연장 로켓 포대 해금' },
+        { icon: 'stat-unlock', tone: 'orange', text: '경량로켓포대 해금' },
         { icon: 'stat-range', tone: 'orange', text: '산맥 너머 광역 곡사 포격' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
       ]
@@ -126,20 +126,9 @@ window.ZS = window.ZS || {};
       x: 558,
       y: 186,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '자동 포탑 Lv.3 특수 개조' },
-        { icon: 'stat-dmg', tone: 'orange', text: '초전도 급탄 · 6연장 · 5연쇄' },
+        { icon: 'stat-unlock', tone: 'orange', text: '레이더자동포탑·다연장로켓 Lv.3' },
+        { icon: 'stat-dmg', tone: 'orange', text: '초전도 급탄 · 6연장 포격' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
-      ]
-    },
-    tur_emp: {
-      icon: 'tech-emp',
-      shortLabel: '테슬라 EMP',
-      x: 735,
-      y: 256,
-      chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '테슬라 EMP 파일런 해금' },
-        { icon: 'emp-stun', tone: 'orange', text: '다중 연쇄 전격 + 둔화' },
-        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.4 (W35) 인가' }
       ]
     },
     tur_repeat: {
@@ -148,7 +137,7 @@ window.ZS = window.ZS || {};
       x: 911,
       y: 186,
       chips: [
-        { icon: 'stat-dmg', tone: 'orange', text: '레벨당 자동 포탑 공격력 +12%' },
+        { icon: 'stat-dmg', tone: 'orange', text: '레벨당 자동포탑·로켓 화력 +12%' },
         { icon: 'res-power', tone: 'orange', text: '레벨당 사격 전력 소모 -6%' },
         { icon: 'stat-unlock', tone: 'muted', text: '최대 5단계 반복 연구' }
       ]
@@ -156,11 +145,11 @@ window.ZS = window.ZS || {};
 
     inf_workshop: {
       icon: 'act-repair',
-      shortLabel: '작업장 해금',
+      shortLabel: '보급소 해금',
       x: 158,
       y: 330,
       chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '작업장 건설 해금' },
+        { icon: 'stat-unlock', tone: 'rp', text: '임시보급소 건설 해금' },
         { icon: 'res-ammo', tone: 'gold', text: '생산 슬롯 +2 · 탄환 +8' },
         { icon: 'res-rp', tone: 'muted', text: '1 RP · 본부 Lv.1' }
       ]
@@ -171,9 +160,9 @@ window.ZS = window.ZS || {};
       x: 250,
       y: 330,
       chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '발전 · 배터리 · 막사 Lv.2' },
-        { icon: 'act-repair', tone: 'rp', text: '정비 베이 Lv.2 강화 해금' },
-        { icon: 'res-agent', tone: 'muted', text: '야전 막사 인구 수용 +6' }
+        { icon: 'stat-unlock', tone: 'rp', text: '발전·축전지·탐조등·임시막사 Lv.2' },
+        { icon: 'act-repair', tone: 'rp', text: '전술수리소 Lv.2 강화 해금' },
+        { icon: 'res-agent', tone: 'muted', text: '임시막사 수용 +5명' }
       ]
     },
     inf_tier3: {
@@ -182,8 +171,8 @@ window.ZS = window.ZS || {};
       x: 381,
       y: 330,
       chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '발전 · ESS · 숙소 · 보급 · 연구' },
-        { icon: 'res-power', tone: 'rp', text: '리튬 ESS 배터리 뱅크 해금' },
+        { icon: 'stat-unlock', tone: 'rp', text: '대형 발전·저장소·탐조등·수리소' },
+        { icon: 'res-power', tone: 'rp', text: '군용막사·야전보급소·야전연구소' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.2 (W10) 인가' }
       ]
     },
@@ -193,9 +182,9 @@ window.ZS = window.ZS || {};
       x: 558,
       y: 330,
       chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '발전 · 코어 · 생활관 · 보급소' },
-        { icon: 'res-power', tone: 'rp', text: '초전도 에너지 코어 해금' },
-        { icon: 'res-agent', tone: 'muted', text: '작전 생활관 수용 +24' }
+        { icon: 'stat-unlock', tone: 'rp', text: '통합막사(Lv.4) 증축 해금' },
+        { icon: 'res-power', tone: 'rp', text: '군수보급소·군사연구소(Lv.3)' },
+        { icon: 'res-agent', tone: 'muted', text: '통합막사 수용 +14명' }
       ]
     },
     infra_repeat: {

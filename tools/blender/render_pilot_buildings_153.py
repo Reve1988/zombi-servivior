@@ -775,42 +775,6 @@ def render_sniper_tower_dir(d_idx):
     return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
 
 
-def render_emp_coil():
-    log_w, log_h, origin_x, origin_y = 124, 152, 62, 102
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    # Heavy octagonal transformer pedestal + 4 grounded stabilizer fins
-    kit.cyl("EmpBase", r=0.39, r2=0.34, depth=0.09, loc=(0.0, 0.0, 0.045), mat=mats["steel"], verts=8, smooth=False)
-    kit.cyl("EmpBaseRing", r=0.31, depth=0.016, loc=(0.0, 0.0, 0.095), mat=mats["cyan"], verts=20, smooth=True)
-    for k in range(4):
-        ang = k * (math.pi * 0.5) + math.pi * 0.25
-        kit.box(f"EmpFin_{k}", (0.16, 0.055, 0.20), (math.cos(ang) * 0.28, math.sin(ang) * 0.28, 0.14), rot=(0.0, -0.22, ang), mat=mats["gunmetal"], bevel=0.008, segs=2)
-
-    # Central ceramic insulator core + copper transformer windings + 3 cyan Tesla toroid rings
-    kit.cyl("EmpColumn", r=0.14, r2=0.095, depth=0.56, loc=(0.0, 0.0, 0.36), mat=mats["gunmetal"], verts=16)
-    kit.cyl("EmpCopper", r=0.155, r2=0.135, depth=0.14, loc=(0.0, 0.0, 0.22), mat=mats["copper"], verts=20)
-    for idx, (rz, rr) in enumerate(((0.36, 0.23), (0.49, 0.19), (0.61, 0.15))):
-        kit.cyl(f"EmpCoilPlate_{idx}", r=rr, r2=rr * 0.96, depth=0.022, loc=(0.0, 0.0, rz), mat=mats["steel"], verts=20)
-        kit.cyl(f"EmpCoilGlow_{idx}", r=rr + 0.014, depth=0.016, loc=(0.0, 0.0, rz), mat=mats["cyan"], verts=24, smooth=True)
-
-    # Top glowing cyan plasma emitter sphere
-    kit.cyl("EmpTopNeck", r=0.075, r2=0.055, depth=0.08, loc=(0.0, 0.0, 0.67), mat=mats["steel"], verts=16)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.095, location=(0.0, 0.0, 0.775))
-    orb = bpy.context.active_object
-    orb.name = "EmpPlasmaOrb"
-    orb.data.materials.append(mats["cyan"])
-    for p in orb.data.polygons:
-        p.use_smooth = True
-
-    add_shadow_catcher(size=2.6)
-    key = "emp_coil"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
-
-
 def render_solar_array():
     return solar_builder_153.render_solar_level_detailed(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
@@ -877,10 +841,6 @@ def render_supply_workshop_lv3():
     return workshop_builder_153.render_workshop_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
-def render_supply_workshop_lv4():
-    return workshop_builder_153.render_workshop_level_detailed(4, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
-
-
 def render_research_lab():
     return lab_builder_153.render_lab_level_detailed(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
@@ -889,35 +849,12 @@ def render_research_lab_lv3():
     return lab_builder_153.render_lab_level_detailed(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
-def render_research_lab_lv4():
-    return lab_builder_153.render_lab_level_detailed(4, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
-
-
 def render_repair_bay():
     return support_builder_153.render_repair_level(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
 
 def render_repair_bay_lv2():
     return support_builder_153.render_repair_level(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
-
-
-def render_gas_heater():
-    log_w, log_h, origin_x, origin_y = 108, 132, 54, 86
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_building_materials()
-
-    kit.cyl("HeaterBase", r=0.24, r2=0.20, depth=0.06, loc=(0.0, 0.0, 0.03), mat=mats["gunmetal"], verts=16)
-    kit.cyl("HeaterTank", r=0.14, r2=0.13, depth=0.22, loc=(0.0, 0.0, 0.16), mat=mats["steel"], verts=16)
-    kit.cyl("HeaterPole", r=0.032, depth=0.34, loc=(0.0, 0.0, 0.42), mat=mats["steel"], verts=12)
-    kit.cyl("HeaterBurner", r=0.075, depth=0.12, loc=(0.0, 0.0, 0.62), mat=mats["amber"], verts=14)
-    kit.cyl("HeaterReflector", r=0.28, r2=0.06, depth=0.08, loc=(0.0, 0.0, 0.72), mat=mats["gunmetal"], verts=18)
-
-    add_shadow_catcher(size=2.2)
-    key = "gas_heater"
-    out_path = os.path.join(OUT_DIR, f"{key}.webp")
-    bpy.context.scene.render.filepath = out_path
-    bpy.ops.render.render(write_still=True)
-    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
 
 
 def render_led_floodlight():
@@ -1235,7 +1172,6 @@ def main():
             ("supply_workshop", render_supply_workshop),
             ("supply_workshop_lv2", render_supply_workshop_lv2),
             ("supply_workshop_lv3", render_supply_workshop_lv3),
-            ("supply_workshop_lv4", render_supply_workshop_lv4),
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
@@ -1245,7 +1181,6 @@ def main():
             ("research_lab", render_research_lab),
             ("research_lab_lv2", render_research_lab_lv2),
             ("research_lab_lv3", render_research_lab_lv3),
-            ("research_lab_lv4", render_research_lab_lv4),
         ):
             print(f"[PilotBldg] Rendering {key}...", flush=True)
             manifest[key] = fn()
@@ -1356,9 +1291,6 @@ def main():
             print(f"[PilotBldg] Rendering sniper Lv.{lv} (8 dirs)...", flush=True)
             manifest.update(sniper_builder_153.render_sniper_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-        print("[PilotBldg] Rendering emp_coil...", flush=True)
-        manifest["emp_coil"] = render_emp_coil()
-
         print("[PilotBldg] Rendering solar_array...", flush=True)
         manifest["solar_array"] = render_solar_array()
 
@@ -1376,7 +1308,6 @@ def main():
             ("supply_workshop", render_supply_workshop),
             ("research_lab", render_research_lab),
             ("repair_bay", render_repair_bay),
-            ("gas_heater", render_gas_heater),
             ("urban_planter", render_urban_planter),
             ("vending_machine", render_vending_machine),
             ("lounge_set", render_lounge_set),
@@ -1419,10 +1350,8 @@ def main():
             ("field_tent_lv4", render_field_tent_lv4),
             ("supply_workshop_lv2", render_supply_workshop_lv2),
             ("supply_workshop_lv3", render_supply_workshop_lv3),
-            ("supply_workshop_lv4", render_supply_workshop_lv4),
             ("research_lab_lv2", render_research_lab_lv2),
             ("research_lab_lv3", render_research_lab_lv3),
-            ("research_lab_lv4", render_research_lab_lv4),
             ("repair_bay_lv2", render_repair_bay_lv2),
             ("repair_bay_lv3", render_repair_bay_lv3),
         ):

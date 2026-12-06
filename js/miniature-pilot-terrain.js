@@ -182,6 +182,34 @@ ZS.MINIATURE_PILOT_TERRAIN = {
     "originX": 62,
     "originY": 70
   },
+  "ramp_gate_e": {
+    "src": "assets/miniature/pilot153/terrain/ramp_gate_e.webp",
+    "logW": 124,
+    "logH": 120,
+    "originX": 62,
+    "originY": 70
+  },
+  "ramp_gate_w": {
+    "src": "assets/miniature/pilot153/terrain/ramp_gate_w.webp",
+    "logW": 124,
+    "logH": 120,
+    "originX": 62,
+    "originY": 70
+  },
+  "ramp_gate_s": {
+    "src": "assets/miniature/pilot153/terrain/ramp_gate_s.webp",
+    "logW": 124,
+    "logH": 120,
+    "originX": 62,
+    "originY": 70
+  },
+  "ramp_gate_n": {
+    "src": "assets/miniature/pilot153/terrain/ramp_gate_n.webp",
+    "logW": 124,
+    "logH": 120,
+    "originX": 62,
+    "originY": 70
+  },
   "obs_low_v0": {
     "src": "assets/miniature/pilot153/terrain/obs_low_v0.webp",
     "logW": 128,

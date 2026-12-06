@@ -142,6 +142,15 @@ ZS.MiniatureBg = (function () {
 
   function warmBuildingPrefix(key) {
     if (!key) return;
+    let mf = /^(led_floodlight(?:_lv[23])?(?:_(?:hesco|conc))?)_d[0-3]$/.exec(key);
+    if (mf) {
+      const pfx = mf[1];
+      for (let d = 0; d < 4; d++) {
+        const k = pfx + '_d' + d;
+        if (bldgRecs[k]) ensureRec(bldgRecs[k]);
+      }
+      return;
+    }
     let m = /^(.+)_d[0-7]$/.exec(key);
     if (m) {
       const pfx = m[1];
@@ -427,7 +436,6 @@ ZS.MiniatureBg = (function () {
     'sniper_tower',
     'vulcan_turret',
     'missile_pod',
-    'emp_coil',
     'solar_array',
     'wind_turbine',
     'battery_bank',
@@ -436,7 +444,6 @@ ZS.MiniatureBg = (function () {
     'supply_workshop',
     'research_lab',
     'repair_bay',
-    'gas_heater',
     'led_floodlight',
     'urban_planter',
     'vending_machine',
@@ -480,8 +487,8 @@ ZS.MiniatureBg = (function () {
     if (id === 'battery_bank') return lv <= 1 ? 'battery_lv1' : lv >= 3 ? 'battery_lv3' : 'battery_bank';
     if (id === 'shelter_pod') return 'field_tent_lv3';
     if (id === 'field_tent') return lv <= 1 ? 'field_tent' : lv === 2 ? 'field_tent_lv2' : lv === 3 ? 'field_tent_lv3' : 'field_tent_lv4';
-    if (id === 'supply_workshop') return lv <= 1 ? 'supply_workshop' : lv === 2 ? 'supply_workshop_lv2' : lv === 3 ? 'supply_workshop_lv3' : 'supply_workshop_lv4';
-    if (id === 'research_lab') return lv <= 1 ? 'research_lab' : lv === 2 ? 'research_lab_lv2' : lv === 3 ? 'research_lab_lv3' : 'research_lab_lv4';
+    if (id === 'supply_workshop') return lv <= 1 ? 'supply_workshop' : lv === 2 ? 'supply_workshop_lv2' : 'supply_workshop_lv3';
+    if (id === 'research_lab') return lv <= 1 ? 'research_lab' : lv === 2 ? 'research_lab_lv2' : 'research_lab_lv3';
     if (id === 'repair_bay') return lv <= 1 ? 'repair_bay' : lv === 2 ? 'repair_bay_lv2' : 'repair_bay_lv3';
     if (id === 'led_floodlight') {
       const fDir = st.dir != null ? ((st.dir | 0) % 4 + 4) % 4 : (st.aimAngle != null ? quantizeDir4(st.aimAngle) : 0);
@@ -534,6 +541,17 @@ ZS.MiniatureBg = (function () {
   function tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, wallMask, timeSec) {
     preload();
     if (!isBuildingsEnabled() || !st) return false;
+    const tCell = state && state.terrainGrid && state.terrainGrid[ty] && state.terrainGrid[ty][tx];
+    if (tCell && tCell.kind === 'ramp' && (st.id === 'barricade_wall' || st.id === 'tactical_gate')) {
+      const rDir = tCell.rampDir || tCell;
+      let dirTok = 'e';
+      if (rDir.dx === -1) dirTok = 'w';
+      else if (rDir.dy === 1) dirTok = 's';
+      else if (rDir.dy === -1) dirTok = 'n';
+      const rKey = (st.id === 'barricade_wall' ? 'ramp_wire_' : 'ramp_gate_') + dirTok;
+      const zOff = -(ZS.Iso && ZS.Iso.getElevationOffset ? ZS.Iso.getElevationOffset() : 0);
+      return drawTileSprite(ctx, terrainRecs, rKey, tx, ty, zScale, zOff);
+    }
     const key = getStructureSpriteKey(st, state, wallMask, tx, ty, timeSec);
     if (!key) return false;
     if (!drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale)) return false;
@@ -552,14 +570,14 @@ ZS.MiniatureBg = (function () {
           hex: '#F59E0B',
           alpha: 0.18
         });
-      } else if ((st.id === 'vulcan_turret' || st.id === 'missile_pod' || st.id === 'emp_coil') && powered && !(st.empStunTimer > 0)) {
-        const glowZ = st.id === 'emp_coil' ? 33.0 : st.id === 'missile_pod' ? 7.5 : 7.0;
+      } else if ((st.id === 'vulcan_turret' || st.id === 'missile_pod') && powered && !(st.empStunTimer > 0)) {
+        const glowZ = st.id === 'missile_pod' ? 7.5 : 7.0;
         R.emissiveList.push({
           kind: 'dot',
           p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, glowZ),
-          r: (st.id === 'emp_coil' ? 12 : 9) * zScale,
+          r: 9 * zScale,
           hex: '#5EF2FF',
-          alpha: st.id === 'emp_coil' ? 0.28 : 0.22
+          alpha: 0.22
         });
       } else if (st.id === 'battery_bank' && state && state.power > 0) {
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 14), r: 8 * zScale, hex: '#5EF2FF', alpha: 0.16 });
@@ -576,8 +594,8 @@ ZS.MiniatureBg = (function () {
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, bz), r: 7.5 * zScale, hex: '#F59E0B', alpha: 0.18 });
       } else if (st.id === 'razor_pad' && (st.level || 1) >= 3) {
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 5), r: 8 * zScale, hex: '#F59E0B', alpha: 0.16 });
-      } else if (st.id === 'field_tent' || st.id === 'shelter_pod' || st.id === 'gas_heater' || st.id === 'boss_trophy') {
-        const bz = st.id === 'boss_trophy' ? 26 : st.id === 'gas_heater' ? 20 : 9;
+      } else if (st.id === 'field_tent' || st.id === 'shelter_pod' || st.id === 'boss_trophy') {
+        const bz = st.id === 'boss_trophy' ? 26 : 9;
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, bz), r: 8 * zScale, hex: '#F59E0B', alpha: 0.16 });
       }
     }

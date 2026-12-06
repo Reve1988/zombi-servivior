@@ -100,16 +100,50 @@ window.ZS = window.ZS || {};
         : (prof && prof.lightRadius !== undefined ? prof.lightRadius : def.lightRadius);
       const lightCol = (prof && prof.lightColor) || def.lightColor;
       if (lightR) {
-        const flicker = node.id === 'gas_heater' ? 0.96 + 0.05 * Math.sin(timeSec * 11 + gx) : 1.0;
-        punchHole(gx + 0.5, gy + 0.5, lz, lightR * flicker, 0.92);
-        if (lightCol) {
-          colorGlows.push({
-            gx: gx + 0.5,
-            gy: gy + 0.5,
-            z: lz,
-            r: lightR * 0.85,
-            color: lightCol
-          });
+        if (node.id === 'led_floodlight') {
+          const rawDir = node.dir != null ? (node.dir | 0) : Math.round((node.aimAngle || 0) / (Math.PI * 0.5));
+          const dir = ((rawDir % 4) + 4) % 4;
+          const ang = dir * (Math.PI * 0.5);
+          const ux = Math.cos(ang);
+          const uy = Math.sin(ang);
+          const halfAng = (eff && eff.beamHalfAngle) || (prof && prof.beamHalfAngle) || (Math.PI * 0.22);
+          punchHole(gx + 0.5, gy + 0.5, lz, 1.35, 0.72);
+          const fracs = [0.22, 0.45, 0.70, 0.93];
+          const strengths = [0.92, 0.90, 0.84, 0.72];
+          for (let bi = 0; bi < fracs.length; bi++) {
+            const dist = lightR * fracs[bi];
+            const bx = gx + 0.5 + ux * dist;
+            const by = gy + 0.5 + uy * dist;
+            const holeR = Math.max(1.15, dist * Math.tan(halfAng) * 1.15 + 0.65);
+            punchHole(bx, by, getElev(bx, by) + 3, holeR, strengths[bi]);
+          }
+          if (lightCol) {
+            colorGlows.push({
+              gx: gx + 0.5 + ux * (lightR * 0.36),
+              gy: gy + 0.5 + uy * (lightR * 0.36),
+              z: lz,
+              r: Math.max(1.8, lightR * 0.45),
+              color: lightCol
+            });
+            colorGlows.push({
+              gx: gx + 0.5 + ux * (lightR * 0.72),
+              gy: gy + 0.5 + uy * (lightR * 0.72),
+              z: getElev(gx + 0.5 + ux * (lightR * 0.72), gy + 0.5 + uy * (lightR * 0.72)) + 3,
+              r: Math.max(2.2, lightR * 0.52),
+              color: lightCol
+            });
+          }
+        } else {
+          punchHole(gx + 0.5, gy + 0.5, lz, lightR, 0.92);
+          if (lightCol) {
+            colorGlows.push({
+              gx: gx + 0.5,
+              gy: gy + 0.5,
+              z: lz,
+              r: lightR * 0.85,
+              color: lightCol
+            });
+          }
         }
       } else if (def.subType === 'housing' || node.id === 'vending_machine') {
         const rad = node.id === 'shelter_pod' ? 2.2 : node.id === 'field_tent' ? 1.85 : 1.35;

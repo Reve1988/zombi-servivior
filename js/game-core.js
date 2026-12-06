@@ -2529,13 +2529,14 @@ window.ZS = window.ZS || {};
           inferred.inf_tier3 = 1;
         }
         if (state.hqLevel >= 4) {
-          inferred.tur_emp = 1;
           inferred.inf_tier4 = 1;
         }
         state.researchedTechs = inferred;
         migratedTechOrJobs = true;
       }
       state.freeVouchers = d.freeVouchers || {};
+      delete state.freeVouchers.emp_coil;
+      delete state.freeVouchers.gas_heater;
       state.traderRefreshCost = Math.max(20, Number(d.traderRefreshCost) || 20);
       state.traderRefreshCount = Math.max(0, Number(d.traderRefreshCount) || 0);
       state.traderExchangeUsed = (d.traderExchangeUsed && typeof d.traderExchangeUsed === 'object') ? { ...d.traderExchangeUsed } : {};
@@ -2586,6 +2587,11 @@ window.ZS = window.ZS || {};
         for (let x = 0; x < N; x++) {
           const s = state.structGrid[y] && state.structGrid[y][x];
           if (!s) continue;
+          if (s.id === 'emp_coil' || s.id === 'gas_heater') {
+            state.structGrid[y][x] = null;
+            migratedV2 = true;
+            continue;
+          }
           if (s.id === 'hesco_wall') {
             s.id = 'barricade_wall';
             s.level = Math.max(2, s.level || 1);
@@ -2601,13 +2607,26 @@ window.ZS = window.ZS || {};
             migratedV2 = true;
           } else if (isLegacyV1) {
             if (s.id === 'solar_array' || s.id === 'battery_bank') {
-              s.level = Math.min(4, (s.level || 1) + 1);
+              s.level = Math.min(3, (s.level || 1) + 1);
               migratedV2 = true;
             } else if (s.id === 'wind_turbine') {
-              s.level = (s.level || 1) >= 2 ? 4 : 3;
+              s.level = 3;
               migratedV2 = true;
             } else if (s.id === 'field_tent') {
               s.level = Math.min(3, Math.max(1, s.level || 1));
+              migratedV2 = true;
+            }
+          }
+          if (
+            s.id === 'solar_array' ||
+            s.id === 'wind_turbine' ||
+            s.id === 'battery_bank' ||
+            s.id === 'supply_workshop' ||
+            s.id === 'research_lab' ||
+            s.id === 'led_floodlight'
+          ) {
+            if ((s.level || 1) > 3) {
+              s.level = 3;
               migratedV2 = true;
             }
           }
@@ -2637,17 +2656,23 @@ window.ZS = window.ZS || {};
           s.promoAnimTimer = 0;
           s.fallAnimTimer = 0;
           if (s.mounted) {
-            if (!s.mounted.level) s.mounted.level = 1;
-            if (!s.mounted.uid) s.mounted.uid = G.nextStructUid++;
-            else if (s.mounted.uid >= G.nextStructUid) G.nextStructUid = s.mounted.uid + 1;
-            s.mounted.xp = s.mounted.xp || 0;
-            s.mounted.rank = computeRankFromXp(s.mounted.xp);
-            s.mounted.buildAnimTimer = 0;
-            s.mounted.hitFlashTimer = 0;
-            s.mounted.hitFlash = 0;
-            s.mounted.upgradeAnimTimer = 0;
-            s.mounted.promoAnimTimer = 0;
-            s.mounted.fallAnimTimer = 0;
+            if (s.mounted.id === 'emp_coil' || s.mounted.id === 'gas_heater') {
+              s.mounted = null;
+              migratedV2 = true;
+            } else {
+              if (!s.mounted.level) s.mounted.level = 1;
+              if (s.mounted.id === 'led_floodlight' && s.mounted.level > 3) s.mounted.level = 3;
+              if (!s.mounted.uid) s.mounted.uid = G.nextStructUid++;
+              else if (s.mounted.uid >= G.nextStructUid) G.nextStructUid = s.mounted.uid + 1;
+              s.mounted.xp = s.mounted.xp || 0;
+              s.mounted.rank = computeRankFromXp(s.mounted.xp);
+              s.mounted.buildAnimTimer = 0;
+              s.mounted.hitFlashTimer = 0;
+              s.mounted.hitFlash = 0;
+              s.mounted.upgradeAnimTimer = 0;
+              s.mounted.promoAnimTimer = 0;
+              s.mounted.fallAnimTimer = 0;
+            }
           }
         }
       }

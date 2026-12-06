@@ -742,8 +742,12 @@ window.ZS = window.ZS || {};
           const srcDef = ZS.DATA.ITEMS[srcUnit.id];
           const canMountDest = !!(srcDef && srcDef.canMountOnWall);
           uiState.movingSource = { tx, ty };
+          if (srcUnit.id === 'led_floodlight') {
+            uiState.surfaceBuildDir = srcUnit.dir || 0;
+          }
+          const rotHint = srcUnit.id === 'led_floodlight' ? ' · [우클릭/R 회전]' : '';
           U.setDetailHtml(
-            `${ozIcon(src.mounted ? 'unmount' : 'tool-move', 18)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(srcUnit))}]</b>${src.mounted ? ' (상부 분리)' : ''} <span class="detail-flow-chip">${ozIcon('stat-check', 16, 'icon-heal')}<span>${canMountDest ? '빈칸·Lv2성벽 클릭' : '빈 타일 클릭'}</span></span>`
+            `${ozIcon(src.mounted ? 'unmount' : 'tool-move', 18)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(srcUnit))}]</b>${src.mounted ? ' (상부 분리)' : ''} <span class="detail-flow-chip">${ozIcon('stat-check', 16, 'icon-heal')}<span>${canMountDest ? '빈칸·Lv2성벽 클릭' : '빈 타일 클릭'}${rotHint}</span></span>`
           );
           if (U.onBriefingMoveStateChanged) U.onBriefingMoveStateChanged();
         } else {
@@ -786,14 +790,21 @@ window.ZS = window.ZS || {};
     canvas.addEventListener('mousedown', (e) => {
       if (uiState.mainMenuOpen || isConfirmModalOpen() || isDivisionModalOpen() || isTechModalOpen() || isWaveReportModalOpen() || isGameOverModalOpen()) return;
       if (e.button === 2) {
-        const shouldTrackRotate =
+        const shouldTrackB1Rotate =
           ZS.Game.state.activeLayer === 'underground' &&
           ZS.Game.state.phase === 'day' &&
           ((uiState.mode === 'build' && !!uiState.selectedItemId) ||
             (uiState.mode === 'move' && !!uiState.movingSource));
-        if (shouldTrackRotate) {
-          rightClickTrack = { startX: e.clientX, startY: e.clientY, dragged: false };
+        if (shouldTrackB1Rotate) {
+          rightClickTrack = { startX: e.clientX, startY: e.clientY, dragged: false, layer: 'underground', tx: 0, ty: 0 };
           return;
+        }
+        if (ZS.Game.state.activeLayer !== 'underground' && U.canSurfaceRightClickRotate) {
+          const g = ZS.Iso.screenToGrid(e.clientX, e.clientY);
+          if (U.canSurfaceRightClickRotate(g.tx, g.ty)) {
+            rightClickTrack = { startX: e.clientX, startY: e.clientY, dragged: false, layer: 'surface', tx: g.tx, ty: g.ty };
+            return;
+          }
         }
         isPanning = true;
         panStart.x = e.clientX;
@@ -889,8 +900,12 @@ window.ZS = window.ZS || {};
       if (e.button === 2 && rightClickTrack) {
         const track = rightClickTrack;
         rightClickTrack = null;
-        if (!track.dragged && U.rotateActiveB1Gadget) {
-          U.rotateActiveB1Gadget({ fromRightClick: true });
+        if (!track.dragged) {
+          if (track.layer === 'surface' && U.handleSurfaceRotateAction) {
+            U.handleSurfaceRotateAction(track.tx, track.ty, true);
+          } else if (U.rotateActiveB1Gadget) {
+            U.rotateActiveB1Gadget({ fromRightClick: true });
+          }
         }
       } else if (e.button === 2) {
         rightClickTrack = null;
@@ -1138,17 +1153,13 @@ window.ZS = window.ZS || {};
           ZS.Game.upgradeWallBase(uiState.inspectedTile.tx, uiState.inspectedTile.ty);
         }
       } else if (e.code === 'KeyR') {
-        if (
-          !isTyping &&
-          !e.ctrlKey &&
-          !e.metaKey &&
-          !e.altKey &&
-          ZS.Game.state.activeLayer === 'underground' &&
-          ZS.Game.state.phase === 'day' &&
-          !isTechModalOpen() &&
-          U.rotateActiveB1Gadget
-        ) {
-          U.rotateActiveB1Gadget();
+        if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && !isTechModalOpen()) {
+          if (ZS.Game.state.activeLayer === 'underground' && ZS.Game.state.phase === 'day' && U.rotateActiveB1Gadget) {
+            U.rotateActiveB1Gadget();
+          } else if (ZS.Game.state.activeLayer !== 'underground' && U.handleSurfaceRotateAction) {
+            const targetTile = uiState.inspectedTile || uiState.hoverTile;
+            U.handleSurfaceRotateAction(targetTile ? targetTile.tx : -1, targetTile ? targetTile.ty : -1, false);
+          }
         }
       } else if (e.code === 'KeyV') {
         if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && ZS.Game.toggleWindOverlay) {

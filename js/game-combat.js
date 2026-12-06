@@ -744,7 +744,7 @@ window.ZS = window.ZS || {};
       if (G._zombieBucketsDirty) rebuildZombieSpatialBuckets();
       const range = eff.range;
       const minRange = eff.minRange || def.minRange || 0;
-      const isIndirect = def.id === 'missile_pod' || def.id === 'emp_coil' || def.projType === 'rocket' || def.projType === 'emp';
+      const isIndirect = def.id === 'missile_pod' || def.projType === 'rocket';
       const rMinX = Math.max(0, Math.floor(cx - range));
       const rMaxX = Math.min(N - 1, Math.floor(cx + range));
       const rMinY = Math.max(0, Math.floor(cy - range));

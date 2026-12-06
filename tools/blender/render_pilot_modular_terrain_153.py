@@ -257,6 +257,10 @@ def render_ramp_wire(key, dx, dy):
     return hill_builder_153.render_ramp_wire_concept(key, dx, dy, setup_sprite_scene, OUT_DIR, ASSET_REL)
 
 
+def render_ramp_gate(key, dx, dy):
+    return hill_builder_153.render_ramp_gate_concept(key, dx, dy, setup_sprite_scene, OUT_DIR, ASSET_REL)
+
+
 def scale_place(objs, scale_xyz=(1, 1, 1), loc=(0, 0, 0), rot_deg=0.0):
     M_rot = Matrix.Rotation(math.radians(rot_deg), 4, "Z")
     M_loc = Matrix.Translation(loc)
@@ -460,14 +464,14 @@ def main():
             only_mode = argv[idx + 1]
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    if only_mode in ("hill", "ramp_wire", "floors"):
+    if only_mode in ("hill", "ramp_wire", "ramp_gate", "floors"):
         manifest = load_existing_manifest()
         if len(manifest) < 30:
             raise RuntimeError(f"Expected >=30 existing terrain manifest entries for --only {only_mode}, found {len(manifest)}")
     else:
         manifest = {}
 
-    if only_mode not in ("ramp_wire", "floors"):
+    if only_mode not in ("ramp_wire", "ramp_gate", "floors"):
         for mask in range(15):
             print(f"[ModularTerrain] Rendering plateau_m{mask}...", flush=True)
             manifest[f"plateau_m{mask}"] = render_plateau(f"plateau_m{mask}", mask, variant=0)
@@ -479,12 +483,17 @@ def main():
             print(f"[ModularTerrain] Rendering {key}...", flush=True)
             manifest[key] = render_ramp(key, dx, dy)
 
-    if only_mode != "floors":
+    if only_mode not in ("floors", "ramp_gate"):
         for key, dx, dy in (("ramp_wire_e", 1, 0), ("ramp_wire_w", -1, 0), ("ramp_wire_s", 0, 1), ("ramp_wire_n", 0, -1)):
             print(f"[ModularTerrain] Rendering {key}...", flush=True)
             manifest[key] = render_ramp_wire(key, dx, dy)
 
-    if only_mode not in ("hill", "ramp_wire", "floors"):
+    if only_mode in (None, "hill", "ramp_gate"):
+        for key, dx, dy in (("ramp_gate_e", 1, 0), ("ramp_gate_w", -1, 0), ("ramp_gate_s", 0, 1), ("ramp_gate_n", 0, -1)):
+            print(f"[ModularTerrain] Rendering {key}...", flush=True)
+            manifest[key] = render_ramp_gate(key, dx, dy)
+
+    if only_mode not in ("hill", "ramp_wire", "ramp_gate", "floors"):
         for vi in range(6):
             print(f"[ModularTerrain] Rendering obs_low_v{vi}...", flush=True)
             manifest[f"obs_low_v{vi}"] = render_low_obstacle(vi)
@@ -512,6 +521,7 @@ def main():
         + [f"plateau_m15_v{v}" for v in range(3)]
         + ["ramp_e", "ramp_w", "ramp_s", "ramp_n"]
         + ["ramp_wire_e", "ramp_wire_w", "ramp_wire_s", "ramp_wire_n"]
+        + ["ramp_gate_e", "ramp_gate_w", "ramp_gate_s", "ramp_gate_n"]
         + [f"obs_low_v{v}" for v in range(6)]
         + [f"obs_tall_v{v}" for v in range(6)]
         + [f"floor_asphalt_m{m}" for m in range(16)]

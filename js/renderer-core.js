@@ -734,7 +734,13 @@ window.ZS = window.ZS || {};
                   if (mDef.aura && mDef.aura.radius && ZS.Game.getStructureEffectiveStats) {
                     const mEff = ZS.Game.getStructureEffectiveStats(st.mounted, tx, ty, undefined, true);
                     const auraR = mEff.auraRadius || (mDef.aura.radius + (mDef.id === 'led_floodlight' ? 0.4 : 0));
-                    drawIsoCircle(ctx, tx + 0.5, ty + 0.5, auraR, P.goldStroke, P.goldFill);
+                    if (mDef.id === 'led_floodlight') {
+                      const beamLen = mEff.lightRadius || (mDef.lightRadius || 5.5) + 0.8;
+                      const halfAng = mEff.beamHalfAngle || Math.PI * 0.22;
+                      drawFloodlightConeOverlay(ctx, tx + 0.5, ty + 0.5, st.mounted.dir || 0, beamLen, halfAng, auraR, P, zScale);
+                    } else {
+                      drawIsoCircle(ctx, tx + 0.5, ty + 0.5, auraR, P.goldStroke, P.goldFill);
+                    }
                   }
                 }
               } else if (def) {
@@ -743,7 +749,11 @@ window.ZS = window.ZS || {};
                   drawCombatRangeOverlay(ctx, state, def, tx + 0.5, ty + 0.5, eff.range, eff.minRange || def.minRange || 0, zScale);
                 }
                 if (eff.auraRadius > 0) {
-                  drawIsoCircle(ctx, tx + 0.5, ty + 0.5, eff.auraRadius, P.goldStroke, P.goldFill);
+                  if (st.id === 'led_floodlight') {
+                    drawFloodlightConeOverlay(ctx, tx + 0.5, ty + 0.5, st.dir || 0, eff.lightRadius || 5.5, eff.beamHalfAngle || Math.PI * 0.22, eff.auraRadius, P, zScale);
+                  } else {
+                    drawIsoCircle(ctx, tx + 0.5, ty + 0.5, eff.auraRadius, P.goldStroke, P.goldFill);
+                  }
                 }
                 const gateSlowR = (eff.prof && eff.prof.gateSlowRadius) || eff.gateSlowRadius || def.gateSlowRadius;
                 if (gateSlowR) {
@@ -1255,9 +1265,74 @@ window.ZS = window.ZS || {};
     }
   }
 
+  function drawFloodlightConeOverlay(ctx, cx, cy, dir, beamLen, halfAng, auraR, P, zScale) {
+    const Iso = ZS.Iso;
+    if (auraR > 0) {
+      drawIsoCircle(ctx, cx, cy, auraR, P.goldStroke, P.goldFill);
+    }
+    const len = Math.max(1.5, beamLen || 5.5);
+    const hAng = Math.max(0.15, halfAng || Math.PI * 0.22);
+    const normDir = ((((dir != null ? (dir | 0) : 0) % 4) + 4) % 4);
+    const ang = normDir * (Math.PI * 0.5);
+    const a0 = ang - hAng;
+    const a1 = ang + hAng;
+    const steps = 14;
+    const cP = Iso.gridToScreen(cx, cy, 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cP.x, cP.y);
+    for (let i = 0; i <= steps; i++) {
+      const a = a0 + ((a1 - a0) * i) / steps;
+      const p = Iso.gridToScreen(cx + Math.cos(a) * len, cy + Math.sin(a) * len, 0);
+      ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 224, 130, 0.16)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 232, 150, 0.85)';
+    ctx.lineWidth = Math.max(1.4, 1.6 * (zScale || 1));
+    ctx.stroke();
+    const tipP = Iso.gridToScreen(cx + Math.cos(ang) * Math.min(len, 2.2), cy + Math.sin(ang) * Math.min(len, 2.2), 0);
+    ctx.beginPath();
+    ctx.moveTo(cP.x, cP.y);
+    ctx.lineTo(tipP.x, tipP.y);
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(255, 240, 170, 0.9)';
+    ctx.lineWidth = Math.max(1.2, 1.3 * (zScale || 1));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function clipPlateauTopPoly(ctx, tx, ty, state) {
+    const Iso = ZS.Iso;
+    const expNorth = !isNeighborPlateau(state, tx, ty - 1) && !isNeighborRampInto(state, tx, ty - 1, tx, ty);
+    const expWest = !isNeighborPlateau(state, tx - 1, ty) && !isNeighborRampInto(state, tx - 1, ty, tx, ty);
+    const expSouth = !isNeighborPlateau(state, tx, ty + 1) && !isNeighborRampInto(state, tx, ty + 1, tx, ty);
+    const expEast = !isNeighborPlateau(state, tx + 1, ty) && !isNeighborRampInto(state, tx + 1, ty, tx, ty);
+    const inset = 0.075;
+    const bev = 0.10;
+    const w = expWest ? tx + inset : tx;
+    const e = expEast ? tx + 1 - inset : tx + 1;
+    const n = expNorth ? ty + inset : ty;
+    const s = expSouth ? ty + 1 - inset : ty + 1;
+    const pts = [];
+    if (expWest && expNorth) { pts.push([w, n + bev], [w + bev, n]); } else { pts.push([w, n]); }
+    if (expNorth && expEast) { pts.push([e - bev, n], [e, n + bev]); } else { pts.push([e, n]); }
+    if (expEast && expSouth) { pts.push([e, s - bev], [e - bev, s]); } else { pts.push([e, s]); }
+    if (expSouth && expWest) { pts.push([w + bev, s], [w, s - bev]); } else { pts.push([w, s]); }
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const p = Iso.gridToScreen(pts[i][0], pts[i][1], 0);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.closePath();
+    ctx.clip();
+  }
+
   function isDirectFireDef(def) {
     if (!def) return false;
-    if (def.id === 'missile_pod' || def.id === 'emp_coil' || def.projType === 'rocket' || def.projType === 'emp') {
+    if (def.id === 'missile_pod' || def.projType === 'rocket') {
       return false;
     }
     return def.id === 'command_hq' || def.subType === 'manned' || def.subType === 'turret';
@@ -1480,9 +1555,12 @@ window.ZS = window.ZS || {};
     if (fid && !isSil) {
       const prevElev = Iso.getElevationOffset ? Iso.getElevationOffset() : 0;
       Iso.setElevationOffset(elev);
+      ctx.save();
       try {
+        clipPlateauTopPoly(ctx, tx, ty, state);
         drawFloorTile(ctx, tx, ty, fid, zScale, state);
       } finally {
+        ctx.restore();
         Iso.setElevationOffset(prevElev);
       }
     }
@@ -1529,7 +1607,7 @@ window.ZS = window.ZS || {};
         let terrainOk = true;
         if (destTerrain) {
           if (destTerrain.kind === 'rock') terrainOk = false;
-          else if (destTerrain.kind === 'ramp' && (!srcDef || (srcDef.id !== 'razor_pad' && srcDef.id !== 'barricade_wall' && srcDef.id !== 'tactical_gate'))) terrainOk = false;
+          else if (destTerrain.kind === 'ramp' && (!srcDef || (srcDef.id !== 'barricade_wall' && srcDef.id !== 'tactical_gate') || (srcUnit.level || 1) > 1)) terrainOk = false;
         }
         const canMountDest = !!(terrainOk && dest && srcDef && srcDef.canMountOnWall && dest.id === 'barricade_wall' && (dest.level || 1) >= 2 && !dest.mounted);
         const canDrop = inBounds && terrainOk && (!dest || canMountDest);
@@ -1552,7 +1630,13 @@ window.ZS = window.ZS || {};
             }
           } else if (canDrop && srcDef.aura && srcDef.aura.radius && ZS.Game.getStructureEffectiveStats) {
             const mEff = ZS.Game.getStructureEffectiveStats(srcUnit, tx, ty, undefined, true);
-            drawIsoCircle(ctx, tx + 0.5, ty + 0.5, mEff.auraRadius || (srcDef.aura.radius + 0.4), P.goldStroke, P.goldFill);
+            const auraR = mEff.auraRadius || (srcDef.aura.radius + 0.4);
+            if (srcDef.id === 'led_floodlight') {
+              const moveDir = uiState.surfaceBuildDir != null ? uiState.surfaceBuildDir : (srcUnit.dir || 0);
+              drawFloodlightConeOverlay(ctx, tx + 0.5, ty + 0.5, moveDir, mEff.lightRadius || 6.3, mEff.beamHalfAngle || Math.PI * 0.22, auraR, P, zScale);
+            } else {
+              drawIsoCircle(ctx, tx + 0.5, ty + 0.5, auraR, P.goldStroke, P.goldFill);
+            }
           }
         } else {
           Iso.drawTilePoly(
@@ -1575,7 +1659,12 @@ window.ZS = window.ZS || {};
               drawCombatRangeOverlay(ctx, state, srcDef, tx + 0.5, ty + 0.5, moveRange, moveMinRange, zScale);
             }
             if (moveAuraR > 0) {
-              drawIsoCircle(ctx, tx + 0.5, ty + 0.5, moveAuraR, P.goldStroke, P.goldFill);
+              if (srcDef.id === 'led_floodlight') {
+                const moveDir = uiState.surfaceBuildDir != null ? uiState.surfaceBuildDir : (srcUnit.dir || 0);
+                drawFloodlightConeOverlay(ctx, tx + 0.5, ty + 0.5, moveDir, (eff && eff.lightRadius) || 5.5, (eff && eff.beamHalfAngle) || Math.PI * 0.22, moveAuraR, P, zScale);
+              } else {
+                drawIsoCircle(ctx, tx + 0.5, ty + 0.5, moveAuraR, P.goldStroke, P.goldFill);
+              }
             }
             if (moveGateR > 0) {
               drawIsoCircle(ctx, tx + 0.5, ty + 0.5, moveGateR, P.rangeStroke, 'rgba(255, 255, 255, 0.08)');
@@ -1613,9 +1702,15 @@ window.ZS = window.ZS || {};
             drawPeakShadowSectors(ctx, state, tx + 0.5, ty + 0.5, mountEff.range, zScale);
           }
         } else if (check.ok && def.aura && def.aura.radius && ZS.Game.getStructureEffectiveStats) {
-          const previewStub = { id: def.id, level: 1, hp: def.maxHp || 100, maxHp: def.maxHp || 100 };
+          const buildDir = uiState.surfaceBuildDir || 0;
+          const previewStub = { id: def.id, level: 1, dir: buildDir, aimAngle: buildDir * (Math.PI * 0.5), hp: def.maxHp || 100, maxHp: def.maxHp || 100 };
           const mEff = ZS.Game.getStructureEffectiveStats(previewStub, tx, ty, undefined, true);
-          drawIsoCircle(ctx, tx + 0.5, ty + 0.5, mEff.auraRadius || (def.aura.radius + 0.4), P.goldStroke, P.goldFill);
+          const auraR = mEff.auraRadius || (def.aura.radius + 0.4);
+          if (def.id === 'led_floodlight') {
+            drawFloodlightConeOverlay(ctx, tx + 0.5, ty + 0.5, buildDir, mEff.lightRadius || 6.3, mEff.beamHalfAngle || Math.PI * 0.22, auraR, P, zScale);
+          } else {
+            drawIsoCircle(ctx, tx + 0.5, ty + 0.5, auraR, P.goldStroke, P.goldFill);
+          }
         }
         return;
       }
@@ -1640,7 +1735,12 @@ window.ZS = window.ZS || {};
           }
         } else if (eDef && eDef.aura && eDef.aura.radius) {
           const mEff = ZS.Game.getStructureEffectiveStats(existing, tx, ty, undefined, true);
-          drawIsoCircle(ctx, tx + 0.5, ty + 0.5, mEff.auraRadius || (eDef.aura.radius + 0.4), P.goldStroke, P.goldFill);
+          const auraR = mEff.auraRadius || (eDef.aura.radius + 0.4);
+          if (eDef.id === 'led_floodlight') {
+            drawFloodlightConeOverlay(ctx, tx + 0.5, ty + 0.5, existing.dir || 0, mEff.lightRadius || 6.3, mEff.beamHalfAngle || Math.PI * 0.22, auraR, P, zScale);
+          } else {
+            drawIsoCircle(ctx, tx + 0.5, ty + 0.5, auraR, P.goldStroke, P.goldFill);
+          }
         }
       } else {
         const previewLv =
@@ -1649,9 +1749,12 @@ window.ZS = window.ZS || {};
             : def.id === 'shelter_pod'
             ? 3
             : 1;
+        const buildDir = uiState.surfaceBuildDir || 0;
         const previewStub = {
           id: def.id === 'shelter_pod' ? 'field_tent' : def.id,
           level: previewLv,
+          dir: def.id === 'led_floodlight' ? buildDir : 0,
+          aimAngle: def.id === 'led_floodlight' ? buildDir * (Math.PI * 0.5) : 0,
           hp: def.maxHp || 100,
           maxHp: def.maxHp || 100
         };
@@ -1665,7 +1768,11 @@ window.ZS = window.ZS || {};
           drawCombatRangeOverlay(ctx, state, def, tx + 0.5, ty + 0.5, buildRange, buildMinRange, zScale);
         }
         if (auraR > 0) {
-          drawIsoCircle(ctx, tx + 0.5, ty + 0.5, auraR, P.goldStroke, P.goldFill);
+          if (def.id === 'led_floodlight') {
+            drawFloodlightConeOverlay(ctx, tx + 0.5, ty + 0.5, buildDir, (eff && eff.lightRadius) || 5.5, (eff && eff.beamHalfAngle) || Math.PI * 0.22, auraR, P, zScale);
+          } else {
+            drawIsoCircle(ctx, tx + 0.5, ty + 0.5, auraR, P.goldStroke, P.goldFill);
+          }
         }
         if (gateSlowR > 0) {
           drawIsoCircle(ctx, tx + 0.5, ty + 0.5, gateSlowR, P.rangeStroke, 'rgba(255, 255, 255, 0.08)');
@@ -1679,23 +1786,39 @@ window.ZS = window.ZS || {};
   function drawBuildGhost(ctx, state, uiState, tx, ty, timeSec, zScale) {
     let previewObj = null;
     let previewMountHost = null;
+    const tCell = state && state.terrainGrid && state.terrainGrid[ty] && state.terrainGrid[ty][tx];
 
     if (uiState.mode === 'build' && uiState.selectedItemId) {
       const def = ZS.DATA.ITEMS[uiState.selectedItemId];
+      if (def && def.layer === 'floor') {
+        if (ZS.Game.canPlaceItem && ZS.Game.canPlaceItem(uiState.selectedItemId, tx, ty).ok) {
+          ctx.save();
+          ctx.globalAlpha = 0.58;
+          if (tCell && tCell.kind === 'plateau') {
+            clipPlateauTopPoly(ctx, tx, ty, state);
+          }
+          drawFloorTile(ctx, tx, ty, def.id, zScale, state);
+          ctx.restore();
+        }
+        return;
+      }
       if (def && def.layer === 'struct') {
         const existing = state.structGrid[ty] && state.structGrid[ty][tx];
-        if (!existing) {
+        const fDir = def.id === 'led_floodlight' ? (uiState.surfaceBuildDir || 0) : 0;
+        const fAim = def.id === 'led_floodlight' ? fDir * (Math.PI * 0.5) : 0;
+        const blockedByTerrain = !!(tCell && (tCell.kind === 'rock' || (tCell.kind === 'ramp' && def.id !== 'barricade_wall' && def.id !== 'tactical_gate')));
+        if (!existing && !blockedByTerrain) {
           const previewLv =
             def.id === 'field_tent' && state.freeVouchers && state.freeVouchers.shelter_pod > 0
               ? 3
               : def.id === 'shelter_pod'
               ? 3
               : 1;
-          previewObj = { id: def.id === 'shelter_pod' ? 'field_tent' : def.id, level: previewLv, hp: 100, maxHp: 100, aimAngle: 0 };
+          previewObj = { id: def.id === 'shelter_pod' ? 'field_tent' : def.id, level: previewLv, hp: 100, maxHp: 100, dir: fDir, aimAngle: fAim };
         } else if (ZS.Game.canPlaceItem) {
           const check = ZS.Game.canPlaceItem(uiState.selectedItemId, tx, ty);
           if (check.ok && check.mountOnWall) {
-            previewMountHost = { wallLv: existing.level || 2, unit: { id: def.id, level: 1, hp: 100, maxHp: 100, aimAngle: 0 } };
+            previewMountHost = { wallLv: existing.level || 2, unit: { id: def.id, level: 1, hp: 100, maxHp: 100, dir: fDir, aimAngle: fAim } };
           } else if (check.ok && check.autoUnderlay) {
             previewObj = { id: 'barricade_wall', level: 2, hp: 360, maxHp: 360, mounted: { ...existing, buildAnimTimer: 0 } };
           }
@@ -1707,12 +1830,17 @@ window.ZS = window.ZS || {};
       const srcDef = src ? ZS.DATA.ITEMS[src.id] : null;
       const dest = state.structGrid[ty] && state.structGrid[ty][tx];
       if (src && !(uiState.movingSource.tx === tx && uiState.movingSource.ty === ty)) {
-        if (!dest) {
-          previewObj = { id: src.id, level: src.level || 1, rank: src.rank || 0, hp: 100, maxHp: 100, aimAngle: src.aimAngle || 0 };
-        } else if (srcDef && srcDef.canMountOnWall && dest.id === 'barricade_wall' && (dest.level || 1) >= 2 && !dest.mounted) {
+        const mDir = src.id === 'led_floodlight'
+          ? (uiState.surfaceBuildDir != null ? uiState.surfaceBuildDir : (src.dir || 0))
+          : (src.dir || 0);
+        const mAim = src.id === 'led_floodlight' ? mDir * (Math.PI * 0.5) : (src.aimAngle || 0);
+        const blockedByTerrain = !!(tCell && (tCell.kind === 'rock' || (tCell.kind === 'ramp' && ((src.id !== 'barricade_wall' && src.id !== 'tactical_gate') || (src.level || 1) > 1))));
+        if (!dest && !blockedByTerrain) {
+          previewObj = { id: src.id, level: src.level || 1, rank: src.rank || 0, hp: 100, maxHp: 100, dir: mDir, aimAngle: mAim };
+        } else if (!blockedByTerrain && dest && srcDef && srcDef.canMountOnWall && dest.id === 'barricade_wall' && (dest.level || 1) >= 2 && !dest.mounted) {
           previewMountHost = {
             wallLv: dest.level || 2,
-            unit: { id: src.id, level: src.level || 1, rank: src.rank || 0, hp: 100, maxHp: 100, aimAngle: src.aimAngle || 0 }
+            unit: { id: src.id, level: src.level || 1, rank: src.rank || 0, hp: 100, maxHp: 100, dir: mDir, aimAngle: mAim }
           };
         }
       }
@@ -1745,16 +1873,14 @@ window.ZS = window.ZS || {};
       case 'sniper_tower': return 60;
       case 'vulcan_turret': return level >= 2 ? 24 : 21;
       case 'missile_pod': return level >= 3 ? 28 : 25;
-      case 'emp_coil': return 35;
-      case 'solar_array': return [12, 17, 24, 34][Math.min(4, Math.max(1, level || 1)) - 1];
-      case 'wind_turbine': return [34, 46, 60, 74][Math.min(4, Math.max(1, level || 1)) - 1];
-      case 'battery_bank': return [14, 22, 33, 40][Math.min(4, Math.max(1, level || 1)) - 1];
+      case 'solar_array': return [12, 17, 24][Math.min(3, Math.max(1, level || 1)) - 1];
+      case 'wind_turbine': return [34, 46, 60][Math.min(3, Math.max(1, level || 1)) - 1];
+      case 'battery_bank': return [14, 22, 33][Math.min(3, Math.max(1, level || 1)) - 1];
       case 'field_tent': return [16, 19, 22, 32][Math.min(4, Math.max(1, level || 1)) - 1];
       case 'supply_workshop': return [17, 21, 25][Math.min(3, Math.max(1, level || 1)) - 1];
       case 'research_lab': return [17, 21, 25][Math.min(3, Math.max(1, level || 1)) - 1];
       case 'shelter_pod': return 22;
-      case 'gas_heater': return 26;
-      case 'led_floodlight': return 24;
+      case 'led_floodlight': return [22, 28, 34][Math.min(3, Math.max(1, level || 1)) - 1];
       case 'urban_planter': return 32;
       case 'vending_machine': return 23;
       case 'repair_bay': return [18, 25, 30][Math.min(3, Math.max(1, level || 1)) - 1];
