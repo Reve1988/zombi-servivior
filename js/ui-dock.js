@@ -729,7 +729,7 @@ window.ZS = window.ZS || {};
     const rDef = def.requiredRole && ZS.DATA.B1_ROOMS ? ZS.DATA.B1_ROOMS[def.requiredRole] : null;
     const catIcon = (rDef && rDef.iconId) || (def.b1Category === 'b1_living' ? 'b1-living' : 'b1-systems');
     const roleTag = rDef ? `<span class="cost-chip b1-role-chip">${escapeHtml(rDef.name)} 전용</span>` : '';
-    const rotChip = `<span class="cost-chip">방향: ${escapeHtml(getB1RotLabel(uiState.b1BuildRot))} (우클릭/R)</span>`;
+    const rotChip = `<span class="cost-chip">방향: ${escapeHtml(getB1RotLabel(uiState.b1BuildRot))} (R 회전)</span>`;
     const costBuilt = st ? buildItemCostChipsHtml(def, st) : { html: '' };
     const vCount = st ? ((st.freeVouchers && st.freeVouchers[def.id]) || 0) : 0;
     const costHtml = vCount > 0
@@ -751,7 +751,7 @@ window.ZS = window.ZS || {};
       thumbItemId: def.id,
       iconId: 'tool-move',
       title: `${def.name} 이동 중`,
-      tagHtml: `<span class="cost-chip">방향: ${escapeHtml(rotLabel)} (우클릭/R 회전)</span>`,
+      tagHtml: `<span class="cost-chip">방향: ${escapeHtml(rotLabel)} (R 회전)</span>`,
       descHtml: '배치할 빈 지하 타일을 클릭하세요.'
     });
   }
@@ -802,7 +802,7 @@ window.ZS = window.ZS || {};
     if (!def) return '';
     const mountNote = def.canMountOnWall ? ' · Lv.2+ 성벽 상부 거치 가능' : '';
     const rotNote = def.id === 'led_floodlight'
-      ? ` · 전방: ${getFloodDirLabel(uiState.surfaceBuildDir)} [우클릭/R 회전]`
+      ? ` · 전방: ${getFloodDirLabel(uiState.surfaceBuildDir)} [R 회전]`
       : '';
     return `${escapeHtml(def.desc || '')}${mountNote}${rotNote}`;
   }
@@ -833,15 +833,7 @@ window.ZS = window.ZS || {};
   function canSurfaceRightClickRotate(tx, ty) {
     const st = ZS.Game && ZS.Game.state;
     if (!st || st.activeLayer === 'underground') return false;
-    if (st.phase === 'day' && uiState.mode === 'build' && uiState.selectedItemId === 'led_floodlight') {
-      return true;
-    }
-    if (st.phase === 'day' && uiState.mode === 'move' && uiState.movingSource) {
-      const s = uiState.movingSource;
-      const cell = st.structGrid && st.structGrid[s.ty] && st.structGrid[s.ty][s.tx];
-      const unit = cell && (cell.mounted || cell);
-      if (unit && unit.id === 'led_floodlight') return true;
-    }
+    if (uiState.mode !== 'inspect' || uiState.activeSkill) return false;
     const N = ZS.DATA.GRID_SIZE;
     if (st.phase !== 'gameover' && tx >= 0 && ty >= 0 && tx < N && ty < N) {
       const cell = st.structGrid && st.structGrid[ty] && st.structGrid[ty][tx];
@@ -1515,7 +1507,7 @@ window.ZS = window.ZS || {};
           tipIcon = 'wall-link';
           tipIconCls = 'icon-heal';
         } else if (check && check.ok && itemDef && itemDef.id === 'led_floodlight') {
-          tipText = `탐조등 전방 ${getFloodDirLabel(uiState.surfaceBuildDir)} · 우클릭 회전`;
+          tipText = `탐조등 전방 ${getFloodDirLabel(uiState.surfaceBuildDir)} · R 회전`;
           tipKind = 'ok';
           tipIcon = 'sys-reset';
           tipIconCls = 'icon-heal';
