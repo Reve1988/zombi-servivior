@@ -110,16 +110,18 @@ window.ZS = window.ZS || {};
 
   function getPunchHoleStamp() {
     if (punchHoleStamp) return punchHoleStamp;
-    const sz = 64;
+    const sz = 128;
     const stamp = document.createElement('canvas');
     stamp.width = sz;
     stamp.height = sz;
     const sctx = stamp.getContext('2d');
     const half = sz * 0.5;
-    const grad = sctx.createRadialGradient(half, half, half * 0.08, half, half, half);
-    grad.addColorStop(0, 'rgba(0, 0, 0, 1)');
-    grad.addColorStop(0.65, 'rgba(0, 0, 0, 0.45)');
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    const grad = sctx.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0.00, 'rgba(0, 0, 0, 1.00)');
+    grad.addColorStop(0.24, 'rgba(0, 0, 0, 0.82)');
+    grad.addColorStop(0.52, 'rgba(0, 0, 0, 0.42)');
+    grad.addColorStop(0.78, 'rgba(0, 0, 0, 0.12)');
+    grad.addColorStop(1.00, 'rgba(0, 0, 0, 0.00)');
     sctx.fillStyle = grad;
     sctx.fillRect(0, 0, sz, sz);
     punchHoleStamp = stamp;
@@ -2256,8 +2258,8 @@ window.ZS = window.ZS || {};
         const cl = clusters[i];
         const stamp = getEmissiveGlowStamp(cl.hex);
         const boost = Math.min(1.75, 1 + (cl.count - 1) * 0.18);
-        const rad = (18 + Math.min(6, (cl.count - 1) * 1.4)) * zScale;
-        ctx.globalAlpha = Math.min(1, nightAlpha * boost);
+        const rad = (9 + Math.min(4, (cl.count - 1) * 1.0)) * zScale;
+        ctx.globalAlpha = Math.min(0.42, nightAlpha * 0.32 * boost);
         ctx.drawImage(stamp, cl.cx - rad, cl.cy - rad, rad * 2, rad * 2);
       }
       ctx.restore();

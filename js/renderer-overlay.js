@@ -19,8 +19,8 @@ window.ZS = window.ZS || {};
     const half = sz * 0.5;
     const grad = sctx.createRadialGradient(half, half, half * rimRatio, half, half, half);
     grad.addColorStop(0, 'rgba(10, 22, 48, 0)');
-    grad.addColorStop(0.6, 'rgba(12, 26, 56, 0.22)');
-    grad.addColorStop(1, 'rgba(5, 11, 26, 0.42)');
+    grad.addColorStop(0.62, 'rgba(10, 22, 46, 0.12)');
+    grad.addColorStop(1, 'rgba(5, 11, 26, 0.26)');
     sctx.fillStyle = grad;
     sctx.fillRect(0, 0, sz, sz);
     if (coldRimCache.size > 32) coldRimCache.clear();
@@ -38,134 +38,136 @@ window.ZS = window.ZS || {};
     const DATA = ZS.DATA;
     const N = DATA.GRID_SIZE;
 
-    const darkness = state.nightAlpha * (powered ? 0.72 : 0.84);
+    const darkness = state.nightAlpha * (powered ? 0.46 : 0.62);
     lightCtx.globalCompositeOperation = 'source-over';
     lightCtx.globalAlpha = 1;
     lightCtx.clearRect(0, 0, lw, lh);
-    lightCtx.fillStyle = `rgba(7, 13, 25, ${darkness.toFixed(3)})`;
+    lightCtx.fillStyle = `rgba(9, 17, 34, ${darkness.toFixed(3)})`;
     lightCtx.fillRect(0, 0, lw, lh);
 
     lightCtx.globalCompositeOperation = 'destination-out';
     const holeStamp = R.getPunchHoleStamp();
+    const ISO_ELLIPSE_RX = Iso.TILE_W / Math.SQRT2;
+    const getElev = (gx, gy) => (ZS.Game && ZS.Game.getTerrainElevationAt ? ZS.Game.getTerrainElevationAt(gx, gy) : 0);
 
-    function punchHole(gx, gy, zPx, radiusTiles, strength) {
-      const rPx = radiusTiles * 36 * zScale;
-      if (rPx <= 0 || strength <= 0.002) return;
-      const p = Iso.projectTo(gx, gy, zPx, _holePt);
-      if (p.x + rPx < 0 || p.x - rPx > w || p.y + rPx < 0 || p.y - rPx > h) return;
+    function punchGroundEllipse(gx, gy, elevZ, radiusTiles, strength) {
+      const rx = radiusTiles * ISO_ELLIPSE_RX * zScale;
+      const ry = rx * 0.5;
+      if (rx <= 0 || strength <= 0.002) return;
+      const p = Iso.projectTo(gx, gy, elevZ || 0, _holePt);
+      if (p.x + rx < 0 || p.x - rx > w || p.y + ry < 0 || p.y - ry > h) return;
       const lx = p.x * scaleX;
       const ly = p.y * scaleY;
-      const lrx = rPx * scaleX;
-      const lry = rPx * scaleY;
+      const lrx = rx * scaleX;
+      const lry = ry * scaleY;
       lightCtx.globalAlpha = Math.max(0, Math.min(1, strength));
       lightCtx.drawImage(holeStamp, lx - lrx, ly - lry, lrx * 2, lry * 2);
     }
 
-    const colorGlows = [];
+    function drawIsoSectorPolygon(targetCtx, ox, oy, elevZ, ang, spreadHalfAng, radiusTiles, sxScale, syScale) {
+      const steps = 16;
+      const startPt = Iso.gridToScreen(ox, oy, elevZ || 0);
+      targetCtx.beginPath();
+      targetCtx.moveTo(startPt.x * sxScale, startPt.y * syScale);
+      for (let s = 0; s <= steps; s++) {
+        const a = (ang - spreadHalfAng) + (2 * spreadHalfAng * s) / steps;
+        const tx = ox + Math.cos(a) * radiusTiles;
+        const ty = oy + Math.sin(a) * radiusTiles;
+        const pt = Iso.gridToScreen(tx, ty, getElev(tx, ty));
+        targetCtx.lineTo(pt.x * sxScale, pt.y * syScale);
+      }
+      targetCtx.closePath();
+    }
 
-    // HQ always maintains warm emergency command light (scales with HQ level)
+    function punchFloodlightCone(gx, gy, elevZ, dir, lightR, halfAng) {
+      const ang = dir * (Math.PI * 0.5);
+      const len = Math.max(1.5, lightR || 5.5);
+      const hAng = Math.max(0.15, halfAng || Math.PI * 0.22);
+      const cx = gx + 0.5;
+      const cy = gy + 0.5;
+
+      // Subtle close-range ground spill around the floodlight base
+      punchGroundEllipse(cx, cy, elevZ, 1.15, 0.42);
+
+      const cPt = Iso.gridToScreen(cx, cy, elevZ || 0);
+      const fx = cx + Math.cos(ang) * len;
+      const fy = cy + Math.sin(ang) * len;
+      const farPt = Iso.gridToScreen(fx, fy, getElev(fx, fy));
+
+      const fillIsoCone = (spreadMult, maxAlpha) => {
+        const grad = lightCtx.createLinearGradient(
+          cPt.x * scaleX,
+          cPt.y * scaleY,
+          farPt.x * scaleX,
+          farPt.y * scaleY
+        );
+        grad.addColorStop(0.00, `rgba(0, 0, 0, ${maxAlpha.toFixed(3)})`);
+        grad.addColorStop(0.58, `rgba(0, 0, 0, ${(maxAlpha * 0.56).toFixed(3)})`);
+        grad.addColorStop(1.00, 'rgba(0, 0, 0, 0)');
+        lightCtx.globalAlpha = 1;
+        lightCtx.fillStyle = grad;
+        drawIsoSectorPolygon(lightCtx, cx, cy, elevZ, ang, hAng * spreadMult, len, scaleX, scaleY);
+        lightCtx.fill();
+      };
+
+      fillIsoCone(1.18, 0.36);
+      fillIsoCone(0.90, 0.58);
+    }
+
+    const colorGlows = [];
+    const floodBeams = [];
+
+    // HQ maintains soft warm command ground illumination (2:1 isometric ellipse, scales with HQ level)
     const hqLv = state.hqLevel || 1;
-    const hqLightRad = 3.4 + (hqLv - 1) * 0.55;
-    punchHole(DATA.HQ_POS.x + 0.5, DATA.HQ_POS.y + 0.5, 14, hqLightRad, 0.94);
+    const hqCx = DATA.HQ_POS.x + 0.5;
+    const hqCy = DATA.HQ_POS.y + 0.5;
+    const hqElev = getElev(hqCx, hqCy);
+    const hqLightRad = 3.8 + (hqLv - 1) * 0.55;
+    punchGroundEllipse(hqCx, hqCy, hqElev, hqLightRad, 0.72);
     colorGlows.push({
-      gx: DATA.HQ_POS.x + 0.5,
-      gy: DATA.HQ_POS.y + 0.5,
-      z: 14,
-      r: 2.6 + (hqLv - 1) * 0.45,
-      color: DATA.PALETTE.warmGlow
+      gx: hqCx,
+      gy: hqCy,
+      z: hqElev,
+      r: 2.8 + (hqLv - 1) * 0.4,
+      color: DATA.PALETTE.warmGlow,
+      alpha: 0.16
     });
 
-    // #153 pilot: practical street / work lamps baked into the Blender miniature props
-    const miniLights = ZS.MiniatureBg && ZS.MiniatureBg.getNightLights ? ZS.MiniatureBg.getNightLights() : null;
-    if (miniLights) {
-      for (let i = 0; i < miniLights.length; i++) {
-        const ml = miniLights[i];
-        punchHole(ml.gx, ml.gy, 0, ml.r, 0.78);
-        colorGlows.push({ gx: ml.gx, gy: ml.gy, z: ml.z || 48, r: 0.9, color: DATA.PALETTE.warmGlow });
-        colorGlows.push({ gx: ml.gx, gy: ml.gy, z: 0, r: ml.r * 0.7, color: DATA.PALETTE.warmGlow });
-      }
-    }
-    const getElev = (gx, gy) => (ZS.Game && ZS.Game.getTerrainElevationAt ? ZS.Game.getTerrainElevationAt(gx, gy) : 0);
-
-    const illuminateNode = (node, gx, gy, lz, isMounted) => {
+    const illuminateNode = (node, gx, gy, elevZ, topOffsetZ) => {
       const def = DATA.ITEMS[node.id];
       if (!def) return;
       if (def.requiresPower && (!powered || (node.empStunTimer || 0) > 0)) return;
       const prof = ZS.Game.getStructLevelProfile ? ZS.Game.getStructLevelProfile(def, node.level || 1) : null;
       const eff = ZS.Game.getStructureEffectiveStats
-        ? ZS.Game.getStructureEffectiveStats(node, gx, gy, undefined, !!isMounted)
+        ? ZS.Game.getStructureEffectiveStats(node, gx, gy, undefined, topOffsetZ > 0)
         : null;
-      const lightR = (eff && eff.lightRadius != null)
-        ? eff.lightRadius
-        : (prof && prof.lightRadius !== undefined ? prof.lightRadius : def.lightRadius);
-      const lightCol = (prof && prof.lightColor) || def.lightColor;
-      if (lightR) {
-        if (node.id === 'led_floodlight') {
-          const rawDir = node.dir != null ? (node.dir | 0) : Math.round((node.aimAngle || 0) / (Math.PI * 0.5));
-          const dir = ((rawDir % 4) + 4) % 4;
-          const ang = dir * (Math.PI * 0.5);
-          const ux = Math.cos(ang);
-          const uy = Math.sin(ang);
-          const halfAng = (eff && eff.beamHalfAngle) || (prof && prof.beamHalfAngle) || (Math.PI * 0.22);
-          punchHole(gx + 0.5, gy + 0.5, lz, 1.35, 0.72);
-          const fracs = [0.22, 0.45, 0.70, 0.93];
-          const strengths = [0.92, 0.90, 0.84, 0.72];
-          for (let bi = 0; bi < fracs.length; bi++) {
-            const dist = lightR * fracs[bi];
-            const bx = gx + 0.5 + ux * dist;
-            const by = gy + 0.5 + uy * dist;
-            const holeR = Math.max(1.15, dist * Math.tan(halfAng) * 1.15 + 0.65);
-            punchHole(bx, by, getElev(bx, by) + 3, holeR, strengths[bi]);
-          }
-          if (lightCol) {
-            colorGlows.push({
-              gx: gx + 0.5 + ux * (lightR * 0.36),
-              gy: gy + 0.5 + uy * (lightR * 0.36),
-              z: lz,
-              r: Math.max(1.8, lightR * 0.45),
-              color: lightCol
-            });
-            colorGlows.push({
-              gx: gx + 0.5 + ux * (lightR * 0.72),
-              gy: gy + 0.5 + uy * (lightR * 0.72),
-              z: getElev(gx + 0.5 + ux * (lightR * 0.72), gy + 0.5 + uy * (lightR * 0.72)) + 3,
-              r: Math.max(2.2, lightR * 0.52),
-              color: lightCol
-            });
-          }
-        } else {
-          punchHole(gx + 0.5, gy + 0.5, lz, lightR, 0.92);
-          if (lightCol) {
-            colorGlows.push({
-              gx: gx + 0.5,
-              gy: gy + 0.5,
-              z: lz,
-              r: lightR * 0.85,
-              color: lightCol
-            });
-          }
-        }
-      } else if (def.subType === 'housing' || node.id === 'vending_machine') {
-        const rad = node.id === 'shelter_pod' ? 2.2 : node.id === 'field_tent' ? 1.85 : 1.35;
-        punchHole(gx + 0.5, gy + 0.5, lz, rad, 0.78);
+
+      if (node.id === 'led_floodlight') {
+        const lightR = (eff && eff.lightRadius != null)
+          ? eff.lightRadius
+          : (prof && prof.lightRadius !== undefined ? prof.lightRadius : def.lightRadius || 5.5);
+        const rawDir = node.dir != null ? (node.dir | 0) : Math.round((node.aimAngle || 0) / (Math.PI * 0.5));
+        const dir = ((rawDir % 4) + 4) % 4;
+        const halfAng = (eff && eff.beamHalfAngle) || (prof && prof.beamHalfAngle) || (Math.PI * 0.22);
+        punchFloodlightCone(gx, gy, elevZ, dir, lightR, halfAng);
+        floodBeams.push({
+          gx: gx + 0.5,
+          gy: gy + 0.5,
+          elevZ,
+          ang: dir * (Math.PI * 0.5),
+          lightR: Math.max(1.5, lightR),
+          halfAng: Math.max(0.15, halfAng)
+        });
+      } else if (node.id === 'boss_trophy') {
+        punchGroundEllipse(gx + 0.5, gy + 0.5, elevZ, 2.8, 0.52);
         colorGlows.push({
           gx: gx + 0.5,
           gy: gy + 0.5,
-          z: lz,
-          r: rad * 0.85,
-          color: 'rgba(255, 206, 112, 0.34)'
+          z: elevZ,
+          r: 2.2,
+          color: (prof && prof.lightColor) || def.lightColor || DATA.PALETTE.warmGlow,
+          alpha: 0.14
         });
-      } else if (def.subType === 'manned' || def.subType === 'turret') {
-        punchHole(gx + 0.5, gy + 0.5, lz, 1.65, 0.55);
-        if (def.subType === 'manned') {
-          colorGlows.push({
-            gx: gx + 0.5,
-            gy: gy + 0.5,
-            z: lz,
-            r: 1.25,
-            color: 'rgba(255, 198, 108, 0.18)'
-          });
-        }
       }
     };
 
@@ -174,41 +176,35 @@ window.ZS = window.ZS || {};
         const st = state.structGrid[y][x];
         if (!st || st.id === 'command_hq') continue;
         const elev = getElev(x + 0.5, y + 0.5);
-        illuminateNode(st, x, y, 12 + elev, false);
+        illuminateNode(st, x, y, elev, 0);
         if (st.mounted) {
           const mBaseZ = (st.level || 2) >= 3 ? 25.4 : 15.2;
-          illuminateNode(st.mounted, x, y, mBaseZ + 12 + elev, true);
+          illuminateNode(st.mounted, x, y, elev, mBaseZ);
         }
       }
     }
 
-    // Active flares & explosions illuminate the battlefield
+    // Active flares & explosions illuminate the battlefield on the 2:1 isometric ground plane
     for (let i = 0; i < state.flares.length; i++) {
       const fl = state.flares[i];
       const flElev = getElev(fl.x, fl.y);
-      punchHole(fl.x, fl.y, 8 + flElev, fl.radius, 0.96);
+      punchGroundEllipse(fl.x, fl.y, flElev, fl.radius, 0.88);
       colorGlows.push({
         gx: fl.x,
         gy: fl.y,
-        z: 8 + flElev,
-        r: fl.radius * 0.9,
-        color: 'rgba(255, 195, 120, 0.25)'
+        z: flElev,
+        r: fl.radius * 0.85,
+        color: 'rgba(255, 198, 120, 0.85)',
+        alpha: 0.20
       });
     }
 
-    // Brief weapon muzzle flashes punch micro tactical illumination holes at night (#8)
+    // Brief weapon muzzle flashes punch subtle ground bounce at night
     if (state.muzzleFlashes) {
       for (let i = 0; i < state.muzzleFlashes.length; i++) {
         const mf = state.muzzleFlashes[i];
-        const strength = 0.62 * Math.max(0, Math.min(1, mf.life / (mf.maxLife || 0.055)));
-        punchHole(mf.x, mf.y, mf.z || 14, 1.15 * (mf.scale || 1.0), strength);
-        colorGlows.push({
-          gx: mf.x,
-          gy: mf.y,
-          z: mf.z || 14,
-          r: 0.95 * (mf.scale || 1.0),
-          color: mf.kind === 'emp' ? 'rgba(94, 242, 255, 0.32)' : 'rgba(255, 214, 130, 0.32)'
-        });
+        const fade = Math.max(0, Math.min(1, mf.life / (mf.maxLife || 0.055)));
+        punchGroundEllipse(mf.x, mf.y, getElev(mf.x, mf.y), 0.95 * (mf.scale || 1.0), 0.28 * fade);
       }
     }
 
@@ -229,7 +225,7 @@ window.ZS = window.ZS || {};
       ctx.save();
       ctx.globalAlpha = state.nightAlpha;
       ctx.drawImage(rimStamp, rx0, ry0, outerR * 2, outerR * 2);
-      ctx.fillStyle = 'rgba(5, 11, 26, 0.42)';
+      ctx.fillStyle = 'rgba(5, 11, 26, 0.26)';
       if (ry0 > 0) ctx.fillRect(0, 0, w, ry0);
       if (ry1 < h) ctx.fillRect(0, ry1, w, h - ry1);
       const midTop = Math.max(0, ry0);
@@ -241,60 +237,45 @@ window.ZS = window.ZS || {};
       ctx.restore();
     }
 
-    // Subtle colored atmospheric bloom (cluster-merged pre-baked 64x64 glow stamps + radius culling)
-    const bloomAlpha = state.nightAlpha * 0.60;
-    if (bloomAlpha > 0.005 && colorGlows.length > 0) {
-      const mergeR = 40 * zScale;
-      const mergeR2 = mergeR * mergeR;
-      const glowClusters = [];
+    // Subtle 2:1 isometric ground illumination tint (HQ / trophy / tactical flares) & directional floodlight cones
+    if (state.nightAlpha > 0.008 && (colorGlows.length > 0 || floodBeams.length > 0)) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
       for (let i = 0; i < colorGlows.length; i++) {
         const g = colorGlows[i];
-        const rPx = g.r * 34 * zScale;
-        if (rPx <= 0) continue;
-        const p = Iso.projectTo(g.gx, g.gy, g.z, _glowPt);
-        if (p.x + rPx < 0 || p.x - rPx > w || p.y + rPx < 0 || p.y - rPx > h) continue;
-        let matched = null;
-        for (let j = glowClusters.length - 1; j >= 0; j--) {
-          const cl = glowClusters[j];
-          if (cl.color !== g.color) continue;
-          const dx = p.x - cl.x;
-          const dy = p.y - cl.y;
-          if (dx * dx + dy * dy <= mergeR2) {
-            matched = cl;
-            break;
-          }
-        }
-        if (matched) {
-          const n = matched.count;
-          matched.x = (matched.x * n + p.x) / (n + 1);
-          matched.y = (matched.y * n + p.y) / (n + 1);
-          matched.count = n + 1;
-          if (rPx > matched.maxR) matched.maxR = rPx;
-        } else {
-          glowClusters.push({
-            color: g.color,
-            x: p.x,
-            y: p.y,
-            maxR: rPx,
-            count: 1
-          });
-        }
+        const rx = g.r * ISO_ELLIPSE_RX * zScale;
+        const ry = rx * 0.5;
+        if (rx <= 0) continue;
+        const p = Iso.projectTo(g.gx, g.gy, g.z || 0, _glowPt);
+        if (p.x + rx < 0 || p.x - rx > w || p.y + ry < 0 || p.y - ry > h) continue;
+        const stamp = R.getGlowStamp(g.color, 0.04);
+        ctx.globalAlpha = Math.min(1, state.nightAlpha * (g.alpha != null ? g.alpha : 0.16));
+        ctx.drawImage(stamp, p.x - rx, p.y - ry, rx * 2, ry * 2);
       }
-      if (glowClusters.length > 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        for (let i = 0; i < glowClusters.length; i++) {
-          const cl = glowClusters[i];
-          const rad = cl.count === 1
-            ? cl.maxR
-            : Math.min(cl.maxR * 1.35, cl.maxR + (cl.count - 1) * 7 * zScale);
-          const boost = cl.count === 1 ? 1.0 : Math.min(1.85, 1 + (cl.count - 1) * 0.22);
-          const stamp = R.getGlowStamp(cl.color, 0.04);
-          ctx.globalAlpha = Math.min(1, bloomAlpha * boost);
-          ctx.drawImage(stamp, cl.x - rad, cl.y - rad, rad * 2, rad * 2);
-        }
-        ctx.restore();
+
+      for (let i = 0; i < floodBeams.length; i++) {
+        const fb = floodBeams[i];
+        const origin = Iso.gridToScreen(fb.gx, fb.gy, fb.elevZ || 0);
+        const fx = fb.gx + Math.cos(fb.ang) * fb.lightR;
+        const fy = fb.gy + Math.sin(fb.ang) * fb.lightR;
+        const farPt = Iso.gridToScreen(fx, fy, getElev(fx, fy));
+        const grad = ctx.createLinearGradient(origin.x, origin.y, farPt.x, farPt.y);
+        grad.addColorStop(0.00, 'rgba(180, 246, 255, 1.00)');
+        grad.addColorStop(0.55, 'rgba(94, 242, 255, 0.52)');
+        grad.addColorStop(1.00, 'rgba(94, 242, 255, 0.00)');
+
+        ctx.fillStyle = grad;
+        ctx.globalAlpha = state.nightAlpha * 0.045;
+        drawIsoSectorPolygon(ctx, fb.gx, fb.gy, fb.elevZ, fb.ang, fb.halfAng * 1.14, fb.lightR, 1, 1);
+        ctx.fill();
+
+        ctx.globalAlpha = state.nightAlpha * 0.075;
+        drawIsoSectorPolygon(ctx, fb.gx, fb.gy, fb.elevZ, fb.ang, fb.halfAng * 0.85, fb.lightR, 1, 1);
+        ctx.fill();
       }
+
+      ctx.restore();
     }
   }
 
