@@ -906,6 +906,7 @@ window.ZS = window.ZS || {};
     const powered = computeBlackoutElectricPowered(state, timeSec);
     const statusPowered = !state.isNight || !state.blackoutActive;
     const nightEmissives = state.nightAlpha > 0.02 ? [] : null;
+    const useMiniZombies = !!(ZS.MiniatureBg && ZS.MiniatureBg.isBuildingsEnabled && ZS.MiniatureBg.isBuildingsEnabled());
     R.emissiveList = nightEmissives;
 
     try {
@@ -960,8 +961,8 @@ window.ZS = window.ZS || {};
           const pose = R.getQuantizedZombiePoseMetrics
             ? R.getQuantizedZombiePoseMetrics(z, zDef, timeSec, zScale)
             : R.getZombiePoseMetrics(z, zDef, timeSec);
-          const eyes = R.getZombieEyePositions(z, zDef, timeSec, zScale, pose);
-          const occluded = nightEmissives ? R.isZombieEyesOccluded(state, z, eyes, zScale) : false;
+          const eyes = !useMiniZombies ? R.getZombieEyePositions(z, zDef, timeSec, zScale, pose) : null;
+          const occluded = eyes && nightEmissives ? R.isZombieEyesOccluded(state, z, eyes, zScale) : true;
           z._framePose = pose;
           z._frameEyes = eyes;
           z._frameEyesOccluded = occluded;

@@ -709,21 +709,6 @@ ZS.MiniatureBg = (function () {
       ctx.fill();
       ctx.restore();
     }
-
-    const R = ZS._Renderer;
-    if (!isGhost && state && state.nightAlpha > 0.25 && R && Array.isArray(R.emissiveList) && zDef) {
-      const sc = (zDef.scale || 1.0);
-      const glowHex = type === 'shocker' || type === 'spitter' || type === 'boss' ? (zDef.accentColor || zDef.eyeColor) : zDef.eyeColor;
-      if (glowHex) {
-        R.emissiveList.push({
-          kind: 'dot',
-          p: ZS.Iso.gridToScreen(z.x, z.y, leapZ + 12 * sc),
-          r: (type === 'boss' ? 14 : 6.5) * sc * zScale,
-          hex: glowHex,
-          alpha: type === 'boss' ? 0.28 : 0.20
-        });
-      }
-    }
     return true;
   }
 

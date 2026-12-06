@@ -1176,8 +1176,9 @@ window.ZS = window.ZS || {};
           if (Iso.setElevationOffset) Iso.setElevationOffset(getElev(z.x, z.y));
           const zDef = DATA.ZOMBIES[z.type] || DATA.ZOMBIES.walker;
           const m = z._framePose || (R.getQuantizedZombiePoseMetrics ? R.getQuantizedZombiePoseMetrics(z, zDef, timeSec) : R.getZombiePoseMetrics(z, zDef, timeSec));
+          const useMiniZombies = !!(ZS.MiniatureBg && ZS.MiniatureBg.isBuildingsEnabled && ZS.MiniatureBg.isBuildingsEnabled());
 
-          if (state.nightAlpha > 0.05) {
+          if (!useMiniZombies && state.nightAlpha > 0.05) {
             const eyes = z._frameEyes || R.getZombieEyePositions(z, zDef, timeSec, zScale, m);
             const occluded = z._frameEyes != null && z._frameEyesOccluded !== undefined
               ? z._frameEyesOccluded
