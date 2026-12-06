@@ -102,13 +102,12 @@ window.ZS = window.ZS || {};
     const pwrPct = st.powerCap > 0 ? Math.min(100, (st.power / st.powerCap) * 100) : 0;
     const pwrBar = document.getElementById('res-power-bar');
     pwrBar.style.width = `${Math.max(0, pwrPct)}%`;
-    const pwrTicks = 'repeating-linear-gradient(90deg, transparent 0 5px, rgba(8, 18, 22, 0.44) 5px 6.5px)';
     pwrBar.style.background =
       pwrPct > 35
-        ? `${pwrTicks}, linear-gradient(180deg, #8FF6FF 0%, #5EF2FF 50%, #22B5C7 100%)`
+        ? 'linear-gradient(180deg, #8FF6FF 0%, #5EF2FF 50%, #24B9CB 100%)'
         : pwrPct > 5
-        ? `${pwrTicks}, linear-gradient(180deg, #FDE047 0%, ${P.healthMid} 55%, #B45309 100%)`
-        : `${pwrTicks}, linear-gradient(180deg, #FF8FA3 0%, ${P.danger} 55%, #9F1239 100%)`;
+        ? P.healthMid
+        : P.danger;
 
     const nextPwrKey = isNightBlackout ? 'pwr-off' : 'pwr-on';
     const pwrIconEl = document.getElementById('res-power-icon');
