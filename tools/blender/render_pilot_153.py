@@ -20,7 +20,6 @@ import sys
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 import miniature_kit as kit  # noqa: E402
-import ground_builder_153  # noqa: E402
 from mathutils import Vector, noise  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -499,6 +498,18 @@ def main():
     with open(MAP_PATH, "r", encoding="utf-8") as f:
         pm = PilotMap(json.load(f))
 
+    scene, ground, sc, groups, lights = build_scene(pm, opts)
+
+    if opts["preview"]:
+        kit.set_resolution(scene, 0.75)
+        set_pass(ground, groups, None, sc)
+        for g in groups.values():
+            for o in g["objs"]:
+                o.visible_camera = True
+        render_to(scene, opts["preview"], "PNG")
+        if opts["only"] == "preview":
+            return
+
     manifest_path = JS_OUT
     prev = None
     if os.path.exists(manifest_path) and opts["only"]:
@@ -512,29 +523,6 @@ def main():
     ground_entry = prev["ground"] if prev else None
     sprites = prev["sprites"] if prev else {}
     backdrops = prev["backdrops"] if prev else {}
-    lights = prev.get("lights", []) if (prev and opts["only"] == "ground") else []
-
-    if opts["only"] == "ground" and not opts["preview"]:
-        scene, _ = ground_builder_153.build_ground_scene(opts["samples"], GROUND_SCALE)
-        path = os.path.join(OUT_DIR, "ground.webp")
-        render_to(scene, path, "WEBP", 92)
-        ground_entry = {"src": ASSET_REL + "ground.webp", "scale": GROUND_SCALE,
-                        "wx": kit.WORLD_MIN_X, "wy": kit.WORLD_MIN_Y, "ww": kit.WORLD_W, "wh": kit.WORLD_H}
-        write_manifest(pm, ground_entry, sprites, backdrops, lights)
-        print("[pilot153] DONE (ground)", flush=True)
-        return
-
-    scene, ground, sc, groups, lights = build_scene(pm, opts)
-
-    if opts["preview"]:
-        kit.set_resolution(scene, 0.75)
-        set_pass(ground, groups, None, sc)
-        for g in groups.values():
-            for o in g["objs"]:
-                o.visible_camera = True
-        render_to(scene, opts["preview"], "PNG")
-        if opts["only"] == "preview":
-            return
 
     if opts["only"] in (None, "ground"):
         kit.set_resolution(scene, GROUND_SCALE)

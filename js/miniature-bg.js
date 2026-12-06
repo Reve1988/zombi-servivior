@@ -15,7 +15,8 @@ ZS.MiniatureBg = (function () {
   const UNIT_MANIFEST = ZS.MINIATURE_PILOT_UNITS || null;
   const SLICE_MARGIN = 0.32;
 
-  let version = 1;
+  let backdropVersion = 1;
+  let terrainVersion = 1;
   let initStarted = false;
   let total = 0;
   let loaded = 0;
@@ -24,6 +25,8 @@ ZS.MiniatureBg = (function () {
   const terrainRecs = {};
   let terrainCount = 0;
   let terrainLoadedCount = 0;
+  let floorCount = 0;
+  let floorLoadedCount = 0;
   const bldgRecs = {};
   let bldgCount = 0;
   const unitRecs = {};
@@ -91,47 +94,107 @@ ZS.MiniatureBg = (function () {
     }
   }
 
-  function loadRec(targetMap, key, src, extra, onLoadCb) {
-    const rec = Object.assign({ src, img: null, ready: false, failed: false }, extra || {});
+  function registerRec(targetMap, key, src, extra, category) {
+    const rec = Object.assign({ src, img: null, bmp: null, loading: false, ready: false, failed: false, category: category || 'misc' }, extra || {});
     targetMap[key] = rec;
     total += 1;
+    return rec;
+  }
+
+  function ensureRec(rec) {
+    if (!rec || rec.ready || rec.loading || rec.failed || typeof Image === 'undefined') return rec;
+    rec.loading = true;
     const img = new Image();
     rec.img = img;
     img.onload = () => {
       if (rec.ready) return;
       rec.ready = true;
+      rec.loading = false;
       loaded += 1;
-      if (onLoadCb) onLoadCb();
-      version += 1;
+      const cat = rec.category;
+      if (cat === 'backdrop') {
+        backdropVersion += 1;
+      } else if (cat === 'ground') {
+        terrainVersion += 1;
+      } else if (cat === 'floor') {
+        terrainLoadedCount += 1;
+        floorLoadedCount += 1;
+        if (floorLoadedCount === floorCount) terrainVersion += 1;
+      } else if (cat === 'terrain') {
+        terrainLoadedCount += 1;
+      }
+      if ((cat === 'terrain' || cat === 'floor' || cat === 'unit') && typeof createImageBitmap === 'function') {
+        createImageBitmap(img).then((b) => {
+          rec.bmp = b;
+          rec.img = null;
+        }).catch(() => {});
+      }
     };
     img.onerror = () => {
       if (rec.failed) return;
       rec.failed = true;
+      rec.loading = false;
       failed += 1;
     };
-    img.src = src;
+    img.src = rec.src;
     return rec;
+  }
+
+  function warmBuildingPrefix(key) {
+    if (!key) return;
+    let m = /^(.+)_d[0-7]$/.exec(key);
+    if (m) {
+      const pfx = m[1];
+      for (let d = 0; d < 8; d++) {
+        const k = pfx + '_d' + d;
+        if (bldgRecs[k]) ensureRec(bldgRecs[k]);
+      }
+      return;
+    }
+    m = /^(wall(?:_lv[13])?)_m\d+$/.exec(key);
+    if (m) {
+      const pfx = m[1];
+      for (let mask = 0; mask < 16; mask++) {
+        const k = pfx + '_m' + mask;
+        if (bldgRecs[k]) ensureRec(bldgRecs[k]);
+      }
+      return;
+    }
+    m = /^(wind(?:_lv[23])?)_f[0-3]$/.exec(key);
+    if (m) {
+      const pfx = m[1];
+      for (let f = 0; f < 4; f++) {
+        const k = pfx + '_f' + f;
+        if (bldgRecs[k]) ensureRec(bldgRecs[k]);
+      }
+      return;
+    }
+    m = /^(gate(?:_lv[13])?)_(?:ew|ns)$/.exec(key);
+    if (m) {
+      if (bldgRecs[m[1] + '_ew']) ensureRec(bldgRecs[m[1] + '_ew']);
+      if (bldgRecs[m[1] + '_ns']) ensureRec(bldgRecs[m[1] + '_ns']);
+    }
   }
 
   function preload() {
     if (initStarted || typeof Image === 'undefined' || !PILOT) return;
     initStarted = true;
-    if (PILOT.ground) loadRec(recs, 'ground', PILOT.ground.src);
+    if (PILOT.ground) ensureRec(registerRec(recs, 'ground', PILOT.ground.src, null, 'ground'));
     if (PILOT.backdrops) {
-      if (PILOT.backdrops.day) loadRec(recs, 'bg_day', PILOT.backdrops.day);
-      if (PILOT.backdrops.night) loadRec(recs, 'bg_night', PILOT.backdrops.night);
+      if (PILOT.backdrops.day) ensureRec(registerRec(recs, 'bg_day', PILOT.backdrops.day, null, 'backdrop'));
+      if (PILOT.backdrops.night) ensureRec(registerRec(recs, 'bg_night', PILOT.backdrops.night, null, 'backdrop'));
     }
     for (let i = 0; i < sprites.length; i++) {
-      sprites[i].rec = loadRec(recs, 'sp_' + sprites[i].id, sprites[i].src);
+      sprites[i].rec = ensureRec(registerRec(recs, 'sp_' + sprites[i].id, sprites[i].src, null, 'prop'));
     }
     if (TERRAIN_MANIFEST) {
       const tKeys = Object.keys(TERRAIN_MANIFEST);
       terrainCount = tKeys.length;
       for (let i = 0; i < tKeys.length; i++) {
         const k = tKeys[i];
-        loadRec(terrainRecs, k, TERRAIN_MANIFEST[k].src, TERRAIN_MANIFEST[k], () => {
-          terrainLoadedCount += 1;
-        });
+        const cat = k.startsWith('floor_') ? 'floor' : 'terrain';
+        if (cat === 'floor') floorCount += 1;
+        ensureRec(registerRec(terrainRecs, k, TERRAIN_MANIFEST[k].src, TERRAIN_MANIFEST[k], cat));
       }
     }
     if (BLDG_MANIFEST) {
@@ -139,7 +202,17 @@ ZS.MiniatureBg = (function () {
       bldgCount = bKeys.length;
       for (let i = 0; i < bKeys.length; i++) {
         const k = bKeys[i];
-        loadRec(bldgRecs, k, BLDG_MANIFEST[k].src, BLDG_MANIFEST[k]);
+        registerRec(bldgRecs, k, BLDG_MANIFEST[k].src, BLDG_MANIFEST[k], 'building');
+      }
+      // Eagerly warm ONLY starter Lv.1 assets (~28 sprites); remaining 370+ variants load lazily on demand
+      ['hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns'].forEach((k) => {
+        if (bldgRecs[k]) ensureRec(bldgRecs[k]);
+      });
+      for (let m = 0; m < 16; m++) {
+        if (bldgRecs['wall_lv1_m' + m]) ensureRec(bldgRecs['wall_lv1_m' + m]);
+      }
+      for (let d = 0; d < 8; d++) {
+        if (bldgRecs['rifle_d' + d]) ensureRec(bldgRecs['rifle_d' + d]);
       }
     }
     if (UNIT_MANIFEST) {
@@ -147,7 +220,7 @@ ZS.MiniatureBg = (function () {
       unitCount = uKeys.length;
       for (let i = 0; i < uKeys.length; i++) {
         const k = uKeys[i];
-        loadRec(unitRecs, k, UNIT_MANIFEST[k].src, UNIT_MANIFEST[k]);
+        ensureRec(registerRec(unitRecs, k, UNIT_MANIFEST[k].src, UNIT_MANIFEST[k], 'unit'));
       }
     }
   }
@@ -158,6 +231,11 @@ ZS.MiniatureBg = (function () {
 
   function isBuildingsEnabled() {
     return !!PILOT && bldgCount > 0;
+  }
+
+  function isFloorReady() {
+    preload();
+    return floorCount > 0 && floorLoadedCount === floorCount;
   }
 
   function isTerrainReady() {
@@ -182,8 +260,15 @@ ZS.MiniatureBg = (function () {
     preload();
     if (isSil || !isEnabled()) return 'off';
     const g = recs.ground && recs.ground.ready ? 1 : 0;
-    const t = isTerrainReady() ? 1 : 0;
-    return `pilot_${g}_${t}_${version}`;
+    const f = isFloorReady() ? 1 : 0;
+    return `pilot_${g}_${f}_${terrainVersion}`;
+  }
+
+  function getBackdropStateKey(isSil, isNight) {
+    preload();
+    if (isSil || !isEnabled()) return 'off';
+    const r = isNight ? recs.bg_night : recs.bg_day;
+    return `bg_${isNight ? 1 : 0}_${r && r.ready ? 1 : 0}_${backdropVersion}`;
   }
 
   function getIslandImage() {
@@ -242,10 +327,16 @@ ZS.MiniatureBg = (function () {
 
   function drawTileSprite(ctx, recMap, key, tx, ty, zScale, zOffset, scaleMult) {
     const rec = recMap[key];
-    if (!rec || !rec.ready || !rec.img) return false;
+    if (!rec) return false;
+    const drawable = rec.bmp || rec.img;
+    if (!rec.ready || !drawable) {
+      ensureRec(rec);
+      if (recMap === bldgRecs) warmBuildingPrefix(key);
+      return false;
+    }
     const sc = (scaleMult || 1.0) * zScale;
     const p = ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, zOffset || 0);
-    ctx.drawImage(rec.img, p.x - rec.originX * sc, p.y - rec.originY * sc, rec.logW * sc, rec.logH * sc);
+    ctx.drawImage(drawable, p.x - rec.originX * sc, p.y - rec.originY * sc, rec.logW * sc, rec.logH * sc);
     return true;
   }
 
@@ -436,7 +527,8 @@ ZS.MiniatureBg = (function () {
       id === 'shelter_pod' ? 'field_tent' :
       id;
     const rec = bldgRecs[sampleKey];
-    return !!(rec && rec.ready && rec.img);
+    if (rec && !rec.ready) ensureRec(rec);
+    return !!(rec && rec.ready && (rec.bmp || rec.img));
   }
 
   function tryDrawStructure(ctx, st, tx, ty, state, powered, zScale, wallMask, timeSec) {
@@ -528,8 +620,13 @@ ZS.MiniatureBg = (function () {
     const wallLv = (wallCell && wallCell.id === 'barricade_wall' && wallCell.level) ? wallCell.level : (baseZ >= 20 ? 3 : 2);
     const mKey = getMountedSpriteKey(unit, wallLv);
     let drew = false;
-    if (mKey && bldgRecs[mKey] && bldgRecs[mKey].ready) {
-      drew = drawTileSprite(ctx, bldgRecs, mKey, tx, ty, zScale, baseZ, 1.0);
+    if (mKey && bldgRecs[mKey]) {
+      if (bldgRecs[mKey].ready && (bldgRecs[mKey].bmp || bldgRecs[mKey].img)) {
+        drew = drawTileSprite(ctx, bldgRecs, mKey, tx, ty, zScale, baseZ, 1.0);
+      } else {
+        ensureRec(bldgRecs[mKey]);
+        warmBuildingPrefix(mKey);
+      }
     }
     if (!drew) {
       const key = getStructureSpriteKey(unit, state, 0, tx, ty, 0);
@@ -555,7 +652,8 @@ ZS.MiniatureBg = (function () {
     if (!isBuildingsEnabled() || unitCount === 0 || !z) return false;
     const type = z.type || 'walker';
     const rec = unitRecs[type] || unitRecs.walker;
-    if (!rec || !rec.ready || !rec.img) return false;
+    const drawable = rec && (rec.bmp || rec.img);
+    if (!rec || !rec.ready || !drawable) return false;
 
     const isGhost = !!(opts && opts.isGhost);
     const col = quantizeDir8(typeof z.facingAngle === 'number' ? z.facingAngle : Math.PI * 0.75);
@@ -582,7 +680,7 @@ ZS.MiniatureBg = (function () {
     const p = ZS.Iso.gridToScreen(z.x, z.y, leapZ);
     const dw = rec.logW * zScale;
     const dh = rec.logH * zScale;
-    ctx.drawImage(rec.img, col * rec.cellW, row * rec.cellH, rec.cellW, rec.cellH, p.x - rec.originX * zScale, p.y - rec.originY * zScale, dw, dh);
+    ctx.drawImage(drawable, col * rec.cellW, row * rec.cellH, rec.cellW, rec.cellH, p.x - rec.originX * zScale, p.y - rec.originY * zScale, dw, dh);
 
     if ((z.hitFlash || 0) > 0.05) {
       const sc = (zDef && zDef.scale) || 1.0;
@@ -615,7 +713,8 @@ ZS.MiniatureBg = (function () {
     preload();
     if (!isBuildingsEnabled() || unitCount === 0 || !dz) return false;
     const rec = unitRecs[dz.type || 'walker'] || unitRecs.walker;
-    if (!rec || !rec.ready || !rec.img) return false;
+    const drawable = rec && (rec.bmp || rec.img);
+    if (!rec || !rec.ready || !drawable) return false;
 
     const t = Math.max(0, Math.min(1, dz.timer / (dz.duration || 0.32)));
     const ease = t * t;
@@ -627,7 +726,7 @@ ZS.MiniatureBg = (function () {
     ctx.globalAlpha *= alpha;
     ctx.translate(p.x, p.y);
     ctx.rotate((dz.fallDir || 1) * ease * 1.45);
-    ctx.drawImage(rec.img, col * rec.cellW, rec.cellH, rec.cellW, rec.cellH, -rec.originX * zScale, -rec.originY * zScale, rec.logW * zScale, rec.logH * zScale);
+    ctx.drawImage(drawable, col * rec.cellW, rec.cellH, rec.cellW, rec.cellH, -rec.originX * zScale, -rec.originY * zScale, rec.logW * zScale, rec.logH * zScale);
     ctx.restore();
     return true;
   }
@@ -694,7 +793,7 @@ ZS.MiniatureBg = (function () {
         state.terrainGrid[c[1]][c[0]] = { kind: 'rock', isPeak, variant: i % 6, flip: false };
       });
     });
-    version += 1;
+    terrainVersion += 1;
     return true;
   }
 
@@ -710,8 +809,10 @@ ZS.MiniatureBg = (function () {
     isEnabled,
     isBuildingsEnabled,
     isTerrainReady,
+    isFloorReady,
     getStats,
     getStateKey,
+    getBackdropStateKey,
     getIslandImage,
     getBackdropImage,
     tryDrawFloorTile,

@@ -21,7 +21,7 @@ window.ZS = window.ZS || {};
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'medium';
+    ctx.imageSmoothingQuality = 'low';
     ZS.Iso.setViewport(w, h);
   }
 
