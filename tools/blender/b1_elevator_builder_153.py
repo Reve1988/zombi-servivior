@@ -277,29 +277,37 @@ def _add_caged_amber_beacon(cx, cy, z_base, mats):
     shared.add_point_light("ElevBeaconPtDown", (cx, cy, z_base - 0.12), color=(1.0, 0.65, 0.20), energy=2.20, radius=0.10)
 
 
-def _add_pulley_assembly(name, px, py, z_deck, axis_x, cable_target_z, mats):
-    """Steel clevis bracket mounted on cargo platform edge + grooved pulley sheave + 2 taut cables."""
-    kit.box(f"{name}_Base", (0.064, 0.064, 0.016), (px, py, z_deck + 0.008), mat=mats["dark_steel"], bevel=0.003, segs=1)
+def _add_pulley_assembly(name, px, py, z_center, axis_x, cable_target_z, side_sign, mats):
+    """Side-mounted grooved pulley sheave in pit moat + twin tangent plumb hoist cables."""
+    # Clevis mounting yoke bridging outer platform bumper wall (+-0.252) to sheave (+-0.282)
+    z0 = z_center - 0.030
     if axis_x:
-        # Pulley axis along X, cables separated along Y
-        kit.box(f"{name}_Arm1", (0.048, 0.012, 0.048), (px, py - 0.022, z_deck + 0.032), mat=mats["dark_steel"], bevel=0.003, segs=1)
-        kit.box(f"{name}_Arm2", (0.048, 0.012, 0.048), (px, py + 0.022, z_deck + 0.032), mat=mats["dark_steel"], bevel=0.003, segs=1)
-        kit.cyl(f"{name}_Wheel", r=0.032, depth=0.024, loc=(px, py, z_deck + 0.036), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["light_steel"], verts=18)
-        kit.cyl(f"{name}_Axle", r=0.009, depth=0.056, loc=(px, py, z_deck + 0.036), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["dark_steel"], verts=10)
-        for idx, off in enumerate((-0.024, 0.024)):
-            z0 = z_deck + 0.036
-            h = cable_target_z - z0
-            kit.cyl(f"{name}_Cable_{idx}", r=0.0048, depth=h, loc=(px, py + off, z0 + h * 0.5), mat=mats["light_steel"], verts=8)
+        # Left pulley mounted on -X wall (side_sign = -1): bracket along X, axle along X, cables separated along Y
+        bx = px - side_sign * 0.014
+        kit.box(f"{name}_WallLug", (0.024, 0.056, 0.042), (side_sign * 0.256, py, z_center - 0.008), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.box(f"{name}_Arm1", (0.044, 0.011, 0.044), (bx, py - 0.021, z_center - 0.002), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.box(f"{name}_Arm2", (0.044, 0.011, 0.044), (bx, py + 0.021, z_center - 0.002), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        # 3-piece grooved pulley sheave (2 steel flanges + dark recessed cable groove)
+        kit.cyl(f"{name}_FlangeA", r=0.033, depth=0.005, loc=(px, py - 0.009, z_center), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["frame_steel"], verts=20)
+        kit.cyl(f"{name}_FlangeB", r=0.033, depth=0.005, loc=(px, py + 0.009, z_center), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["frame_steel"], verts=20)
+        kit.cyl(f"{name}_Groove", r=0.025, depth=0.013, loc=(px, py, z_center), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["dark_steel"], verts=20)
+        kit.cyl(f"{name}_Axle", r=0.009, depth=0.052, loc=(px, py, z_center), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["light_steel"], verts=10)
+        for idx, off in enumerate((-0.025, 0.025)):
+            h = cable_target_z - z_center
+            kit.cyl(f"{name}_Cable_{idx}", r=0.0048, depth=h, loc=(px, py + off, z_center + h * 0.5), mat=mats["light_steel"], verts=8)
     else:
-        # Pulley axis along Y, cables separated along X
-        kit.box(f"{name}_Arm1", (0.012, 0.048, 0.048), (px - 0.022, py, z_deck + 0.032), mat=mats["dark_steel"], bevel=0.003, segs=1)
-        kit.box(f"{name}_Arm2", (0.012, 0.048, 0.048), (px + 0.022, py, z_deck + 0.032), mat=mats["dark_steel"], bevel=0.003, segs=1)
-        kit.cyl(f"{name}_Wheel", r=0.032, depth=0.024, loc=(px, py, z_deck + 0.036), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["light_steel"], verts=18)
-        kit.cyl(f"{name}_Axle", r=0.009, depth=0.056, loc=(px, py, z_deck + 0.036), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["dark_steel"], verts=10)
-        for idx, off in enumerate((-0.024, 0.024)):
-            z0 = z_deck + 0.036
-            h = cable_target_z - z0
-            kit.cyl(f"{name}_Cable_{idx}", r=0.0048, depth=h, loc=(px + off, py, z0 + h * 0.5), mat=mats["light_steel"], verts=8)
+        # Rear-right pulley mounted on +Y wall (side_sign = +1): bracket along Y, axle along Y, cables separated along X
+        by = py - side_sign * 0.014
+        kit.box(f"{name}_WallLug", (0.056, 0.024, 0.042), (px, side_sign * 0.256, z_center - 0.008), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.box(f"{name}_Arm1", (0.011, 0.044, 0.044), (px - 0.021, by, z_center - 0.002), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.box(f"{name}_Arm2", (0.011, 0.044, 0.044), (px + 0.021, by, z_center - 0.002), mat=mats["dark_steel"], bevel=0.003, segs=1)
+        kit.cyl(f"{name}_FlangeA", r=0.033, depth=0.005, loc=(px - 0.009, py, z_center), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["frame_steel"], verts=20)
+        kit.cyl(f"{name}_FlangeB", r=0.033, depth=0.005, loc=(px + 0.009, py, z_center), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["frame_steel"], verts=20)
+        kit.cyl(f"{name}_Groove", r=0.025, depth=0.013, loc=(px, py, z_center), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["dark_steel"], verts=20)
+        kit.cyl(f"{name}_Axle", r=0.009, depth=0.052, loc=(px, py, z_center), rot=(0.0, math.pi * 0.5, 0.0), mat=mats["light_steel"], verts=10)
+        for idx, off in enumerate((-0.025, 0.025)):
+            h = cable_target_z - z_center
+            kit.cyl(f"{name}_Cable_{idx}", r=0.0048, depth=h, loc=(px + off, py, z_center + h * 0.5), mat=mats["light_steel"], verts=8)
 
 
 def render_b1_elevator(setup_sprite_scene_fn, add_shadow_catcher_fn, out_dir, asset_rel):
@@ -343,11 +351,6 @@ def render_b1_elevator(setup_sprite_scene_fn, add_shadow_catcher_fn, out_dir, as
         for iy in range(8):
             tx = start + ix * step
             ty = start + iy * step
-            # Skip edge tread cells covered by pulley brackets at (-0.215, 0.015) and (+0.145, 0.205)
-            if abs(tx - (-0.20)) < 0.045 and abs(ty - 0.015) < 0.045:
-                continue
-            if abs(tx - 0.145) < 0.045 and abs(ty - 0.20) < 0.045:
-                continue
             ang = math.pi * 0.25 if ((ix + iy) % 2 == 0) else (math.pi * 0.75)
             kit.box(
                 f"Tread_{ix}_{iy}",
@@ -378,11 +381,14 @@ def render_b1_elevator(setup_sprite_scene_fn, add_shadow_catcher_fn, out_dir, as
         for sy in (-1.0, 1.0):
             _add_gusset_plate(f"GantryGus_{int(sx)}_{int(sy)}", sx * col_off, sy * col_off, beam_z0 + beam_h, sx, sy, mats)
 
-    # 6. Central Cross-Bridge Girder along X (Upper-Left to Lower-Right) at Y = +0.015
-    bridge_y = 0.015
-    bridge_z0 = 0.728
-    bridge_h = 0.060
+    # 6. Central Cross-Bridge Girder along X (Upper-Left to Lower-Right) at Y = -0.042
+    # Shifted cleanly forward so (+X, +Y) winch bay stays 100% open & unclipped in iso projection
+    bridge_y = -0.042
+    bridge_z0 = 0.718
+    bridge_h = 0.058
     _add_gantry_beam("CrossBridge", (0.0, bridge_y), 0.794, 0.118, bridge_h, "x", bridge_z0, mats)
+    # Under-beam guide sheave block for left hoist cables at (-0.282, bridge_y)
+    kit.box("CrossGuideL", (0.068, 0.082, 0.024), (-0.278, bridge_y, bridge_z0 - 0.008), mat=mats["dark_steel"], bevel=0.004, segs=1)
     # Bolted end splice plates + flange rivets along central cross-bridge
     for sx in (-1.0, 1.0):
         kit.box(f"CrossEnd_{int(sx)}", (0.088, 0.122, 0.014), (sx * 0.345, bridge_y, bridge_z0 + bridge_h + 0.005), mat=mats["dark_steel"], bevel=0.003, segs=1)
@@ -395,27 +401,26 @@ def render_b1_elevator(setup_sprite_scene_fn, add_shadow_catcher_fn, out_dir, as
     # 7. Caged Amber Beacon on Center of Cross-Bridge
     _add_caged_amber_beacon(-0.005, bridge_y, bridge_z0 + bridge_h, mats)
 
-    # 8. Upper-Right Coiled Hoist Winch Drum & Gearbox (bridging CrossBridge <-> Upper-Right +Y gantry)
-    wx = 0.135
-    wy0 = bridge_y + 0.052  # +0.067
-    wy1 = col_off - 0.038   # +0.307
-    wy_mid = (wy0 + wy1) * 0.5  # +0.187
-    drum_len = wy1 - wy0 - 0.048
-    winch_zc = bridge_z0 + bridge_h + 0.022  # 0.810
-    # Side mounting brackets / gearbox housings
-    kit.box("WinchMountIn", (0.118, 0.040, 0.110), (wx, wy0 + 0.012, winch_zc - 0.006), mat=mats["dark_steel"], bevel=0.012, segs=2)
-    kit.box("WinchMountOut", (0.132, 0.052, 0.124), (wx, wy1 - 0.008, winch_zc), mat=mats["frame_steel"], bevel=0.016, segs=2)
+    # 8. Upper-Right Coiled Hoist Winch Drum & Gearbox (tucked between CrossBridge & GantryX_+1)
+    wx = 0.175
+    wy0 = bridge_y + 0.056   # +0.014 (flush against CrossBridge rear web)
+    wy1 = col_off - 0.045    # +0.300 (flush against GantryX_+1 inner web)
+    wy_mid = (wy0 + wy1) * 0.5  # +0.157
+    drum_len = wy1 - wy0 - 0.034
+    winch_zc = 0.762
+    kit.box("WinchMountIn", (0.118, 0.030, 0.102), (wx, wy0 + 0.015, winch_zc - 0.006), mat=mats["dark_steel"], bevel=0.012, segs=2)
+    kit.box("WinchMountOut", (0.130, 0.022, 0.116), (wx, wy1 - 0.010, winch_zc), mat=mats["frame_steel"], bevel=0.012, segs=2)
     kit.cyl("WinchDrumCore", r=0.045, depth=drum_len, loc=(wx, wy_mid, winch_zc), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["dark_steel"], verts=24)
-    # 11 coiled steel cable turns around drum
-    for wi in range(11):
-        cy_w = wy0 + 0.036 + wi * ((drum_len - 0.018) / 10.0)
-        kit.cyl(f"WinchCoil_{wi}", r=0.051, depth=0.0115, loc=(wx, cy_w, winch_zc), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["light_steel"], verts=24)
+    # 12 coiled steel cable turns around drum
+    for wi in range(12):
+        cy_w = wy0 + 0.032 + wi * ((drum_len - 0.010) / 11.0)
+        kit.cyl(f"WinchCoil_{wi}", r=0.051, depth=0.0110, loc=(wx, cy_w, winch_zc), rot=(math.pi * 0.5, 0.0, 0.0), mat=mats["light_steel"], verts=24)
 
-    # 9. Dual Cargo Platform Pulleys & 4 Taut Vertical Steel Hoist Cables
-    # Left pulley tucked under cross-bridge (-X side)
-    _add_pulley_assembly("PulleyL", -0.215, bridge_y, 0.168, axis_x=True, cable_target_z=bridge_z0 + 0.012, mats=mats)
-    # Right pulley directly below hoist winch (+Y / +X quadrant)
-    _add_pulley_assembly("PulleyR", wx, 0.215, 0.168, axis_x=False, cable_target_z=winch_zc - 0.02, mats=mats)
+    # 9. Dual Side-Mounted Pit-Moat Pulleys & 4 Unbroken Plumb Hoist Cables
+    # Left pulley mounted on -X wall directly under CrossGuideL
+    _add_pulley_assembly("PulleyL", -0.278, bridge_y, 0.162, axis_x=True, cable_target_z=bridge_z0 - 0.004, side_sign=-1.0, mats=mats)
+    # Right pulley mounted on +Y wall directly plumb below rear winch coils (y = +0.268)
+    _add_pulley_assembly("PulleyR", wx, 0.268, 0.162, axis_x=False, cable_target_z=winch_zc - 0.016, side_sign=1.0, mats=mats)
 
     add_shadow_catcher_fn(size=2.4)
     key = "b1_elevator"
