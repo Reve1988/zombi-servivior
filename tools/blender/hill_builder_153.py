@@ -1,12 +1,14 @@
-"""High-detail #153 Modular Hill Plateau (18 sprites) & Natural Earth Ramp (4 sprites) builder.
+"""High-detail #153 Modular Hill Plateau (18), Ramp (4) & Barbed-Wire Ramp (4) builder.
 
-Faithful to share/design/terrain/terrain_hill_concept.jpg:
-  - Calm sun-baked sandy-taupe tabletop (exact kit.PLATEAU_Z height) with rounded shoulders & smooth slopes.
-  - Zero jagged boundary tiles: z-based foot alpha fade + wide alpha-feathered olive-moss grass toe skirts.
-  - Prominent multi-tiered tabular sedimentary strata rock ledges + fine scree pebbles + olive grass tufts.
-  - Natural compacted-earth ramp with sunken trail dish, flanking strata cheeks & sandy alluvial fan apron.
+Faithful to share/design/terrain/terrain_hill_concept2.jpg with strict 1x1 tile boundary discipline:
+  - Crisp 3-course stacked sedimentary stone retaining cliffs (base footing, running-bond mid strata,
+    and flat perimeter rim curb stones) + recessed dark bedding-plane core.
+  - Steep cliff profile stays strictly inside [-0.497, +0.497] (SKIRT_OUT = 0.0, zero blurred floor skirts
+    or alluvial smudges) so adjacent buildings, roads, and tactical floors never get overwritten or clipped.
+  - Calm sandy-taupe tabletop at exact kit.PLATEAU_Z height with inner-rim dry grass tufts & pebbles.
+  - Sculpted stone-flanked ramp with 5 embedded flat stepping stones & optional Lv.1 barbed-wire throat fence.
   - Seamlessly tiled across all N/E/S/W neighbor combinations with 0 cyan pixels and maxEdgeGeoAlpha === 0.
-  - Canvas: 124x108 logical px (496x432 native 4x WebP, origin 62,58).
+  - Canvas: 124x108 logical px (496x432 4x WebP, origin 62,58); wire ramps 124x120 (496x480 4x, origin 62,70).
 """
 
 import math
@@ -22,104 +24,86 @@ import wall_builder_153 as wall_kit
 
 
 Z_TOP = kit.PLATEAU_Z  # ~0.240146 BU (10 screen px)
-RIM_IN = 0.045         # flat tabletop extends to +-0.455 on exposed sides
-SKIRT_OUT = 0.255      # earth slope reaches +-0.755 on exposed sides
-CONN_PAD = 0.024       # slight overlap pad on connected edges
-SLOPE_SPAN = RIM_IN + SKIRT_OUT  # 0.300
+CONN_PAD = 0.014       # overlap pad on connected tile boundaries
+
+# 3-Course cliff geometry shared identically across all masks & ramp corner returns
+COURSE_SPECS = (
+    # (z0, z1, r_in, r_out, n_blocks, top_inner_bevel)
+    (0.000, 0.090, 0.415, 0.494, 3, False),
+    (0.085, 0.174, 0.405, 0.473, 4, False),
+    (0.169, Z_TOP + 0.013, 0.376, 0.451, 3, True),
+)
 
 
 def build_hill_materials(prefix="Hill"):
     mats = {}
 
-    # 1. Calm sun-baked taupe hill earth w/ z-feathered foot alpha (eliminates any sawtooth perimeter!)
-    m, nb, bsdf = kit.new_material(f"{prefix}_EarthBody")
+    # 1. Opaque sandy-taupe tabletop soil (no z-alpha fade, no green floor spill)
+    m, nb, bsdf = kit.new_material(f"{prefix}_EarthTop")
     co = nb.coord("Object")
-    _, _, cz = nb.sep(co)
-
-    # Low-contrast fine soil grain so tabletop reads clean & seamless across assembled tiles
-    grain1 = nb.mr(nb.noise(co, 8.5, 2.2, 0.50), 0.34, 0.66)
-    grain2 = nb.mr(nb.noise(co, 20.0, 2.0, 0.50), 0.42, 0.72, 0.0, 0.24)
-    taupe = nb.mix(grain1, kit.hex_lin("#8B7D69"), kit.hex_lin("#998B75"))
-    taupe = nb.mix(grain2, taupe, kit.hex_lin("#A1937C"))
-
-    # Subtle scree/grit speckle on slopes only
-    speck = nb.mr(nb.voronoi(co, 32.0, "F1"), 0.08, 0.16, 1.0, 0.0)
-    slope_mask = nb.mr(cz, 0.020, Z_TOP * 0.85, 1.0, 0.0, smooth=True)
-    taupe = nb.mix(nb.math("MULTIPLY", speck, nb.math("MULTIPLY", slope_mask, 0.28)), taupe, kit.hex_lin("#746858"))
-
-    # Smooth transition to olive-sage grass-soil near base foot (z < 0.055)
-    toe_band = nb.mr(cz, 0.004, 0.060, 1.0, 0.0, smooth=True)
-    grass_noise = nb.mr(nb.noise(co, 6.5, 2.0), 0.32, 0.72, 0.42, 1.0)
-    toe_fac = nb.math("MULTIPLY", toe_band, grass_noise)
-    olive_earth = nb.mix(nb.mr(nb.noise(co, 8.0, 2.0), 0.3, 0.7), kit.hex_lin("#757750"), kit.hex_lin("#8C8B61"))
-    col = nb.mix(toe_fac, taupe, olive_earth)
-
-    nb.links.new(col, bsdf.inputs["Base Color"])
+    grain1 = nb.mr(nb.noise(co, 8.2, 2.2, 0.50), 0.34, 0.66)
+    grain2 = nb.mr(nb.noise(co, 20.0, 2.0, 0.50), 0.44, 0.74, 0.0, 0.24)
+    taupe = nb.mix(grain1, kit.hex_lin("#8E7F68"), kit.hex_lin("#9D8E77"))
+    taupe = nb.mix(grain2, taupe, kit.hex_lin("#A79880"))
+    peb = nb.mr(nb.voronoi(co, 30.0, "F1"), 0.07, 0.15, 1.0, 0.0)
+    taupe = nb.mix(nb.math("MULTIPLY", peb, 0.18), taupe, kit.hex_lin("#7A6D5B"))
+    nb.links.new(taupe, bsdf.inputs["Base Color"])
     kit.bsdf_set(bsdf, "Roughness", 0.94)
     kit.bsdf_set(bsdf, ("Specular IOR Level", "Specular"), 0.18)
-
-    # Smooth z-fade alpha right at ground contact (z = 0..0.018) so exposed toes melt seamlessly into ground.webp
-    foot_alpha = nb.mr(cz, 0.0015, 0.018, 0.0, 1.0, clamp=True, smooth=True)
-    nb.links.new(foot_alpha, bsdf.inputs["Alpha"])
-
-    nrm = nb.bump(nb.noise(co, 12.0, 2.0), 0.06, 0.006)
-    nrm = nb.bump(nb.math("MULTIPLY", speck, slope_mask), 0.16, 0.007, normal=nrm)
+    nrm = nb.bump(nb.noise(co, 12.0, 2.0), 0.06, 0.005)
     nb.links.new(nrm, bsdf.inputs["Normal"])
     mats["earth"] = m
 
-    # 2. Wide alpha-feathered olive-moss grass toe skirt (UV.x = 1 inner -> 0 outer)
-    m_sk, nb, bsdf = kit.new_material(f"{prefix}_ToeSkirt")
+    # 2. Compacted sandy-taupe ramp trail soil w/ tight ground-contact feather at ramp mouth only
+    m_tr, nb, bsdf = kit.new_material(f"{prefix}_TrailEarth")
     co = nb.coord("Object")
-    uv_x, _, _ = nb.sep(nb.coord("UV"))
-    n_soft = nb.noise(co, 4.8, 2.2, 0.55)
-    moss = nb.mix(nb.mr(nb.noise(co, 6.0, 2.0), 0.30, 0.70), kit.hex_lin("#72754E"), kit.hex_lin("#8C8B61"))
-    moss = nb.mix(nb.mr(nb.noise(co, 3.6, 2.0), 0.56, 0.78, 0.0, 0.42), moss, kit.hex_lin("#94866E"))
-    nb.links.new(moss, bsdf.inputs["Base Color"])
-    kit.bsdf_set(bsdf, "Roughness", 0.95)
-    kit.bsdf_set(bsdf, ("Specular IOR Level", "Specular"), 0.15)
-    alpha_mod = nb.math("ADD", uv_x, nb.math("MULTIPLY", nb.math("SUBTRACT", n_soft, 0.5), 0.28))
-    alpha_ramp = nb.mr(alpha_mod, 0.10, 0.85, 0.0, 0.86, clamp=True, smooth=True)
-    outer_guard = nb.mr(uv_x, 0.02, 0.16, 0.0, 1.0, clamp=True, smooth=True)
-    nb.links.new(nb.math("MULTIPLY", alpha_ramp, outer_guard), bsdf.inputs["Alpha"])
-    mats["toe_skirt"] = m_sk
-
-    # 3. Alpha-feathered sandy-taupe alluvial fan apron for ramp foot
-    m_ap, nb, bsdf = kit.new_material(f"{prefix}_AlluvialApron")
-    co = nb.coord("Object")
-    uv_x, _, _ = nb.sep(nb.coord("UV"))
-    n_soft = nb.noise(co, 5.2, 2.2, 0.50)
-    sand = nb.mix(nb.mr(nb.noise(co, 5.8, 2.0), 0.32, 0.68), kit.hex_lin("#8F826D"), kit.hex_lin("#A79981"))
-    nb.links.new(sand, bsdf.inputs["Base Color"])
+    _, _, cz = nb.sep(co)
+    g1 = nb.mr(nb.noise(co, 8.2, 2.2, 0.50), 0.34, 0.66)
+    g2 = nb.mr(nb.noise(co, 18.0, 2.0, 0.50), 0.42, 0.72, 0.0, 0.24)
+    tr_col = nb.mix(g1, kit.hex_lin("#857661"), kit.hex_lin("#9B8C75"))
+    tr_col = nb.mix(g2, tr_col, kit.hex_lin("#A79880"))
+    rut_n = nb.mr(nb.noise(co, 10.0, 2.0), 0.35, 0.65, 0.0, 0.30)
+    tr_col = nb.mix(rut_n, tr_col, kit.hex_lin("#786A57"))
+    nb.links.new(tr_col, bsdf.inputs["Base Color"])
     kit.bsdf_set(bsdf, "Roughness", 0.94)
     kit.bsdf_set(bsdf, ("Specular IOR Level", "Specular"), 0.18)
-    a_mod = nb.math("ADD", uv_x, nb.math("MULTIPLY", nb.math("SUBTRACT", n_soft, 0.5), 0.24))
-    a_ramp = nb.mr(a_mod, 0.08, 0.84, 0.0, 0.90, clamp=True, smooth=True)
-    o_guard = nb.mr(uv_x, 0.02, 0.16, 0.0, 1.0, clamp=True, smooth=True)
-    nb.links.new(nb.math("MULTIPLY", a_ramp, o_guard), bsdf.inputs["Alpha"])
-    mats["alluvial"] = m_ap
+    mouth_alpha = nb.mr(cz, 0.0008, 0.009, 0.0, 1.0, clamp=True, smooth=True)
+    nb.links.new(mouth_alpha, bsdf.inputs["Alpha"])
+    nrm = nb.bump(nb.noise(co, 14.0, 2.0), 0.07, 0.005)
+    nb.links.new(nrm, bsdf.inputs["Normal"])
+    mats["trail_earth"] = m_tr
 
-    # 4. Crisp Sedimentary Strata Rock Ledges (warm limestone grey, horizontal layering)
+    # 3. Chiseled sedimentary cliff & rim curb stone (warm limestone grey, horizontal strata)
     m_rk, nb, bsdf = kit.new_material(f"{prefix}_StrataRock")
     co = nb.coord("Object")
-    strata = nb.noise(nb.vmath("MULTIPLY", co, (0.6, 0.6, 11.0)), 1.5, 2.0)
-    base = nb.mix(nb.mr(nb.noise(co, 2.6, 2.2), 0.30, 0.70), kit.hex_lin("#79736B"), kit.hex_lin("#938C81"))
-    base = nb.mix(nb.mr(strata, 0.45, 0.72, 0.0, 0.42), base, kit.hex_lin("#A49D90"))
-    edge = nb.mr(nb.geom("Pointiness"), 0.520, 0.605, 0.0, 0.34)
-    base = nb.mix(edge, base, kit.hex_lin("#C4BCB0"), "SCREEN")
-    ao = nb.ao(0.14, samples=10)
-    base = nb.mix(nb.mr(ao, 0.0, 1.0, 0.40, 0.0), base, kit.hex_lin("#38342F"))
+    strata = nb.noise(nb.vmath("MULTIPLY", co, (0.7, 0.7, 12.0)), 1.5, 2.0)
+    base = nb.mix(nb.mr(nb.noise(co, 2.8, 2.2), 0.30, 0.70), kit.hex_lin("#7D766D"), kit.hex_lin("#968E81"))
+    base = nb.mix(nb.mr(strata, 0.44, 0.72, 0.0, 0.42), base, kit.hex_lin("#A69E90"))
+    edge = nb.mr(nb.geom("Pointiness"), 0.515, 0.595, 0.0, 0.36)
+    base = nb.mix(edge, base, kit.hex_lin("#CAC2B4"), "SCREEN")
+    ao = nb.ao(0.13, samples=10)
+    base = nb.mix(nb.mr(ao, 0.0, 1.0, 0.46, 0.0), base, kit.hex_lin("#2B2723"))
     nb.links.new(base, bsdf.inputs["Base Color"])
-    kit.bsdf_set(bsdf, "Roughness", 0.86)
-    kit.bsdf_set(bsdf, ("Specular IOR Level", "Specular"), 0.26)
-    nrm = nb.bump(strata, 0.16, 0.010)
-    nrm = nb.bump(nb.noise(co, 10.0, 2.0), 0.07, 0.006, normal=nrm)
+    kit.bsdf_set(bsdf, "Roughness", 0.85)
+    kit.bsdf_set(bsdf, ("Specular IOR Level", "Specular"), 0.25)
+    nrm = nb.bump(strata, 0.16, 0.009)
+    nrm = nb.bump(nb.noise(co, 11.0, 2.0), 0.07, 0.005, normal=nrm)
     nb.links.new(nrm, bsdf.inputs["Normal"])
     mats["strata_rock"] = m_rk
 
-    # 5. Muted Olive-Ochre Dry Grass Tufts
+    # 4. Recessed dark bedding/mortar backing core inside cliff crevices
+    m_cr, nb, bsdf = kit.new_material(f"{prefix}_CreviceCore")
+    co = nb.coord("Object")
+    cr_col = nb.mix(nb.mr(nb.noise(co, 6.0, 2.0), 0.3, 0.7), kit.hex_lin("#302C27"), kit.hex_lin("#3C3731"))
+    nb.links.new(cr_col, bsdf.inputs["Base Color"])
+    kit.bsdf_set(bsdf, "Roughness", 0.96)
+    kit.bsdf_set(bsdf, ("Specular IOR Level", "Specular"), 0.12)
+    mats["crevice_core"] = m_cr
+
+    # 5. Muted olive-ochre miniature grass tufts
     m_gr, nb, bsdf = kit.new_material(f"{prefix}_DryGrass")
     co = nb.coord("Object")
-    col = nb.mix(nb.mr(nb.noise(co, 8.0, 2.0), 0.25, 0.75), kit.hex_lin("#585D3E"), kit.hex_lin("#767B52"))
+    col = nb.mix(nb.mr(nb.noise(co, 8.0, 2.0), 0.25, 0.75), kit.hex_lin("#5C6141"), kit.hex_lin("#797D54"))
     nb.links.new(col, bsdf.inputs["Base Color"])
     kit.bsdf_set(bsdf, "Roughness", 0.92)
     mats["grass"] = m_gr
@@ -136,165 +120,275 @@ def _shadow_plane(cx=0.0, cy=0.0, sx=1.0, sy=1.0):
     return pl
 
 
-def _plateau_t(x, y, conn_mask):
-    """Normalized radial distance across the hill rim: 0 on flat top -> 1 at earth foot."""
-    t_n = 0.0 if (conn_mask & 1) else max(0.0, (y - (0.5 - RIM_IN)) / SLOPE_SPAN)
-    t_e = 0.0 if (conn_mask & 2) else max(0.0, (x - (0.5 - RIM_IN)) / SLOPE_SPAN)
-    t_s = 0.0 if (conn_mask & 4) else max(0.0, ((-0.5 + RIM_IN) - y) / SLOPE_SPAN)
-    t_w = 0.0 if (conn_mask & 8) else max(0.0, ((-0.5 + RIM_IN) - x) / SLOPE_SPAN)
-    return math.hypot(max(t_e, t_w), max(t_n, t_s))
+def _chiseled_stone_block(
+    name,
+    length_t,
+    depth_r,
+    height_z,
+    seed,
+    mat,
+    clamp_t0=False,
+    clamp_t1=False,
+    top_inner_bevel=False,
+):
+    """Builds a sculpted sedimentary masonry/cliff block in local (t, r, z) coordinates:
+    t in [-length_t/2, +length_t/2], r in [-depth_r/2, +depth_r/2] (+r outward), z in [0, height_z].
+    """
+    rng = random.Random(seed)
+    nt, nr, nz = 4, 2, 2
+    ht, hr = length_t * 0.5, depth_r * 0.5
 
-
-def _seam_damp(x, y, conn_mask):
-    """Damps micro-erosion smoothly to 0 near every connected edge +-0.5 so neighbors weld cleanly."""
-    d = 1.0
-    if conn_mask & 1:
-        d *= max(0.0, min(1.0, (0.44 - y) / 0.14))
-    if conn_mask & 2:
-        d *= max(0.0, min(1.0, (0.44 - x) / 0.14))
-    if conn_mask & 4:
-        d *= max(0.0, min(1.0, (y + 0.44) / 0.14))
-    if conn_mask & 8:
-        d *= max(0.0, min(1.0, (x + 0.44) / 0.14))
-    return d
-
-
-def _build_plateau_hill_mesh(conn_mask, mats):
-    """Full smooth hill grid (zero dropped sawtooth quads!) + feathered olive-grass toe skirt."""
-    x_min = -0.5 - (CONN_PAD if (conn_mask & 8) else SKIRT_OUT)
-    x_max = 0.5 + (CONN_PAD if (conn_mask & 2) else SKIRT_OUT)
-    y_min = -0.5 - (CONN_PAD if (conn_mask & 4) else SKIRT_OUT)
-    y_max = 0.5 + (CONN_PAD if (conn_mask & 1) else SKIRT_OUT)
-
-    nx, ny = 42, 42
     bm = bmesh.new()
-    grid_v = []
+    verts = [[[None] * (nt + 1) for _ in range(nr + 1)] for _ in range(nz + 1)]
+    lean0 = 0.0 if clamp_t0 else rng.uniform(-0.008, 0.008)
+    lean1 = 0.0 if clamp_t1 else rng.uniform(-0.008, 0.008)
 
-    for iy in range(ny + 1):
-        y = y_min + (y_max - y_min) * (iy / ny)
-        row_v = []
-        for ix in range(nx + 1):
-            x = x_min + (x_max - x_min) * (ix / nx)
-            t = min(1.0, _plateau_t(x, y, conn_mask))
-            s = 1.0 - (3.0 * t * t - 2.0 * t * t * t)
-            z = Z_TOP * s
-            if 0.12 < t < 0.90:
-                sd = _seam_damp(x, y, conn_mask)
-                rill = 0.007 * math.sin(x * 10.5 + y * 6.8) * math.cos(x * 5.9 - y * 10.2) * math.sin(math.pi * t)
-                z = max(0.0, z + rill * sd)
-            row_v.append(bm.verts.new((x, y, z)))
-        grid_v.append(row_v)
+    for iz in range(nz + 1):
+        fz = iz / nz
+        for ir in range(nr + 1):
+            fr = ir / nr
+            for it in range(nt + 1):
+                ft = it / nt
+                t = -ht + length_t * ft
+                r = -hr + depth_r * fr
+                z = height_z * fz
 
-    for iy in range(ny):
-        for ix in range(nx):
-            bm.faces.new((grid_v[iy][ix], grid_v[iy][ix + 1], grid_v[iy + 1][ix + 1], grid_v[iy + 1][ix]))
+                # Crisp top-outer chamfer so every stone course catches top/side value separation
+                if iz == nz and ir == nr:
+                    z -= 0.14 * height_z
+                    r -= 0.10 * depth_r
+                elif top_inner_bevel and iz == nz and ir == 0:
+                    z -= 0.09 * height_z
+                    r -= 0.05 * depth_r
+
+                # Deterministic slight joint lean only on non-clamped ends
+                if it == 0:
+                    t += lean0 * (fz - 0.5)
+                elif it == nt:
+                    t += lean1 * (fz - 0.5)
+                elif ir == nr:
+                    r += rng.uniform(-0.005, 0.005)
+                    if iz == nz:
+                        z += rng.uniform(-0.003, 0.003)
+
+                verts[iz][ir][it] = bm.verts.new((t, r, z))
+
+    for iz in range(nz):
+        for ir in range(nr):
+            for it in range(nt):
+                if iz == 0:
+                    bm.faces.new((verts[0][ir][it], verts[0][ir + 1][it], verts[0][ir + 1][it + 1], verts[0][ir][it + 1]))
+                if iz == nz - 1:
+                    bm.faces.new((verts[nz][ir][it], verts[nz][ir][it + 1], verts[nz][ir + 1][it + 1], verts[nz][ir + 1][it]))
+                if ir == 0:
+                    bm.faces.new((verts[iz][0][it], verts[iz][0][it + 1], verts[iz + 1][0][it + 1], verts[iz + 1][0][it]))
+                if ir == nr - 1:
+                    bm.faces.new((verts[iz][nr][it], verts[iz + 1][nr][it], verts[iz + 1][nr][it + 1], verts[iz][nr][it + 1]))
+                if it == 0:
+                    bm.faces.new((verts[iz][ir][0], verts[iz + 1][ir][0], verts[iz + 1][ir + 1][0], verts[iz][ir + 1][0]))
+                if it == nt - 1:
+                    bm.faces.new((verts[iz][ir][nt], verts[iz][ir + 1][nt], verts[iz + 1][ir + 1][nt], verts[iz + 1][ir][nt]))
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    hill_obj = kit.mesh_obj("HillEarth", bm, mats["earth"], smooth=True)
-
-    # Wide feathered olive-grass toe skirt around exposed perimeter
-    if conn_mask != 15:
-        sx0 = -0.5 if (conn_mask & 8) else (-0.5 - SKIRT_OUT - 0.12)
-        sx1 = 0.5 if (conn_mask & 2) else (0.5 + SKIRT_OUT + 0.12)
-        sy0 = -0.5 if (conn_mask & 4) else (-0.5 - SKIRT_OUT - 0.12)
-        sy1 = 0.5 if (conn_mask & 1) else (0.5 + SKIRT_OUT + 0.12)
-
-        bm_sk = bmesh.new()
-        uv_layer = bm_sk.loops.layers.uv.new("UVMap")
-        sk_v, sk_uv = [], []
-        snx, sny = 42, 42
-        for iy in range(sny + 1):
-            y = sy0 + (sy1 - sy0) * (iy / sny)
-            rv, ru = [], []
-            for ix in range(snx + 1):
-                x = sx0 + (sx1 - sx0) * (ix / snx)
-                t = _plateau_t(x, y, conn_mask)
-                # Map t in [0.76 .. 1.38] -> UV.x in [1.0 .. 0.0]
-                u = max(0.0, min(1.0, (1.38 - t) / 0.62))
-                rv.append(bm_sk.verts.new((x, y, 0.002)))
-                ru.append((t, u))
-            sk_v.append(rv)
-            sk_uv.append(ru)
-
-        for iy in range(sny):
-            for ix in range(snx):
-                f = bm_sk.faces.new((sk_v[iy][ix], sk_v[iy][ix + 1], sk_v[iy + 1][ix + 1], sk_v[iy + 1][ix]))
-                us = (sk_uv[iy][ix][1], sk_uv[iy][ix + 1][1], sk_uv[iy + 1][ix + 1][1], sk_uv[iy + 1][ix][1])
-                for loop, u_val in zip(f.loops, us):
-                    loop[uv_layer].uv = (u_val, 0.5)
-
-        bmesh.ops.recalc_face_normals(bm_sk, faces=bm_sk.faces[:])
-        kit.mesh_obj("HillToeSkirt", bm_sk, mats["toe_skirt"], smooth=True)
-
-    return hill_obj
-
-
-def _faceted_slab(name, size_xyz, seed, mat):
-    """Convex planar-clipped stratified sedimentary boulder slab (zero boxiness, zero self-intersection)."""
-    l_t, d_t, h_t = size_xyz
-    rng = random.Random(seed)
-    bm = bmesh.new()
-    try:
-        bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
-    except TypeError:
-        bmesh.ops.create_icosphere(bm, subdivisions=3, diameter=1.0)
-    planes = [
-        (Vector((0.0, 0.0, 1.0)), rng.uniform(0.54, 0.64)),
-        (Vector((0.0, 0.0, -1.0)), rng.uniform(0.58, 0.68)),
-        (Vector((0.0, -1.0, 0.28)).normalized(), rng.uniform(0.64, 0.74)),
-        (Vector((0.0, 1.0, 0.22)).normalized(), rng.uniform(0.68, 0.78)),
-        (Vector((1.0, -0.35, 0.25)).normalized(), rng.uniform(0.64, 0.76)),
-        (Vector((-1.0, -0.30, 0.25)).normalized(), rng.uniform(0.64, 0.76)),
-    ]
-    for _ in range(5):
-        th = rng.uniform(0.0, math.tau)
-        ph = rng.uniform(-0.20, 0.55)
-        n = Vector((math.cos(th) * math.cos(ph), math.sin(th) * math.cos(ph), math.sin(ph))).normalized()
-        planes.append((n, rng.uniform(0.66, 0.80)))
-    for v in bm.verts:
-        p = v.co.copy()
-        for n, d in planes:
-            dd = p.dot(n) - d
-            if dd > 0.0:
-                p -= n * dd
-        v.co = Vector((p.x * l_t * 0.56, p.y * d_t * 0.56, p.z * h_t * 0.72))
+    if bm.edges:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.0045, segments=1, affect="EDGES", clamp_overlap=True)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     return kit.mesh_obj(name, bm, mat, smooth=False)
 
 
-def add_strata_outcrop(name, center_xy, z_base, yaw_rad, length, depth, height, tiers, rng, mat):
-    """Builds bold stepped horizontal sedimentary strata rock ledges protruding cleanly from slopes."""
-    cx, cy = center_xy
-    out_objs = []
-    cur_z = z_base
-    tier_h = height / max(1, tiers)
-    for ti in range(tiers):
-        frac = 1.0 - ti * 0.16
-        l_t = length * frac * rng.uniform(0.92, 1.08)
-        d_t = depth * frac * rng.uniform(0.90, 1.08)
-        h_t = tier_h * rng.uniform(0.92, 1.12)
+def _edge_local_to_world_pos(edge_name, t, r):
+    """Maps orthogonal edge coordinates (t in [-0.5..+0.5], r outward > 0) -> Blender (x, y) strictly."""
+    if edge_name == "S":
+        return (t, -r)   # t: W(-0.5) -> E(+0.5), +r -> -Y
+    if edge_name == "E":
+        return (r, t)    # t: S(-0.5) -> N(+0.5), +r -> +X
+    if edge_name == "N":
+        return (t, r)    # t: W(-0.5) -> E(+0.5), +r -> +Y
+    return (-r, t)       # W: t: S(-0.5) -> N(+0.5), +r -> -X
 
-        inward = ti * depth * 0.18
-        slab_loc = (
-            cx - math.sin(yaw_rad) * inward + rng.uniform(-0.02, 0.02),
-            cy + math.cos(yaw_rad) * inward + rng.uniform(-0.02, 0.02),
-            cur_z + h_t * 0.42,
+
+def _build_plateau_core(conn_mask, mats):
+    """Builds exact tabletop soil plane + recessed dark bedding-plane crevice core behind stone cliffs."""
+    x_min = -0.5 - CONN_PAD if (conn_mask & 8) else -0.436
+    x_max = 0.5 + CONN_PAD if (conn_mask & 2) else 0.436
+    y_min = -0.5 - CONN_PAD if (conn_mask & 4) else -0.436
+    y_max = 0.5 + CONN_PAD if (conn_mask & 1) else 0.436
+
+    c_ch = 0.135
+    poly_top = []
+    # Trace exposed perimeter CCW starting from SW
+    if not (conn_mask & 4) and not (conn_mask & 8):
+        poly_top += [(x_min, y_min + c_ch), (x_min + c_ch, y_min)]
+    else:
+        poly_top.append((x_min, y_min))
+
+    if not (conn_mask & 4) and not (conn_mask & 2):
+        poly_top += [(x_max - c_ch, y_min), (x_max, y_min + c_ch)]
+    else:
+        poly_top.append((x_max, y_min))
+
+    if not (conn_mask & 1) and not (conn_mask & 2):
+        poly_top += [(x_max, y_max - c_ch), (x_max - c_ch, y_max)]
+    else:
+        poly_top.append((x_max, y_max))
+
+    if not (conn_mask & 1) and not (conn_mask & 8):
+        poly_top += [(x_min + c_ch, y_max), (x_min, y_max - c_ch)]
+    else:
+        poly_top.append((x_min, y_max))
+
+    bm = bmesh.new()
+    top_vs = [bm.verts.new((px, py, Z_TOP)) for px, py in poly_top]
+    bot_vs = [bm.verts.new((px, py, 0.000)) for px, py in poly_top]
+    f_top = bm.faces.new(top_vs)
+    f_top.material_index = 0
+    bm.faces.new(list(reversed(bot_vs))).material_index = 1
+
+    n_pts = len(poly_top)
+    for i in range(n_pts):
+        j = (i + 1) % n_pts
+        x0, y0 = poly_top[i]
+        x1, y1 = poly_top[j]
+        # Skip cap face on tile-connected exterior boundary edges
+        on_conn_w = (conn_mask & 8) and abs(x0 - x_min) < 1e-4 and abs(x1 - x_min) < 1e-4
+        on_conn_e = (conn_mask & 2) and abs(x0 - x_max) < 1e-4 and abs(x1 - x_max) < 1e-4
+        on_conn_s = (conn_mask & 4) and abs(y0 - y_min) < 1e-4 and abs(y1 - y_min) < 1e-4
+        on_conn_n = (conn_mask & 1) and abs(y0 - y_max) < 1e-4 and abs(y1 - y_max) < 1e-4
+        if on_conn_w or on_conn_e or on_conn_s or on_conn_n:
+            continue
+        f_side = bm.faces.new((bot_vs[i], bot_vs[j], top_vs[j], top_vs[i]))
+        f_side.material_index = 1
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    core_obj = kit.mesh_obj("PlateauCore", bm, mats["earth"], smooth=False)
+    core_obj.data.materials.append(mats["crevice_core"])
+    return core_obj
+
+
+def _place_edge_courses(edge_name, start_conn, end_conn, conn_mask, mats):
+    """Places 3 deterministic horizontal running-bond stone courses along one exposed orthogonal edge."""
+    t0 = -0.506 if start_conn else -0.322
+    t1 = 0.506 if end_conn else 0.322
+    span = t1 - t0
+    if span <= 0.05:
+        return
+
+    edge_idx = {"S": 0, "E": 1, "N": 2, "W": 3}[edge_name]
+    joint = 0.011
+    for ci, (z0, z1, r_in, r_out, n_blk_base, top_bevel) in enumerate(COURSE_SPECS):
+        n_blk = n_blk_base if (not start_conn and not end_conn) else (n_blk_base + 1)
+        if ci == 1:
+            weights = [0.72] + [1.0] * max(1, n_blk - 2) + [0.72]
+        elif ci == 0:
+            weights = [1.08 if k % 2 == 0 else 0.92 for k in range(n_blk)]
+        else:
+            weights = [0.95 if k % 2 == 0 else 1.05 for k in range(n_blk)]
+        w_sum = sum(weights)
+        usable = span - joint * (n_blk - 1)
+        r_mid = (r_in + r_out) * 0.5
+        depth_r = r_out - r_in
+        height_z = z1 - z0
+
+        t_cur = t0
+        for bi, w in enumerate(weights):
+            len_t = usable * (w / w_sum)
+            t_mid = t_cur + len_t * 0.5
+            is_first = (bi == 0)
+            is_last = (bi == n_blk - 1)
+            clamp_0 = bool(is_first and start_conn)
+            clamp_1 = bool(is_last and end_conn)
+            seed = 6100 + edge_idx * 97 + ci * 31 + bi * 13 + (conn_mask * 3 if (clamp_0 or clamp_1) else 0)
+            blk = _chiseled_stone_block(
+                f"Cliff_{edge_name}_C{ci}_B{bi}",
+                len_t,
+                depth_r,
+                height_z,
+                seed,
+                mats["strata_rock"],
+                clamp_t0=clamp_0,
+                clamp_t1=clamp_1,
+                top_inner_bevel=top_bevel,
+            )
+            me = blk.data
+            for vert in me.vertices:
+                t_c, r_c, z_c = vert.co.x, vert.co.y, vert.co.z
+                wx, wy = _edge_local_to_world_pos(edge_name, t_mid + t_c, r_mid + r_c)
+                vert.co = Vector((wx, wy, z0 + z_c))
+            b_bm = bmesh.new()
+            b_bm.from_mesh(me)
+            bmesh.ops.recalc_face_normals(b_bm, faces=b_bm.faces[:])
+            b_bm.to_mesh(me)
+            b_bm.free()
+            me.update()
+            t_cur += len_t + joint
+
+
+def _place_convex_corner_quoin(tag, sx, sy, rng, mats):
+    """Places 3-course sculpted polygonal stone quoin turning smoothly around an exposed corner
+    strictly within |x|, |y| <= 0.495 with zero core poke-through.
+    """
+    corner_yaw = math.atan2(-sx, sy)  # local +Y (+r) rotated by yaw points outward along (sx, sy)
+
+    # Tier 0: Diagonal wrap-around corner stone + orthogonal edge joiners bridging cleanly to +-0.322
+    blk0_diag = _chiseled_stone_block(
+        f"Quoin0D_{tag}",
+        0.185,
+        0.095,
+        0.091,
+        rng.randrange(100000),
+        mats["strata_rock"],
+    )
+    blk0_diag.location = (sx * 0.398, sy * 0.398, 0.000)
+    blk0_diag.rotation_euler = (0.0, 0.0, corner_yaw)
+
+    for ki, (cx, cy, rot_z) in enumerate((
+        (sx * 0.352, sy * 0.453, math.atan2(0.0, sy)),   # orthogonal face along sy
+        (sx * 0.453, sy * 0.352, math.atan2(-sx, 0.0)),  # orthogonal face along sx
+    )):
+        blk0_s = _chiseled_stone_block(
+            f"Quoin0S_{tag}_{ki}",
+            0.130,
+            0.080,
+            0.090,
+            rng.randrange(100000),
+            mats["strata_rock"],
         )
-        obj = _faceted_slab(f"{name}_T{ti}", (l_t, d_t, h_t), rng.randrange(100000), mat)
-        obj.location = slab_loc
-        obj.rotation_euler = (rng.uniform(-0.04, 0.04), rng.uniform(-0.05, 0.05), yaw_rad + rng.uniform(-0.12, 0.12))
-        out_objs.append(obj)
-        cur_z += h_t * 0.72
-    return out_objs
+        blk0_s.location = (cx, cy, 0.000)
+        blk0_s.rotation_euler = (0.0, 0.0, rot_z)
+
+    # Tier 1: Single bold diagonal corner quoin bridging across Tier 0 joint (stepped inward)
+    blk1 = _chiseled_stone_block(
+        f"Quoin1_{tag}",
+        0.220,
+        0.095,
+        0.089,
+        rng.randrange(100000),
+        mats["strata_rock"],
+    )
+    blk1.location = (sx * 0.386, sy * 0.386, 0.086)
+    blk1.rotation_euler = (0.0, 0.0, corner_yaw)
+
+    # Tier 2: Flat corner rim curb capstone bridging cleanly over core chamfer
+    blk2 = _chiseled_stone_block(
+        f"Quoin2_{tag}",
+        0.250,
+        0.095,
+        (Z_TOP + 0.013) - 0.169,
+        rng.randrange(100000),
+        mats["strata_rock"],
+        top_inner_bevel=True,
+    )
+    blk2.location = (sx * 0.368, sy * 0.368, 0.169)
+    blk2.rotation_euler = (0.0, 0.0, corner_yaw)
 
 
 def _scatter_hill_details(rock_pts, tuft_pts, tag, rng, mats):
     if rock_pts:
         pebs = kit.pebble_meshes(mats["strata_rock"], 4, rng.randrange(10000))
-        kit.scatter_instances(pebs, rock_pts, f"Scree_{tag}", rng, (0.022, 0.048), 0.35, 0.60)
+        kit.scatter_instances(pebs, rock_pts, f"Scree_{tag}", rng, (0.018, 0.036), 0.35, 0.55)
     if tuft_pts:
         tufts = kit.grass_tuft_meshes(mats["grass"], 3, rng.randrange(10000))
-        kit.scatter_instances(tufts, tuft_pts, f"Tuft_{tag}", rng, (0.042, 0.072), 0.10, 0.85)
+        kit.scatter_instances(tufts, tuft_pts, f"Tuft_{tag}", rng, (0.034, 0.056), 0.10, 0.85)
 
 
 def render_plateau_concept(key, conn_mask, variant, setup_sprite_scene, out_dir, asset_rel):
@@ -302,63 +396,55 @@ def render_plateau_concept(key, conn_mask, variant, setup_sprite_scene, out_dir,
     setup_sprite_scene(log_w, log_h, origin_y, samples=96)
     mats = build_hill_materials("H")
 
-    _build_plateau_hill_mesh(conn_mask, mats)
+    _build_plateau_core(conn_mask, mats)
     rng = random.Random(3100 + conn_mask * 41 + variant * 97)
 
-    scree_pts = []
+    # Exposed orthogonal edge stone courses (start=-0.5 end, end=+0.5 end)
+    edge_defs = (
+        ("S", bool(conn_mask & 8), bool(conn_mask & 2), bool(conn_mask & 4)),
+        ("E", bool(conn_mask & 4), bool(conn_mask & 1), bool(conn_mask & 2)),
+        ("N", bool(conn_mask & 8), bool(conn_mask & 2), bool(conn_mask & 1)),
+        ("W", bool(conn_mask & 4), bool(conn_mask & 1), bool(conn_mask & 8)),
+    )
+    rock_pts = []
     tuft_pts = []
 
-    # 1. Prominent corner strata ledges seated outside rounded earth shoulder (zero bowtie pinch)
-    if not (conn_mask & 4) and not (conn_mask & 2):  # SE front-center hero corner
-        add_strata_outcrop("Rock_SE_A", (0.54, -0.44), 0.008, math.radians(62.0), 0.34, 0.22, Z_TOP * 0.78, 2, rng, mats["strata_rock"])
-        add_strata_outcrop("Rock_SE_B", (0.44, -0.54), 0.008, math.radians(24.0), 0.34, 0.22, Z_TOP * 0.72, 2, rng, mats["strata_rock"])
-        scree_pts += [(0.54 + rng.uniform(-0.20, 0.20), -0.60 + rng.uniform(-0.10, 0.10), 0.0) for _ in range(6)]
-        tuft_pts += [(0.62 + rng.uniform(-0.12, 0.12), -0.60 + rng.uniform(-0.12, 0.12), 0.0) for _ in range(4)]
-    if not (conn_mask & 4) and not (conn_mask & 8):  # SW front-left corner
-        add_strata_outcrop("Rock_SW", (-0.52, -0.52), 0.008, math.radians(-45.0), 0.40, 0.24, Z_TOP * 0.76, 2, rng, mats["strata_rock"])
-        scree_pts += [(-0.56 + rng.uniform(-0.14, 0.14), -0.58 + rng.uniform(-0.10, 0.10), 0.0) for _ in range(5)]
-        tuft_pts += [(-0.62 + rng.uniform(-0.10, 0.10), -0.58 + rng.uniform(-0.10, 0.10), 0.0) for _ in range(3)]
-    if not (conn_mask & 1) and not (conn_mask & 2):  # NE back-right corner
-        add_strata_outcrop("Rock_NE", (0.52, 0.52), 0.008, math.radians(-45.0), 0.36, 0.22, Z_TOP * 0.70, 2, rng, mats["strata_rock"])
-        scree_pts += [(0.58 + rng.uniform(-0.10, 0.10), 0.54 + rng.uniform(-0.10, 0.10), 0.0) for _ in range(3)]
-        tuft_pts += [(0.64 + rng.uniform(-0.10, 0.10), 0.58 + rng.uniform(-0.10, 0.10), 0.0) for _ in range(2)]
-    if not (conn_mask & 1) and not (conn_mask & 8):  # NW back corner
-        add_strata_outcrop("Rock_NW", (-0.52, 0.52), 0.010, math.radians(45.0), 0.34, 0.19, Z_TOP * 0.64, 1, rng, mats["strata_rock"])
+    for e_name, start_c, end_c, is_conn in edge_defs:
+        if not is_conn:
+            _place_edge_courses(e_name, start_c, end_c, conn_mask, mats)
+            for t_off in (-0.18, 0.17):
+                wx, wy = _edge_local_to_world_pos(e_name, t_off + rng.uniform(-0.04, 0.04), rng.uniform(0.352, 0.370))
+                tuft_pts.append((wx, wy, Z_TOP))
+            rx, ry = _edge_local_to_world_pos(e_name, rng.uniform(-0.16, 0.16), rng.uniform(0.352, 0.368))
+            rock_pts.append((rx, ry, Z_TOP + 0.002))
 
-    # 2. Straight/T flank rock outcrops placed proudly on the slope (never crossing connected seams)
-    if not (conn_mask & 4) and ((conn_mask & 2) or (conn_mask & 8)):  # Exposed South slope
-        sx_off = -0.10 if (conn_mask & 2) and not (conn_mask & 8) else (0.10 if (conn_mask & 8) and not (conn_mask & 2) else 0.04)
-        add_strata_outcrop("Rock_S_Mid", (sx_off, -0.56), 0.006, 0.0, 0.48, 0.24, Z_TOP * 0.74, 2, rng, mats["strata_rock"])
-        scree_pts += [(sx_off + rng.uniform(-0.26, 0.26), -0.62 + rng.uniform(-0.08, 0.08), 0.0) for _ in range(5)]
-        tuft_pts += [(rng.uniform(-0.34, 0.34), -0.70 + rng.uniform(-0.05, 0.05), 0.0) for _ in range(4)]
-    if not (conn_mask & 2) and ((conn_mask & 1) or (conn_mask & 4)):  # Exposed East slope
-        ey_off = -0.10 if (conn_mask & 1) and not (conn_mask & 4) else (0.10 if (conn_mask & 4) and not (conn_mask & 1) else -0.04)
-        add_strata_outcrop("Rock_E_Mid", (0.56, ey_off), 0.006, math.pi * 0.5, 0.44, 0.24, Z_TOP * 0.72, 2, rng, mats["strata_rock"])
-        scree_pts += [(0.62 + rng.uniform(-0.08, 0.08), ey_off + rng.uniform(-0.24, 0.24), 0.0) for _ in range(5)]
-        tuft_pts += [(0.70 + rng.uniform(-0.05, 0.05), rng.uniform(-0.32, 0.32), 0.0) for _ in range(4)]
-    if not (conn_mask & 1) and ((conn_mask & 2) or (conn_mask & 8)):  # Exposed North rim
-        nx_off = 0.0 if (conn_mask & 10) else (-0.10 if (conn_mask & 2) else 0.10)
-        add_strata_outcrop("Rock_N_Rim", (nx_off, 0.56), 0.008, math.pi, 0.38, 0.18, Z_TOP * 0.62, 1, rng, mats["strata_rock"])
-        tuft_pts += [(rng.uniform(-0.30, 0.30), 0.68 + rng.uniform(-0.04, 0.04), 0.0) for _ in range(3)]
-    if not (conn_mask & 8) and ((conn_mask & 1) or (conn_mask & 4)):  # Exposed West slope
-        wy_off = 0.0 if (conn_mask & 5) else (-0.10 if (conn_mask & 1) else 0.10)
-        add_strata_outcrop("Rock_W_Rim", (-0.56, wy_off), 0.008, -math.pi * 0.5, 0.40, 0.20, Z_TOP * 0.68, 2, rng, mats["strata_rock"])
-        scree_pts += [(-0.62 + rng.uniform(-0.08, 0.08), wy_off + rng.uniform(-0.20, 0.20), 0.0) for _ in range(4)]
-        tuft_pts += [(-0.70 + rng.uniform(-0.04, 0.04), rng.uniform(-0.30, 0.30), 0.0) for _ in range(3)]
+    # 2. Convex corner 3-tier quoins (only where BOTH adjacent edges are exposed)
+    corners = (
+        ("SE", 1.0, -1.0, not (conn_mask & 4) and not (conn_mask & 2)),
+        ("SW", -1.0, -1.0, not (conn_mask & 4) and not (conn_mask & 8)),
+        ("NE", 1.0, 1.0, not (conn_mask & 1) and not (conn_mask & 2)),
+        ("NW", -1.0, 1.0, not (conn_mask & 1) and not (conn_mask & 8)),
+    )
+    for c_tag, sx, sy, is_convex in corners:
+        if is_convex:
+            _place_convex_corner_quoin(c_tag, sx, sy, rng, mats)
+            tuft_pts.append((sx * rng.uniform(0.30, 0.34), sy * rng.uniform(0.30, 0.34), Z_TOP))
+            # Tightly tucked base toe chip inside 1x1 footprint (<= 0.486)
+            rock_pts.append((sx * rng.uniform(0.455, 0.478), sy * rng.uniform(0.455, 0.478), 0.002))
 
     if conn_mask == 15 and variant > 0:
-        scree_pts += [(rng.uniform(-0.22, 0.22), rng.uniform(-0.22, 0.22), Z_TOP) for _ in range(2)]
-        tuft_pts += [(rng.uniform(-0.20, 0.20), rng.uniform(-0.20, 0.20), Z_TOP) for _ in range(1)]
+        rock_pts += [(rng.uniform(-0.22, 0.22), rng.uniform(-0.22, 0.22), Z_TOP + 0.002) for _ in range(2)]
+        tuft_pts.append((rng.uniform(-0.20, 0.20), rng.uniform(-0.20, 0.20), Z_TOP))
 
-    _scatter_hill_details(scree_pts, tuft_pts, key, rng, mats)
+    _scatter_hill_details(rock_pts, tuft_pts, key, rng, mats)
 
-    # Shadow catchers strictly outside sun-away edges (+X/+Y >= 0.74) so interior never gets black under-shadow
+    # Tight sun-away contact shadow catchers strictly on exposed +X / +Y exterior sides
     if not (conn_mask & 2):
-        _shadow_plane(0.92, 0.0, 0.36, 0.90)
+        _shadow_plane(0.62, 0.0, 0.24, 0.94)
     if not (conn_mask & 1):
-        _shadow_plane(0.0, 0.90, 0.90, 0.34)
+        _shadow_plane(0.0, 0.62, 0.94, 0.24)
     if not (conn_mask & 2) and not (conn_mask & 1):
-        _shadow_plane(0.92, 0.90, 0.36, 0.34)
+        _shadow_plane(0.62, 0.62, 0.24, 0.24)
 
     out_path = os.path.join(out_dir, f"{key}.webp")
     bpy.context.scene.render.filepath = out_path
@@ -367,7 +453,7 @@ def render_plateau_concept(key, conn_mask, variant, setup_sprite_scene, out_dir,
 
 
 def _ramp_local_to_world(u, v, z, dx, dy):
-    """Maps ramp coordinates u=[0(foot)..1(uphill edge)], v=[-0.755..+0.755] to Blender XY."""
+    """Maps ramp coordinates u=[0(foot)..1(uphill edge)], v=[-0.495..+0.495] to Blender XY."""
     if dx == 1:
         return (-0.5 + u, v, z)
     if dx == -1:
@@ -377,27 +463,135 @@ def _ramp_local_to_world(u, v, z, dx, dy):
     return (v, -0.5 + u, z)
 
 
-def _ramp_uv_z(u, v):
-    uc = max(0.0, min(1.0, u))
-    h_long = 0.32 * uc + 0.68 * (3.0 * uc * uc - 2.0 * uc * uc * uc)
-    half_flat = 0.25 + ((0.5 - RIM_IN) - 0.25) * uc
-    bank_w = 0.16 + (SLOPE_SPAN - 0.16) * uc
-    tc_v = min(1.0, max(0.0, (abs(v) - half_flat) / bank_w))
-    s_v = 1.0 - (3.0 * tc_v * tc_v - 2.0 * tc_v * tc_v * tc_v)
-    foot_s = 1.0 if u >= 0.0 else max(0.0, 1.0 + u / 0.14)
-    z = Z_TOP * h_long * s_v * foot_s
-    if 0.04 < uc < 0.96 and abs(v) < 0.26:
-        dish = 0.009 * math.sin(math.pi * uc) * math.cos((v / 0.26) * math.pi * 0.5)
+def _ramp_trail_z(u, v):
+    uc = max(0.0, min(1.0, (u - 0.01) / 0.99))
+    h_long = 0.28 * uc + 0.72 * (3.0 * uc * uc - 2.0 * uc * uc * uc)
+    z = Z_TOP * h_long
+    if 0.05 < uc < 0.95 and abs(v) < 0.26:
+        dish = 0.007 * math.sin(math.pi * uc) * math.cos((v / 0.26) * math.pi * 0.5)
         z = max(0.0, z - dish)
     return z
 
 
+def _ramp_uv_z(u, v):
+    """Height query across trail and stone cheek walls (used by wire fence/sandbag placement)."""
+    zt = _ramp_trail_z(u, min(0.28, max(-0.28, v)))
+    if abs(v) <= 0.305:
+        return zt
+    uc = max(0.0, min(1.0, (u - 0.05) / 0.80))
+    cheek_z = Z_TOP * (0.08 + 0.92 * uc)
+    return max(zt, cheek_z)
+
+
+def _ramp_local_basis(u, dx, dy):
+    """Returns right-handed slope basis euler so X aligns along v (across ramp) and Y aligns uphill +u."""
+    du = 0.02
+    dz = (_ramp_trail_z(u + du, 0.0) - _ramp_trail_z(u - du, 0.0)) / (2.0 * du)
+    p0 = Vector(_ramp_local_to_world(u, 0.0, 0.0, dx, dy))
+    pu = Vector(_ramp_local_to_world(u + 1.0, 0.0, 0.0, dx, dy))
+    pv = Vector(_ramp_local_to_world(u, 1.0, 0.0, dx, dy))
+    tang_u = Vector((pu.x - p0.x, pu.y - p0.y, dz)).normalized()
+    tang_v = Vector((pv.x - p0.x, pv.y - p0.y, 0.0)).normalized()
+    norm = tang_v.cross(tang_u).normalized()
+    if norm.z < 0.0:
+        norm = -norm
+        tang_v = tang_u.cross(norm).normalized()
+    rot_m = Matrix((tang_v, tang_u, norm)).transposed()
+    return rot_m.to_euler()
+
+
+def _ramp_wing_stone(name, s_v, dx, dy, seed, mat):
+    """Builds bold sloped chiseled stone wing cheek flanking the ramp trail inside |v| <= 0.468."""
+    rng = random.Random(seed)
+    nu, nv, nz = 5, 2, 2
+    u0, u1 = 0.06, 0.785
+    v_in, v_out = 0.308, 0.466
+
+    bm = bmesh.new()
+    verts = [[[None] * (nu + 1) for _ in range(nv + 1)] for _ in range(nz + 1)]
+
+    for iz in range(nz + 1):
+        fz = iz / nz
+        for iv in range(nv + 1):
+            fv = iv / nv
+            for iu in range(nu + 1):
+                fu = iu / nu
+                u = u0 + (u1 - u0) * fu
+                z_top_s = 0.036 + (Z_TOP * 0.94 - 0.036) * (0.25 * fu + 0.75 * (3 * fu * fu - 2 * fu * fu * fu))
+                v_mag = v_in + (v_out - v_in) * fv
+                z = z_top_s * fz
+
+                # Top-inner & top-outer chamfers for crisp stone wing readability
+                if iz == nz and iv == nv:
+                    z = max(0.015, z - 0.022 * (0.4 + 0.6 * fu))
+                    v_mag -= 0.020
+                elif iz == nz and iv == 0:
+                    z = max(0.015, z - 0.014 * (0.4 + 0.6 * fu))
+                    v_mag -= 0.010
+
+                if 0 < iu < nu and iv == nv:
+                    v_mag += rng.uniform(-0.006, 0.006)
+
+                verts[iz][iv][iu] = bm.verts.new(_ramp_local_to_world(u, s_v * v_mag, z, dx, dy))
+
+    for iz in range(nz):
+        for iv in range(nv):
+            for iu in range(nu):
+                if iz == 0:
+                    bm.faces.new((verts[0][iv][iu], verts[0][iv + 1][iu], verts[0][iv + 1][iu + 1], verts[0][iv][iu + 1]))
+                if iz == nz - 1:
+                    bm.faces.new((verts[nz][iv][iu], verts[nz][iv][iu + 1], verts[nz][iv + 1][iu + 1], verts[nz][iv + 1][iu]))
+                if iv == 0:
+                    bm.faces.new((verts[iz][0][iu], verts[iz][0][iu + 1], verts[iz + 1][0][iu + 1], verts[iz + 1][0][iu]))
+                if iv == nv - 1:
+                    bm.faces.new((verts[iz][nv][iu], verts[iz + 1][nv][iu], verts[iz + 1][nv][iu + 1], verts[iz][nv][iu + 1]))
+                if iu == 0:
+                    bm.faces.new((verts[iz][iv][0], verts[iz + 1][iv][0], verts[iz + 1][iv + 1][0], verts[iz][iv + 1][0]))
+                if iu == nu - 1:
+                    bm.faces.new((verts[iz][iv][nu], verts[iz][iv + 1][nu], verts[iz + 1][iv + 1][nu], verts[iz + 1][iv][nu]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if bm.edges:
+        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.0045, segments=1, affect="EDGES", clamp_overlap=True)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return kit.mesh_obj(name, bm, mat, smooth=False)
+
+
+def _place_ramp_rock_block_uv(name, u_mid, u_len, v_mid_abs, v_dep, s_v, z0, height_z, dx, dy, seed, mat, clamp_u1=False, top_inner_bevel=False):
+    """Places a chiseled stone block in ramp (u, v, z) space without sign inversions."""
+    blk = _chiseled_stone_block(
+        name,
+        u_len,
+        v_dep,
+        height_z,
+        seed,
+        mat,
+        clamp_t0=False,
+        clamp_t1=clamp_u1,
+        top_inner_bevel=top_inner_bevel,
+    )
+    # Transform vertices directly from local (t, r, z) -> (u = u_mid + t, v = s_v * (v_mid_abs + r), z0 + z)
+    me = blk.data
+    for vert in me.vertices:
+        t_c, r_c, z_c = vert.co.x, vert.co.y, vert.co.z
+        u_w = u_mid + t_c
+        v_w = s_v * (v_mid_abs + r_c)
+        vert.co = Vector(_ramp_local_to_world(u_w, v_w, z0 + z_c, dx, dy))
+    b_bm = bmesh.new()
+    b_bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(b_bm, faces=b_bm.faces[:])
+    b_bm.to_mesh(me)
+    b_bm.free()
+    me.update()
+    return blk
+
+
 def _build_ramp_base(key, dx, dy, mats):
-    """Builds shared natural compacted-earth ramp base, alluvial apron, strata cheeks & shadow catcher."""
-    # Full continuous grid with zero dropped sawtooth triangles!
-    nu, nv = 32, 36
-    u_min, u_max = -0.14, 1.024
-    v_lim = 0.5 + SKIRT_OUT
+    """Builds Concept 2 stone-flanked compacted trail ramp strictly inside [-0.496, +0.496] + uphill +0.014."""
+    # 1. Compacted sandy trail surface (u in [0.006 .. 1.014], v in [-0.34 .. +0.34]) + dark core backing
+    nu, nv = 24, 18
+    u_min, u_max = 0.006, 1.014
+    v_lim = 0.34
     bm = bmesh.new()
     grid_v = []
     for iu in range(nu + 1):
@@ -405,72 +599,136 @@ def _build_ramp_base(key, dx, dy, mats):
         rv = []
         for iv in range(nv + 1):
             v = -v_lim + (2.0 * v_lim) * (iv / nv)
-            z = _ramp_uv_z(u, v)
+            z = _ramp_trail_z(u, v)
             rv.append(bm.verts.new(_ramp_local_to_world(u, v, z, dx, dy)))
         grid_v.append(rv)
 
     for iu in range(nu):
         for iv in range(nv):
-            bm.faces.new((grid_v[iu][iv], grid_v[iu][iv + 1], grid_v[iu + 1][iv + 1], grid_v[iu + 1][iv]))
+            f = bm.faces.new((grid_v[iu][iv], grid_v[iu][iv + 1], grid_v[iu + 1][iv + 1], grid_v[iu + 1][iv]))
+            f.material_index = 0
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    kit.mesh_obj("RampEarth", bm, mats["earth"], smooth=True)
+    kit.mesh_obj("RampEarth", bm, mats["trail_earth"], smooth=True)
 
-    # Alpha-feathered alluvial sandy-earth fan apron at downhill foot + olive flank skirts
-    bm_ap = bmesh.new()
-    uv_ap = bm_ap.loops.layers.uv.new("UVMap")
-    ap_v, ap_uv = [], []
-    anu, anv = 18, 26
-    for iu in range(anu + 1):
-        u = -0.24 + 0.46 * (iu / anu)
-        rv, ru = [], []
-        for iv in range(anv + 1):
-            v = -0.52 + 1.04 * (iv / anv)
-            rx = (u - 0.02) / 0.26
-            ry = v / 0.50
-            r = math.hypot(rx, ry)
-            u_fade = max(0.0, min(1.0, (1.0 - r) / 0.62))
-            rv.append(bm_ap.verts.new(_ramp_local_to_world(u, v, 0.002, dx, dy)))
-            ru.append(u_fade)
-        ap_v.append(rv)
-        ap_uv.append(ru)
+    # Recessed dark bedding core under uphill cheeks & side flanks (no mouth overhang)
+    bm_cr = bmesh.new()
+    cr_u0, cr_u1, cr_v = 0.22, 1.010, 0.436
+    cu = 10
+    cv = 6
+    cr_top = []
+    cr_bot = []
+    for iu in range(cu + 1):
+        u = cr_u0 + (cr_u1 - cr_u0) * (iu / cu)
+        rt, rb = [], []
+        for iv in range(cv + 1):
+            v = -cr_v + (2.0 * cr_v) * (iv / cv)
+            zt = _ramp_trail_z(u, v) - 0.008 if abs(v) <= 0.32 else min(Z_TOP - 0.006, 0.025 + Z_TOP * max(0.0, (u - 0.18) / 0.78))
+            rt.append(bm_cr.verts.new(_ramp_local_to_world(u, v, max(0.002, zt), dx, dy)))
+            rb.append(bm_cr.verts.new(_ramp_local_to_world(u, v, 0.0, dx, dy)))
+        cr_top.append(rt)
+        cr_bot.append(rb)
+    for iu in range(cu):
+        for iv in range(cv):
+            bm_cr.faces.new((cr_top[iu][iv], cr_top[iu][iv + 1], cr_top[iu + 1][iv + 1], cr_top[iu + 1][iv]))
+        bm_cr.faces.new((cr_bot[iu][0], cr_bot[iu + 1][0], cr_top[iu + 1][0], cr_top[iu][0]))
+        bm_cr.faces.new((cr_top[iu][cv], cr_top[iu + 1][cv], cr_bot[iu + 1][cv], cr_bot[iu][cv]))
+    bmesh.ops.recalc_face_normals(bm_cr, faces=bm_cr.faces[:])
+    kit.mesh_obj("RampCreviceCore", bm_cr, mats["crevice_core"], smooth=False)
 
-    for iu in range(anu):
-        for iv in range(anv):
-            f = bm_ap.faces.new((ap_v[iu][iv], ap_v[iu][iv + 1], ap_v[iu + 1][iv + 1], ap_v[iu + 1][iv]))
-            us = (ap_uv[iu][iv], ap_uv[iu][iv + 1], ap_uv[iu + 1][iv + 1], ap_uv[iu + 1][iv])
-            for loop, u_val in zip(f.loops, us):
-                loop[uv_ap].uv = (u_val, 0.5)
-    bmesh.ops.recalc_face_normals(bm_ap, faces=bm_ap.faces[:])
-    kit.mesh_obj("RampAlluvial", bm_ap, mats["alluvial"], smooth=True)
-
-    # Flanking strata rock cheeks + scree pebbles + grass tufts along outer ramp banks
+    # 2. Both stone cheek flanks: Uphill 3-course plateau return + Sloped monolithic wing + outer footing
     rng = random.Random(4200 + dx * 17 + dy * 31)
-    scree_pts, tuft_pts = [], []
-    ramp_yaw = 0.0 if dx == 1 else math.pi if dx == -1 else (-math.pi * 0.5 if dy == 1 else math.pi * 0.5)
+    rock_pts, tuft_pts = [], []
+
     for s_v in (-1.0, 1.0):
-        rx, ry, _ = _ramp_local_to_world(0.70, s_v * 0.52, 0.0, dx, dy)
-        add_strata_outcrop(f"RampCheek_{s_v:.0f}", (rx, ry), 0.006, ramp_yaw, 0.40, 0.19, Z_TOP * 0.66, 2, rng, mats["strata_rock"])
-        for _ in range(4):
-            u_p = rng.uniform(0.16, 0.84)
-            v_p = s_v * rng.uniform(0.32, 0.52)
-            px, py, _ = _ramp_local_to_world(u_p, v_p, 0.0, dx, dy)
-            scree_pts.append((px, py, 0.004))
-        for _ in range(3):
-            u_t = rng.uniform(0.10, 0.72)
-            v_t = s_v * rng.uniform(0.42, 0.58)
-            tx_p, ty_p, _ = _ramp_local_to_world(u_t, v_t, 0.0, dx, dy)
-            tuft_pts.append((tx_p, ty_p, 0.0))
+        # Uphill corner return (u in [0.76 .. 1.006]) matching exact plateau course heights & depths
+        for ci, (z0, z1, r_in, r_out, _, top_bev) in enumerate(COURSE_SPECS):
+            u_start = 0.74 if ci == 0 else (0.76 if ci == 1 else 0.78)
+            u_end = 1.006
+            u_mid = (u_start + u_end) * 0.5
+            u_len = u_end - u_start
+            v_mid = (r_in + r_out) * 0.5
+            v_dep = r_out - r_in
+            _place_ramp_rock_block_uv(
+                f"RampReturn_{s_v:.0f}_C{ci}",
+                u_mid,
+                u_len,
+                v_mid,
+                v_dep,
+                s_v,
+                z0,
+                z1 - z0,
+                dx,
+                dy,
+                rng.randrange(100000),
+                mats["strata_rock"],
+                clamp_u1=True,
+                top_inner_bevel=top_bev,
+            )
 
-    _scatter_hill_details(scree_pts, tuft_pts, key, rng, mats)
+        # Sloped monolithic wing stone + lower outer footing course
+        _ramp_wing_stone(f"RampWing_{s_v:.0f}", s_v, dx, dy, rng.randrange(100000), mats["strata_rock"])
+        _place_ramp_rock_block_uv(
+            f"RampFootA_{s_v:.0f}",
+            0.57,
+            0.34,
+            0.464,
+            0.060,
+            s_v,
+            0.000,
+            0.088,
+            dx,
+            dy,
+            rng.randrange(100000),
+            mats["strata_rock"],
+        )
+        _place_ramp_rock_block_uv(
+            f"RampFootB_{s_v:.0f}",
+            0.27,
+            0.23,
+            0.456,
+            0.056,
+            s_v,
+            0.000,
+            0.064,
+            dx,
+            dy,
+            rng.randrange(100000),
+            mats["strata_rock"],
+        )
 
-    # NO interior shadow-catcher plane under the ramp (prevents pitch-black under-lip shadows on ramp_s/ramp_n)!
-    if dx == -1:
-        _shadow_plane(0.0, -0.78, 0.76, 0.36)
-    elif dx == 1:
-        _shadow_plane(0.0, 0.78, 0.76, 0.36)
-    else:
-        _shadow_plane(0.78, 0.0, 0.36, 0.76)
+        # Tight base toe chips & trail-edge tufts strictly inside tile
+        for u_p, v_p in ((0.06, 0.37), (0.12, 0.43), (0.42, 0.31), (0.68, 0.31)):
+            px, py, _ = _ramp_local_to_world(u_p, s_v * v_p, 0.0, dx, dy)
+            rock_pts.append((px, py, _ramp_trail_z(u_p, min(0.28, v_p)) + 0.002))
+        for u_t, v_t in ((0.16, 0.31), (0.58, 0.305), (0.88, 0.34)):
+            tx_p, ty_p, _ = _ramp_local_to_world(u_t, s_v * v_t, 0.0, dx, dy)
+            tuft_pts.append((tx_p, ty_p, _ramp_trail_z(u_t, min(0.28, v_t))))
+
+    # 3. Five flat embedded limestone stepping stones along the compacted dirt ramp trail
+    step_stones = (
+        (0.20, -0.07, 0.11, 0.16, 0.022),
+        (0.35, 0.09, 0.12, 0.18, 0.024),
+        (0.51, -0.08, 0.11, 0.17, 0.022),
+        (0.66, 0.07, 0.13, 0.18, 0.024),
+        (0.81, -0.05, 0.11, 0.15, 0.022),
+    )
+    for si, (su, sv, sl, sd, sh) in enumerate(step_stones):
+        slab = _chiseled_stone_block(f"RampStep_{si}", sd, sl, sh, 7400 + si * 29 + dx * 7 + dy * 13, mats["strata_rock"])
+        zt = _ramp_trail_z(su, sv)
+        slab.location = _ramp_local_to_world(su, sv, zt - sh * 0.62, dx, dy)
+        slope_eul = _ramp_local_basis(su, dx, dy)
+        slab.rotation_euler = (slope_eul.x, slope_eul.y, slope_eul.z + rng.uniform(-0.22, 0.22))
+
+    _scatter_hill_details(rock_pts, tuft_pts, key, rng, mats)
+
+    # Tight sun-away contact shadow catchers strictly on exposed +X / +Y sides (zero interior shadow catcher)
+    if dx != 1:
+        _shadow_plane(0.62, 0.0, 0.24, 0.92)
+    if dy != -1:
+        _shadow_plane(0.0, 0.62, 0.92, 0.24)
+    if dx != 1 and dy != -1:
+        _shadow_plane(0.62, 0.62, 0.24, 0.24)
 
 
 def render_ramp_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
@@ -485,25 +743,8 @@ def render_ramp_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
     return {"src": asset_rel + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
 
 
-def _ramp_local_basis(u, dx, dy):
-    """Returns orthonormal slope basis euler so X aligns along v (across ramp) and Y aligns uphill +u."""
-    du = 0.02
-    dz = (_ramp_uv_z(u + du, 0.0) - _ramp_uv_z(u - du, 0.0)) / (2.0 * du)
-    p0 = Vector(_ramp_local_to_world(u, 0.0, 0.0, dx, dy))
-    pu = Vector(_ramp_local_to_world(u + 1.0, 0.0, 0.0, dx, dy))
-    pv = Vector(_ramp_local_to_world(u, 1.0, 0.0, dx, dy))
-    tang_u = Vector((pu.x - p0.x, pu.y - p0.y, dz)).normalized()
-    tang_v = Vector((pv.x - p0.x, pv.y - p0.y, 0.0)).normalized()
-    norm = tang_v.cross(tang_u).normalized()
-    if norm.z < 0.0:
-        norm = -norm
-        tang_v = tang_u.cross(norm).normalized()
-    rot_m = Matrix((tang_v, tang_u, norm)).transposed()
-    return rot_m.to_euler()
-
-
 def render_ramp_wire_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
-    """Renders natural compacted-earth ramp fitted with Lv.1 barbed-wire barricade across its throat."""
+    """Renders Concept 2 stone-flanked ramp fitted with Lv.1 barbed-wire barricade across its throat."""
     log_w, log_h, origin_x, origin_y = 124, 120, 62, 70
     setup_sprite_scene(log_w, log_h, origin_y, samples=96)
     mats = build_hill_materials("RW")
@@ -511,42 +752,42 @@ def render_ramp_wire_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel
     _build_ramp_base(key, dx, dy, mats)
 
     u_fence = 0.48
-    z_center = _ramp_uv_z(u_fence, 0.0)
+    z_center = _ramp_trail_z(u_fence, 0.0)
     z_post_top = z_center + 0.345
     perp_axis = "x" if dx != 0 else "y"
 
-    # 1. Three concrete-footed galvanized steel fence posts + rail clamps + V-outriggers
-    for vp in (-0.42, 0.0, 0.42):
+    # 1. Three concrete-footed galvanized steel fence posts (outer posts anchored on stone wing tops)
+    for vp in (-0.39, 0.0, 0.39):
         z_surf = _ramp_uv_z(u_fence, vp)
         foot_loc = _ramp_local_to_world(u_fence, vp, z_surf + 0.012, dx, dy)
-        kit.box(f"RWF_Foot_{vp:.2f}", (0.16, 0.16, 0.056), foot_loc, mat=mats["precast_conc"], bevel=0.007, segs=2, taper_top=(0.74, 0.74))
-        post_z0 = z_surf + 0.025
+        kit.box(f"RWF_Foot_{vp:.2f}", (0.145, 0.145, 0.052), foot_loc, mat=mats["precast_conc"], bevel=0.007, segs=2, taper_top=(0.74, 0.74))
+        post_z0 = z_surf + 0.024
         post_len = z_post_top - post_z0
         post_loc = _ramp_local_to_world(u_fence, vp, (post_z0 + z_post_top) * 0.5, dx, dy)
-        kit.cyl(f"RWF_Post_{vp:.2f}", r=0.027, depth=post_len, loc=post_loc, mat=mats["galv_pipe"], verts=12)
+        kit.cyl(f"RWF_Post_{vp:.2f}", r=0.026, depth=post_len, loc=post_loc, mat=mats["galv_pipe"], verts=12)
         cap_loc = _ramp_local_to_world(u_fence, vp, z_post_top + 0.006, dx, dy)
-        kit.cyl(f"RWF_Cap_{vp:.2f}", r=0.031, depth=0.014, loc=cap_loc, mat=mats["dark_steel"], verts=12)
-        for rz in (z_center + 0.072, z_center + 0.187, z_center + 0.302):
+        kit.cyl(f"RWF_Cap_{vp:.2f}", r=0.030, depth=0.014, loc=cap_loc, mat=mats["dark_steel"], verts=12)
+        for rz in (z_center + 0.074, z_center + 0.188, z_center + 0.302):
             col_loc = _ramp_local_to_world(u_fence, vp, rz, dx, dy)
-            kit.cyl(f"RWF_Col_{vp:.2f}_{rz:.2f}", r=0.035, depth=0.026, loc=col_loc, mat=mats["dark_steel"], verts=12)
+            kit.cyl(f"RWF_Col_{vp:.2f}_{rz:.2f}", r=0.034, depth=0.026, loc=col_loc, mat=mats["dark_steel"], verts=12)
         out_xy = _ramp_local_to_world(u_fence, vp, z_post_top, dx, dy)
-        wall_kit._add_outrigger(f"RWF_Out_{vp:.2f}", out_xy[0], out_xy[1], z_post_top, perp_axis, 0.084, mats["galv_pipe"])
+        wall_kit._add_outrigger(f"RWF_Out_{vp:.2f}", out_xy[0], out_xy[1], z_post_top, perp_axis, 0.082, mats["galv_pipe"])
 
-    # 2. Three horizontal pipe rails across the ramp throat (v in [-0.45..+0.45])
-    for rz in (z_center + 0.072, z_center + 0.187, z_center + 0.302):
+    # 2. Three horizontal pipe rails across the ramp throat (v in [-0.43..+0.43])
+    for rz in (z_center + 0.074, z_center + 0.188, z_center + 0.302):
         wall_kit._add_rod(
             f"RWF_Rail_{rz:.2f}",
-            _ramp_local_to_world(u_fence, -0.45, rz, dx, dy),
-            _ramp_local_to_world(u_fence, +0.45, rz, dx, dy),
+            _ramp_local_to_world(u_fence, -0.43, rz, dx, dy),
+            _ramp_local_to_world(u_fence, 0.43, rz, dx, dy),
             0.014,
             mats["galv_pipe"],
             verts=10,
         )
 
-    # 3. 3D diamond chain-link wire mesh across both spans [-0.405..-0.025] & [+0.025..+0.405]
-    z_a, z_b = z_center + 0.074, z_center + 0.300
-    step = 0.058
-    for span_idx, (va, vb) in enumerate(((-0.405, -0.025), (0.025, 0.405))):
+    # 3. 3D diamond chain-link wire mesh across both spans (-0.375..-0.025) & (+0.025..+0.375)
+    z_a, z_b = z_center + 0.076, z_center + 0.300
+    step = 0.056
+    for span_idx, (va, vb) in enumerate(((-0.375, -0.025), (0.025, 0.375))):
         n_diag = 12
         for k in range(-n_diag, n_diag + 1):
             c1 = va - z_a + k * step
@@ -574,31 +815,31 @@ def render_ramp_wire_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel
                     verts=6,
                 )
 
-    # 4. Three taut upper barbed-wire strands + compact X-barbs
-    for si, (du, dz) in enumerate(((-0.076, 0.068), (0.0, 0.034), (0.076, 0.068))):
+    # 4. Three taut upper barbed-wire strands + compact X-barbs (strictly inside |v| <= 0.45)
+    for si, (du, dz) in enumerate(((-0.074, 0.066), (0.0, 0.032), (0.074, 0.066))):
         sb_z = z_post_top + dz
         wall_kit._add_rod(
             f"RWF_BW_{si}",
-            _ramp_local_to_world(u_fence + du, -0.47, sb_z, dx, dy),
-            _ramp_local_to_world(u_fence + du, +0.47, sb_z, dx, dy),
+            _ramp_local_to_world(u_fence + du, -0.45, sb_z, dx, dy),
+            _ramp_local_to_world(u_fence + du, 0.45, sb_z, dx, dy),
             0.0046,
             mats["wire_metal"],
             verts=6,
         )
         for bi in range(1, 9):
-            vb = -0.47 + 0.94 * (bi / 9.0)
+            vb = -0.45 + 0.90 * (bi / 9.0)
             bx, by, bz = _ramp_local_to_world(u_fence + du, vb, sb_z, dx, dy)
             wall_kit._add_rod(f"RWF_BarbA_{si}_{bi}", (bx - 0.010, by - 0.010, bz - 0.010), (bx + 0.010, by + 0.010, bz + 0.010), 0.0030, mats["wire_metal"], verts=5)
             wall_kit._add_rod(f"RWF_BarbB_{si}_{bi}", (bx + 0.010, by - 0.010, bz - 0.010), (bx - 0.010, by + 0.010, bz + 0.010), 0.0030, mats["wire_metal"], verts=5)
 
-    # 5. Slope-pitched burlap sandbags tucked along downhill & uphill fence toes
+    # 5. Slope-pitched burlap sandbags tucked along downhill & uphill fence toes on sandy trail
     slope_euler = _ramp_local_basis(u_fence, dx, dy)
     for ui, du in enumerate((-0.105, 0.105)):
         ub = u_fence + du
-        for vi, vb in enumerate((-0.26, -0.095, 0.095, 0.26)):
-            zb = _ramp_uv_z(ub, vb) + 0.024
+        for vi, vb in enumerate((-0.23, -0.09, 0.09, 0.23)):
+            zb = _ramp_trail_z(ub, vb) + 0.024
             bag_loc = _ramp_local_to_world(ub, vb, zb, dx, dy)
-            bag = shared.add_sandbag(f"RWF_Bag_{ui}_{vi}", 0.145, 0.112, 0.060, bag_loc, 0.0, mats["sandbag"], 7200 + dx * 41 + dy * 73 + ui * 19 + vi * 7)
+            bag = shared.add_sandbag(f"RWF_Bag_{ui}_{vi}", 0.138, 0.108, 0.058, bag_loc, 0.0, mats["sandbag"], 7200 + dx * 41 + dy * 73 + ui * 19 + vi * 7)
             bag.rotation_euler = slope_euler
 
     out_path = os.path.join(out_dir, f"{key}.webp")
