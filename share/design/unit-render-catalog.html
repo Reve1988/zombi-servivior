@@ -1068,7 +1068,15 @@
         gate_lv3_ew: 'Lv.3 강철 콘크리트 게이트 (EW)',
         gate_lv1_ns: 'Lv.1 간이 게이트 (NS)',
         gate_ns: 'Lv.2 헤스코 전술 게이트 (NS)',
-        gate_lv3_ns: 'Lv.3 강철 콘크리트 게이트 (NS)'
+        gate_lv3_ns: 'Lv.3 강철 콘크리트 게이트 (NS)',
+        ramp_e: '경사로 (E · 동향 오르막)',
+        ramp_w: '경사로 (W · 서향 오르막)',
+        ramp_s: '경사로 (S · 남향 오르막)',
+        ramp_n: '경사로 (N · 북향 오르막)',
+        ramp_wire_e: '철조망 경사로 (E · 동향 오르막)',
+        ramp_wire_w: '철조망 경사로 (W · 서향 오르막)',
+        ramp_wire_s: '철조망 경사로 (S · 남향 오르막)',
+        ramp_wire_n: '철조망 경사로 (N · 북향 오르막)'
       };
 
       const WALL_MASK_HINTS = {
@@ -1129,7 +1137,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
-        { id: 'terrain', title: '지형', note: '35종 · 전체 보드 지면(클릭 로드), 고지대(18)·경사로(4)·도시 장애물(12)' }
+        { id: 'terrain', title: '지형', note: '39종 · 전체 보드 지면(클릭 로드), 고지대(18)·경사로(4)·철조망 경사로(4)·도시 장애물(12)' }
       ];
 
       function normalizeVariants(list) {
@@ -1472,7 +1480,7 @@
           });
         });
 
-        // 4. Modular Terrain (35)
+        // 4. Modular Terrain (39)
         list.push({
           key: 'terrain:ground_board',
           id: 'ground',
@@ -1487,11 +1495,16 @@
 
         Object.keys(TERRAIN).forEach((tKey) => {
           const meta = TERRAIN[tKey];
+          const isWireRamp = tKey.startsWith('ramp_wire_');
+          const isPlainRamp = !isWireRamp && tKey.startsWith('ramp_');
           const label =
             tKey.startsWith('plateau_') ? `고지대 모듈 (${tKey.replace('plateau_', '')})` :
-            tKey.startsWith('ramp_') ? `경사로 (${tKey.replace('ramp_', '').toUpperCase()})` :
+            isWireRamp ? `철조망 경사로 (${tKey.replace('ramp_wire_', '').toUpperCase()})` :
+            isPlainRamp ? `경사로 (${tKey.replace('ramp_', '').toUpperCase()})` :
             tKey.startsWith('obs_low_') ? `저층 장애물 (${tKey.replace('obs_low_', '')})` :
             `고층 장애물 (${tKey.replace('obs_tall_', '')})`;
+          const badges = [{ text: `논리 ${meta.logW}×${meta.logH}`, cls: '' }];
+          if (isWireRamp) badges.push({ text: '철조망 설치', cls: '' });
           list.push({
             key: `terrain:${tKey}`,
             id: tKey,
@@ -1500,8 +1513,11 @@
             name: label,
             requiresPower: false,
             tMeta: meta,
-            desc: `절차적 지형 타일 스프라이트 · 논리 ${meta.logW}×${meta.logH} (원본 4x)`,
-            badges: [{ text: `논리 ${meta.logW}×${meta.logH}`, cls: '' }]
+            defaultSpriteKey: tKey,
+            desc: isWireRamp
+              ? `Lv.1 철조망이 설치된 경사로 지형 타일 · 논리 ${meta.logW}×${meta.logH} (원본 4x)`
+              : `절차적 지형 타일 스프라이트 · 논리 ${meta.logW}×${meta.logH} (원본 4x)`,
+            badges
           });
         });
 
@@ -1603,6 +1619,8 @@
         if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
         if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 12프레임)';
         if (entry.id === 'tactical_gate') return '단계 · 방향 시트 크게 보기 (6종)';
+        if (entry.kind === 'terrain' && entry.id.startsWith('ramp_wire_')) return '철조망 경사로 4방향 보기 (4종)';
+        if (entry.kind === 'terrain' && entry.id.startsWith('ramp_')) return '경사로 4방향 보기 (4종)';
         if (entry.variants) return `단계 · 변형 시트 크게 보기 (${entry.variants.length}종)`;
         return '';
       }
@@ -1913,7 +1931,7 @@
           heroTag = '7264×3832';
         } else {
           const matchedVar = (entry.variants || []).find((v) => v.id === ui.modalSelected) || (ui.modalSelected ? null : getSelectedVariant(entry));
-          let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
+          let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && (BLDGS[ui.modalSelected] || (entry.kind === 'terrain' && TERRAIN[ui.modalSelected]))) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
           if (entry.rotatable && matchedVar && matchedVar.rotPrefix) {
             skey = `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep, entry)}`;
           }
@@ -1921,7 +1939,7 @@
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
           if (matchedVar) {
             heroTag = `${matchedVar.fullLabel} (${meta.logW * 4}×${meta.logH * 4})`;
-          } else if (BLDGS[skey]) {
+          } else if (BLDGS[skey] || (entry.kind === 'terrain' && TERRAIN[skey])) {
             heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
           }
           previewHtml = `
@@ -2091,6 +2109,22 @@
             <div class="sheet-toolbar">
               <h4 class="sheet-title">${isStages ? '풍력발전기 단계 시트 (3종)' : '풍력발전기 로터 회전 시트 (12종)'}</h4>
               <div class="sheet-ctrl-group">${windFilterBtnsHtml}${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.kind === 'terrain' && (entry.id.startsWith('ramp_wire_') || entry.id.startsWith('ramp_'))) {
+          const isWire = entry.id.startsWith('ramp_wire_');
+          const keys = isWire ? ['ramp_wire_e', 'ramp_wire_w', 'ramp_wire_s', 'ramp_wire_n'] : ['ramp_e', 'ramp_w', 'ramp_s', 'ramp_n'];
+          const items = keys.filter((k) => TERRAIN[k]).map((k) => ({ id: k, key: k, fullLabel: getStageLabel(k) }));
+          const maxLogW = Math.max(...items.map((it) => TERRAIN[it.key].logW));
+          const maxLogH = Math.max(...items.map((it) => TERRAIN[it.key].logH));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || entry.id;
+          const cells = items.map((it) => buildImgCell(TERRAIN[it.key], it.key, it.id, it.fullLabel, '', cellLay, activeSel === it.id));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">${isWire ? '철조망 경사로 4방향 전체 시트 (4종)' : '경사로 4방향 전체 시트 (4종)'}</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
             </div>
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
           `;

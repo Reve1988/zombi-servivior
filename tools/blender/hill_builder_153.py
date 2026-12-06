@@ -14,9 +14,11 @@ import os
 import random
 import bpy
 import bmesh
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 import miniature_kit as kit
+import battery_builder_153 as shared
+import wall_builder_153 as wall_kit
 
 
 Z_TOP = kit.PLATEAU_Z  # ~0.240146 BU (10 screen px)
@@ -375,26 +377,23 @@ def _ramp_local_to_world(u, v, z, dx, dy):
     return (v, -0.5 + u, z)
 
 
-def render_ramp_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
-    log_w, log_h, origin_x, origin_y = 124, 108, 62, 58
-    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
-    mats = build_hill_materials("R")
+def _ramp_uv_z(u, v):
+    uc = max(0.0, min(1.0, u))
+    h_long = 0.32 * uc + 0.68 * (3.0 * uc * uc - 2.0 * uc * uc * uc)
+    half_flat = 0.25 + ((0.5 - RIM_IN) - 0.25) * uc
+    bank_w = 0.16 + (SLOPE_SPAN - 0.16) * uc
+    tc_v = min(1.0, max(0.0, (abs(v) - half_flat) / bank_w))
+    s_v = 1.0 - (3.0 * tc_v * tc_v - 2.0 * tc_v * tc_v * tc_v)
+    foot_s = 1.0 if u >= 0.0 else max(0.0, 1.0 + u / 0.14)
+    z = Z_TOP * h_long * s_v * foot_s
+    if 0.04 < uc < 0.96 and abs(v) < 0.26:
+        dish = 0.009 * math.sin(math.pi * uc) * math.cos((v / 0.26) * math.pi * 0.5)
+        z = max(0.0, z - dish)
+    return z
 
-    def ramp_uv_z(u, v):
-        uc = max(0.0, min(1.0, u))
-        h_long = 0.32 * uc + 0.68 * (3.0 * uc * uc - 2.0 * uc * uc * uc)
-        # Roadway width widens gently uphill to match flat plateau top (+-0.455) at u=1
-        half_flat = 0.25 + ((0.5 - RIM_IN) - 0.25) * uc
-        bank_w = 0.16 + (SLOPE_SPAN - 0.16) * uc
-        tc_v = min(1.0, max(0.0, (abs(v) - half_flat) / bank_w))
-        s_v = 1.0 - (3.0 * tc_v * tc_v - 2.0 * tc_v * tc_v * tc_v)
-        foot_s = 1.0 if u >= 0.0 else max(0.0, 1.0 + u / 0.14)
-        z = Z_TOP * h_long * s_v * foot_s
-        if 0.04 < uc < 0.96 and abs(v) < 0.26:
-            dish = 0.009 * math.sin(math.pi * uc) * math.cos((v / 0.26) * math.pi * 0.5)
-            z = max(0.0, z - dish)
-        return z
 
+def _build_ramp_base(key, dx, dy, mats):
+    """Builds shared natural compacted-earth ramp base, alluvial apron, strata cheeks & shadow catcher."""
     # Full continuous grid with zero dropped sawtooth triangles!
     nu, nv = 32, 36
     u_min, u_max = -0.14, 1.024
@@ -406,7 +405,7 @@ def render_ramp_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
         rv = []
         for iv in range(nv + 1):
             v = -v_lim + (2.0 * v_lim) * (iv / nv)
-            z = ramp_uv_z(u, v)
+            z = _ramp_uv_z(u, v)
             rv.append(bm.verts.new(_ramp_local_to_world(u, v, z, dx, dy)))
         grid_v.append(rv)
 
@@ -470,10 +469,137 @@ def render_ramp_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
         _shadow_plane(0.0, -0.78, 0.76, 0.36)
     elif dx == 1:
         _shadow_plane(0.0, 0.78, 0.76, 0.36)
-    elif dy == 1:
-        _shadow_plane(0.78, 0.0, 0.36, 0.76)
     else:
         _shadow_plane(0.78, 0.0, 0.36, 0.76)
+
+
+def render_ramp_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
+    log_w, log_h, origin_x, origin_y = 124, 108, 62, 58
+    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
+    mats = build_hill_materials("R")
+    _build_ramp_base(key, dx, dy, mats)
+
+    out_path = os.path.join(out_dir, f"{key}.webp")
+    bpy.context.scene.render.filepath = out_path
+    bpy.ops.render.render(write_still=True)
+    return {"src": asset_rel + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+
+
+def _ramp_local_basis(u, dx, dy):
+    """Returns orthonormal slope basis euler so X aligns along v (across ramp) and Y aligns uphill +u."""
+    du = 0.02
+    dz = (_ramp_uv_z(u + du, 0.0) - _ramp_uv_z(u - du, 0.0)) / (2.0 * du)
+    p0 = Vector(_ramp_local_to_world(u, 0.0, 0.0, dx, dy))
+    pu = Vector(_ramp_local_to_world(u + 1.0, 0.0, 0.0, dx, dy))
+    pv = Vector(_ramp_local_to_world(u, 1.0, 0.0, dx, dy))
+    tang_u = Vector((pu.x - p0.x, pu.y - p0.y, dz)).normalized()
+    tang_v = Vector((pv.x - p0.x, pv.y - p0.y, 0.0)).normalized()
+    norm = tang_v.cross(tang_u).normalized()
+    if norm.z < 0.0:
+        norm = -norm
+        tang_v = tang_u.cross(norm).normalized()
+    rot_m = Matrix((tang_v, tang_u, norm)).transposed()
+    return rot_m.to_euler()
+
+
+def render_ramp_wire_concept(key, dx, dy, setup_sprite_scene, out_dir, asset_rel):
+    """Renders natural compacted-earth ramp fitted with Lv.1 barbed-wire barricade across its throat."""
+    log_w, log_h, origin_x, origin_y = 124, 120, 62, 70
+    setup_sprite_scene(log_w, log_h, origin_y, samples=96)
+    mats = build_hill_materials("RW")
+    mats.update(wall_kit.build_wall_materials("RW"))
+    _build_ramp_base(key, dx, dy, mats)
+
+    u_fence = 0.48
+    z_center = _ramp_uv_z(u_fence, 0.0)
+    z_post_top = z_center + 0.345
+    perp_axis = "x" if dx != 0 else "y"
+
+    # 1. Three concrete-footed galvanized steel fence posts + rail clamps + V-outriggers
+    for vp in (-0.42, 0.0, 0.42):
+        z_surf = _ramp_uv_z(u_fence, vp)
+        foot_loc = _ramp_local_to_world(u_fence, vp, z_surf + 0.012, dx, dy)
+        kit.box(f"RWF_Foot_{vp:.2f}", (0.16, 0.16, 0.056), foot_loc, mat=mats["precast_conc"], bevel=0.007, segs=2, taper_top=(0.74, 0.74))
+        post_z0 = z_surf + 0.025
+        post_len = z_post_top - post_z0
+        post_loc = _ramp_local_to_world(u_fence, vp, (post_z0 + z_post_top) * 0.5, dx, dy)
+        kit.cyl(f"RWF_Post_{vp:.2f}", r=0.027, depth=post_len, loc=post_loc, mat=mats["galv_pipe"], verts=12)
+        cap_loc = _ramp_local_to_world(u_fence, vp, z_post_top + 0.006, dx, dy)
+        kit.cyl(f"RWF_Cap_{vp:.2f}", r=0.031, depth=0.014, loc=cap_loc, mat=mats["dark_steel"], verts=12)
+        for rz in (z_center + 0.072, z_center + 0.187, z_center + 0.302):
+            col_loc = _ramp_local_to_world(u_fence, vp, rz, dx, dy)
+            kit.cyl(f"RWF_Col_{vp:.2f}_{rz:.2f}", r=0.035, depth=0.026, loc=col_loc, mat=mats["dark_steel"], verts=12)
+        out_xy = _ramp_local_to_world(u_fence, vp, z_post_top, dx, dy)
+        wall_kit._add_outrigger(f"RWF_Out_{vp:.2f}", out_xy[0], out_xy[1], z_post_top, perp_axis, 0.084, mats["galv_pipe"])
+
+    # 2. Three horizontal pipe rails across the ramp throat (v in [-0.45..+0.45])
+    for rz in (z_center + 0.072, z_center + 0.187, z_center + 0.302):
+        wall_kit._add_rod(
+            f"RWF_Rail_{rz:.2f}",
+            _ramp_local_to_world(u_fence, -0.45, rz, dx, dy),
+            _ramp_local_to_world(u_fence, +0.45, rz, dx, dy),
+            0.014,
+            mats["galv_pipe"],
+            verts=10,
+        )
+
+    # 3. 3D diamond chain-link wire mesh across both spans [-0.405..-0.025] & [+0.025..+0.405]
+    z_a, z_b = z_center + 0.074, z_center + 0.300
+    step = 0.058
+    for span_idx, (va, vb) in enumerate(((-0.405, -0.025), (0.025, 0.405))):
+        n_diag = 12
+        for k in range(-n_diag, n_diag + 1):
+            c1 = va - z_a + k * step
+            u0 = max(va, z_a + c1)
+            u1 = min(vb, z_b + c1)
+            if u1 - u0 > 0.018:
+                wall_kit._add_rod(
+                    f"RWF_MeshA_{span_idx}_{k}",
+                    _ramp_local_to_world(u_fence, u0, u0 - c1, dx, dy),
+                    _ramp_local_to_world(u_fence, u1, u1 - c1, dx, dy),
+                    0.0038,
+                    mats["wire_metal"],
+                    verts=6,
+                )
+            c2 = va + z_a + k * step
+            u0 = max(va, c2 - z_b)
+            u1 = min(vb, c2 - z_a)
+            if u1 - u0 > 0.018:
+                wall_kit._add_rod(
+                    f"RWF_MeshB_{span_idx}_{k}",
+                    _ramp_local_to_world(u_fence, u0, c2 - u0, dx, dy),
+                    _ramp_local_to_world(u_fence, u1, c2 - u1, dx, dy),
+                    0.0038,
+                    mats["wire_metal"],
+                    verts=6,
+                )
+
+    # 4. Three taut upper barbed-wire strands + compact X-barbs
+    for si, (du, dz) in enumerate(((-0.076, 0.068), (0.0, 0.034), (0.076, 0.068))):
+        sb_z = z_post_top + dz
+        wall_kit._add_rod(
+            f"RWF_BW_{si}",
+            _ramp_local_to_world(u_fence + du, -0.47, sb_z, dx, dy),
+            _ramp_local_to_world(u_fence + du, +0.47, sb_z, dx, dy),
+            0.0046,
+            mats["wire_metal"],
+            verts=6,
+        )
+        for bi in range(1, 9):
+            vb = -0.47 + 0.94 * (bi / 9.0)
+            bx, by, bz = _ramp_local_to_world(u_fence + du, vb, sb_z, dx, dy)
+            wall_kit._add_rod(f"RWF_BarbA_{si}_{bi}", (bx - 0.010, by - 0.010, bz - 0.010), (bx + 0.010, by + 0.010, bz + 0.010), 0.0030, mats["wire_metal"], verts=5)
+            wall_kit._add_rod(f"RWF_BarbB_{si}_{bi}", (bx + 0.010, by - 0.010, bz - 0.010), (bx - 0.010, by + 0.010, bz + 0.010), 0.0030, mats["wire_metal"], verts=5)
+
+    # 5. Slope-pitched burlap sandbags tucked along downhill & uphill fence toes
+    slope_euler = _ramp_local_basis(u_fence, dx, dy)
+    for ui, du in enumerate((-0.105, 0.105)):
+        ub = u_fence + du
+        for vi, vb in enumerate((-0.26, -0.095, 0.095, 0.26)):
+            zb = _ramp_uv_z(ub, vb) + 0.024
+            bag_loc = _ramp_local_to_world(ub, vb, zb, dx, dy)
+            bag = shared.add_sandbag(f"RWF_Bag_{ui}_{vi}", 0.145, 0.112, 0.060, bag_loc, 0.0, mats["sandbag"], 7200 + dx * 41 + dy * 73 + ui * 19 + vi * 7)
+            bag.rotation_euler = slope_euler
 
     out_path = os.path.join(out_dir, f"{key}.webp")
     bpy.context.scene.render.filepath = out_path

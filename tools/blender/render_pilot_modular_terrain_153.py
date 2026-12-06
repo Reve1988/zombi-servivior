@@ -252,6 +252,10 @@ def render_ramp(key, dx, dy):
     return hill_builder_153.render_ramp_concept(key, dx, dy, setup_sprite_scene, OUT_DIR, ASSET_REL)
 
 
+def render_ramp_wire(key, dx, dy):
+    return hill_builder_153.render_ramp_wire_concept(key, dx, dy, setup_sprite_scene, OUT_DIR, ASSET_REL)
+
+
 def scale_place(objs, scale_xyz=(1, 1, 1), loc=(0, 0, 0), rot_deg=0.0):
     M_rot = Matrix.Rotation(math.radians(rot_deg), 4, "Z")
     M_loc = Matrix.Translation(loc)
@@ -435,25 +439,30 @@ def main():
             only_mode = argv[idx + 1]
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    if only_mode == "hill":
+    if only_mode in ("hill", "ramp_wire"):
         manifest = load_existing_manifest()
         if len(manifest) < 30:
-            raise RuntimeError(f"Expected >=30 existing terrain manifest entries for --only hill, found {len(manifest)}")
+            raise RuntimeError(f"Expected >=30 existing terrain manifest entries for --only {only_mode}, found {len(manifest)}")
     else:
         manifest = {}
 
-    for mask in range(15):
-        print(f"[ModularTerrain] Rendering plateau_m{mask}...", flush=True)
-        manifest[f"plateau_m{mask}"] = render_plateau(f"plateau_m{mask}", mask, variant=0)
-    for vi in range(3):
-        print(f"[ModularTerrain] Rendering plateau_m15_v{vi}...", flush=True)
-        manifest[f"plateau_m15_v{vi}"] = render_plateau(f"plateau_m15_v{vi}", 15, variant=vi)
+    if only_mode != "ramp_wire":
+        for mask in range(15):
+            print(f"[ModularTerrain] Rendering plateau_m{mask}...", flush=True)
+            manifest[f"plateau_m{mask}"] = render_plateau(f"plateau_m{mask}", mask, variant=0)
+        for vi in range(3):
+            print(f"[ModularTerrain] Rendering plateau_m15_v{vi}...", flush=True)
+            manifest[f"plateau_m15_v{vi}"] = render_plateau(f"plateau_m15_v{vi}", 15, variant=vi)
 
-    for key, dx, dy in (("ramp_e", 1, 0), ("ramp_w", -1, 0), ("ramp_s", 0, 1), ("ramp_n", 0, -1)):
+        for key, dx, dy in (("ramp_e", 1, 0), ("ramp_w", -1, 0), ("ramp_s", 0, 1), ("ramp_n", 0, -1)):
+            print(f"[ModularTerrain] Rendering {key}...", flush=True)
+            manifest[key] = render_ramp(key, dx, dy)
+
+    for key, dx, dy in (("ramp_wire_e", 1, 0), ("ramp_wire_w", -1, 0), ("ramp_wire_s", 0, 1), ("ramp_wire_n", 0, -1)):
         print(f"[ModularTerrain] Rendering {key}...", flush=True)
-        manifest[key] = render_ramp(key, dx, dy)
+        manifest[key] = render_ramp_wire(key, dx, dy)
 
-    if only_mode != "hill":
+    if only_mode not in ("hill", "ramp_wire"):
         for vi in range(6):
             print(f"[ModularTerrain] Rendering obs_low_v{vi}...", flush=True)
             manifest[f"obs_low_v{vi}"] = render_low_obstacle(vi)
@@ -462,15 +471,29 @@ def main():
             print(f"[ModularTerrain] Rendering obs_tall_v{vi}...", flush=True)
             manifest[f"obs_tall_v{vi}"] = render_tall_obstacle(vi)
 
+    # Order manifest cleanly: plateau -> ramp -> ramp_wire -> obs_low -> obs_tall
+    ordered_keys = (
+        [f"plateau_m{m}" for m in range(15)]
+        + [f"plateau_m15_v{v}" for v in range(3)]
+        + ["ramp_e", "ramp_w", "ramp_s", "ramp_n"]
+        + ["ramp_wire_e", "ramp_wire_w", "ramp_wire_s", "ramp_wire_n"]
+        + [f"obs_low_v{v}" for v in range(6)]
+        + [f"obs_tall_v{v}" for v in range(6)]
+    )
+    ordered = {k: manifest[k] for k in ordered_keys if k in manifest}
+    for k, v in manifest.items():
+        if k not in ordered:
+            ordered[k] = v
+
     js_out = (
         "window.ZS = window.ZS || {};\n"
         "ZS.MINIATURE_PILOT_TERRAIN = "
-        + json.dumps(manifest, indent=2, ensure_ascii=False)
+        + json.dumps(ordered, indent=2, ensure_ascii=False)
         + ";\n"
     )
     with open(JS_OUT, "w", encoding="utf-8") as f:
         f.write(js_out)
-    print(f"[ModularTerrain] Wrote {len(manifest)} sprites -> {JS_OUT}", flush=True)
+    print(f"[ModularTerrain] Wrote {len(ordered)} sprites -> {JS_OUT}", flush=True)
 
 
 if __name__ == "__main__":
