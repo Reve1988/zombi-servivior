@@ -221,9 +221,9 @@ ZS.DATA = (function () {
   };
 
   const GATE_TIERS = {
-    1: { level: 1, name: '철조망 바리케이드 통문', reqTech: null, cost: { wood: 6, scrap: 8 }, maxHp: 240, gateSlowRadius: 1.15, gateSlowFactor: 0.82, thornsRatio: 0.15, thornsMin: 4, allowWallMount: false, topZ: 16.5 },
-    2: { level: 2, name: '전술 방호 게이트', reqTech: 'def_t1', upCost: { wood: 8, scrap: 14, coin: 6 }, maxHp: 480, gateSlowRadius: 1.15, gateSlowFactor: 0.75, thornsRatio: 0, thornsMin: 0, allowWallMount: false, topZ: 26.5 },
-    3: { level: 3, name: '전자식 쇼크 게이트', reqTech: 'def_t2', upCost: { wood: 12, scrap: 28, coin: 18 }, maxHp: 880, gateSlowRadius: 1.25, gateSlowFactor: 0.60, thornsRatio: 0.35, thornsMin: 8, allowWallMount: false, topZ: 28.0 }
+    1: { level: 1, name: '철조망 바리케이드 통문', reqTech: null, cost: { wood: 6, scrap: 8 }, maxHp: 180, gateSlowRadius: 1.15, gateSlowFactor: 0.82, thornsRatio: 0.15, thornsMin: 4, allowWallMount: false, topZ: 16.5 },
+    2: { level: 2, name: '전술 방호 게이트', reqTech: 'def_t1', upCost: { wood: 8, scrap: 14, coin: 6 }, maxHp: 360, gateSlowRadius: 1.15, gateSlowFactor: 0.75, thornsRatio: 0, thornsMin: 0, allowWallMount: false, topZ: 26.5 },
+    3: { level: 3, name: '전자식 쇼크 게이트', reqTech: 'def_t2', upCost: { wood: 12, scrap: 28, coin: 18 }, maxHp: 640, gateSlowRadius: 1.25, gateSlowFactor: 0.60, thornsRatio: 0.35, thornsMin: 8, allowWallMount: false, topZ: 28.0 }
   };
 
   const TRAP_TIERS = {
@@ -1113,12 +1113,12 @@ ZS.DATA = (function () {
       subType: 'gate',
       reqHqLevel: 1,
       cost: { wood: 6, scrap: 8 },
-      maxHp: 240,
+      maxHp: 180,
       allowWallMount: false,
       gateSlowRadius: 1.15,
       gateSlowFactor: 0.82,
       thornsRatio: 0.15,
-      desc: '[3단 진화 전술 관문] 철조망 통문(1단·둔화 18%·반사 15%) → 전술 방호 게이트(2단·25%) → 전자식 쇼크 게이트(3단·40%·반사 35%). 성벽 킬존 유인 가중치(2.0) 고정 (거치 불가).'
+      desc: '[3단 진화 전술 관문] 철조망 통문(1단·둔화 18%·반사 15%) → 전술 방호 게이트(2단·25%) → 전자식 쇼크 게이트(3단·40%·반사 35%). 근접·인접 구역 킬존 유인 가중치(3.5) 적용 (거치 불가).'
     },
     razor_pad: {
       id: 'razor_pad',
