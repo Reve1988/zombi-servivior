@@ -450,14 +450,48 @@ ZS.MiniatureBg = (function () {
 
   const WALK_CYCLE = [0, 1, 2, 1];
 
+  function getMountedSpriteKey(unit, wallLv) {
+    if (!unit) return null;
+    const id = unit.id;
+    const lv = unit.level || 1;
+    const mTok = (wallLv || 2) >= 3 ? 'conc' : 'hesco';
+    const lvTok = lv <= 1 ? '' : lv === 2 ? '_lv2' : '_lv3';
+    if (id === 'rifle_bunker') {
+      const aim = unit.aimAngle != null ? unit.aimAngle : 0.8;
+      return `rifle${lvTok}_${mTok}_d${quantizeDir8(aim)}`;
+    }
+    if (id === 'shotgun_post') {
+      const aim = unit.aimAngle != null ? unit.aimAngle : 0.8;
+      return `shotgun${lvTok}_${mTok}_d${quantizeDir8(aim)}`;
+    }
+    if (id === 'vulcan_turret') {
+      const aim = unit.aimAngle != null ? unit.aimAngle : 0.8;
+      return `vulcan${lvTok}_${mTok}_d${quantizeDir8(aim)}`;
+    }
+    if (id === 'led_floodlight') {
+      const fDir = unit.dir != null ? ((unit.dir | 0) % 4 + 4) % 4 : (unit.aimAngle != null ? quantizeDir4(unit.aimAngle) : 0);
+      return `led_floodlight${lvTok}_${mTok}_d${fDir}`;
+    }
+    return null;
+  }
+
   function tryDrawMountedUnit(ctx, unit, tx, ty, baseZ, state, powered, zScale) {
     preload();
     if (!isBuildingsEnabled() || !unit) return false;
     const id = unit.id;
     if (id !== 'rifle_bunker' && id !== 'shotgun_post' && id !== 'vulcan_turret' && id !== 'led_floodlight') return false;
-    const key = getStructureSpriteKey(unit, state, 0, tx, ty, 0);
-    if (!key) return false;
-    if (!drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, baseZ, 0.78)) return false;
+    const wallCell = state && state.structGrid && state.structGrid[ty] && state.structGrid[ty][tx];
+    const wallLv = (wallCell && wallCell.id === 'barricade_wall' && wallCell.level) ? wallCell.level : (baseZ >= 20 ? 3 : 2);
+    const mKey = getMountedSpriteKey(unit, wallLv);
+    let drew = false;
+    if (mKey && bldgRecs[mKey] && bldgRecs[mKey].ready) {
+      drew = drawTileSprite(ctx, bldgRecs, mKey, tx, ty, zScale, baseZ, 1.0);
+    }
+    if (!drew) {
+      const key = getStructureSpriteKey(unit, state, 0, tx, ty, 0);
+      if (!key) return false;
+      if (!drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, baseZ, 0.78)) return false;
+    }
     const R = ZS._Renderer;
     if ((id === 'vulcan_turret' || id === 'led_floodlight') && powered && !(unit.empStunTimer > 0) && R && Array.isArray(R.emissiveList)) {
       const gz = baseZ + (id === 'led_floodlight' ? 20 : 6);

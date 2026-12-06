@@ -360,8 +360,18 @@
       z-index: 2;
     }
 
+    .wall-underlay-sprite {
+      position: absolute;
+      display: block;
+      object-fit: contain;
+      image-rendering: auto;
+      pointer-events: none;
+      z-index: 1;
+    }
+
     .sil-mode .unit-sprite,
-    .sil-mode .bldg-sprite {
+    .sil-mode .bldg-sprite,
+    .sil-mode .wall-underlay-sprite {
       filter: brightness(0.06) contrast(1.25);
     }
 
@@ -998,6 +1008,7 @@
         showGrid: true,
         theme: 'ground',
         variants: {},
+        mountMode: {},
         groundLoaded: false,
         modalEntry: null,
         sheetScale: 'large',
@@ -1111,15 +1122,17 @@
 
       function getStageLabel(key) {
         if (STAGE_LABELS[key]) return STAGE_LABELS[key];
-        const cm = /^(rifle|rifle_lv2|rifle_lv3|shotgun|shotgun_lv2|shotgun_lv3|sniper|sniper_lv2|sniper_lv3|vulcan|vulcan_lv2|vulcan_lv3|missile|missile_lv2|missile_lv3)_d([0-7])$/.exec(key);
+        const cm = /^(rifle|rifle_lv2|rifle_lv3|shotgun|shotgun_lv2|shotgun_lv3|sniper|sniper_lv2|sniper_lv3|vulcan|vulcan_lv2|vulcan_lv3|missile|missile_lv2|missile_lv3)(?:_(hesco|conc))?_d([0-7])$/.exec(key);
         if (cm) {
-          const dIdx = Number(cm[2]);
-          return `${COMBAT_STAGE_PREFIXES[cm[1]]} · d${dIdx} (${DIR_NAMES[dIdx]})`;
+          const dIdx = Number(cm[3]);
+          const mLabel = cm[2] === 'hesco' ? ' · 헤스코 장착' : cm[2] === 'conc' ? ' · 콘크리트 장착' : '';
+          return `${COMBAT_STAGE_PREFIXES[cm[1]]}${mLabel} · d${dIdx} (${DIR_NAMES[dIdx]})`;
         }
-        const fm = /^(led_floodlight|led_floodlight_lv2|led_floodlight_lv3)_d([0-3])$/.exec(key);
+        const fm = /^(led_floodlight|led_floodlight_lv2|led_floodlight_lv3)(?:_(hesco|conc))?_d([0-3])$/.exec(key);
         if (fm) {
-          const dIdx = Number(fm[2]);
-          return `${FLOOD_STAGE_PREFIXES[fm[1]]} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
+          const dIdx = Number(fm[3]);
+          const mLabel = fm[2] === 'hesco' ? ' · 헤스코 장착' : fm[2] === 'conc' ? ' · 콘크리트 장착' : '';
+          return `${FLOOD_STAGE_PREFIXES[fm[1]]}${mLabel} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
         }
         const m = /^(wall_lv1|wall_lv3|wall)_m(\d+)$/.exec(key);
         if (m) {
@@ -1301,6 +1314,7 @@
             name: (ov && ov.name) || item.name,
             requiresPower: !!item.requiresPower,
             rotatable,
+            wallMountable: !!item.canMountOnWall,
             prefix: id.split('_')[0],
             variants: normalizeVariants(variants),
             defaultVariantId: ui.variants[`bldg:${id}`] || null,
@@ -1435,6 +1449,7 @@
             overrideName: '탐조등',
             overrideDesc: 'Lv.1 전술 탐조등 → Lv.2 고출력 전술 탐조등 → Lv.3 초고휘도 전술 탐조등까지 3단계 진화 × 4방향 회전(0°/90°/180°/270°).',
             rotatable: true,
+            wallMountable: true,
             dirCount: 4,
             prefix: 'led_floodlight',
             variants: [
@@ -1470,6 +1485,7 @@
             requiresPower: !!item.requiresPower,
             animatedRotor: !!cfg.animatedRotor,
             rotatable: !!cfg.rotatable,
+            wallMountable: !!cfg.wallMountable || !!item.canMountOnWall,
             dirCount: cfg.dirCount || 8,
             prefix: cfg.prefix || '',
             variants: normVars,
@@ -1574,9 +1590,35 @@
         }
         if (entry.rotatable) {
           const rPrefix = (selV && selV.rotPrefix) || entry.prefix;
+          const mMode = entry.wallMountable ? (ui.mountMode[entry.key] || 'ground') : 'ground';
+          const mTok = (mMode === 'hesco' || mMode === 'conc') ? `_${mMode}` : '';
+          const candidate = `${rPrefix}${mTok}_d${resolveDirIndex(tickStep, entry)}`;
+          if (BLDGS[candidate]) return candidate;
           return `${rPrefix}_d${resolveDirIndex(tickStep, entry)}`;
         }
         return selV ? selV.key : entry.defaultSpriteKey;
+      }
+
+      function renderMountedOrGroundAnchorHtml(skey, meta, sc, idAttr, entryKeyAttr, altText) {
+        const isHesco = skey.includes('_hesco_');
+        const isConc = skey.includes('_conc_');
+        let wallUnderlayHtml = '';
+        if (isHesco || isConc) {
+          const wallKey = isConc ? 'wall_lv3_m5' : 'wall_m5';
+          const wMeta = BLDGS[wallKey];
+          if (wMeta) {
+            wallUnderlayHtml = `<img class="wall-underlay-sprite" src="${ASSET_PREFIX + wMeta.src}" alt="" style="left:${(8 * sc).toFixed(1)}px;top:${(34 * sc).toFixed(1)}px;width:${Math.round(wMeta.logW * sc)}px;height:${Math.round(wMeta.logH * sc)}px;" />`;
+          }
+        }
+        const szW = Math.round(meta.logW * sc);
+        const szH = Math.round(meta.logH * sc);
+        return `
+          <div class="sprite-anchor">
+            ${(!isHesco && !isConc && meta.logW <= 260) ? isoGuideHtml(sc) : ''}
+            ${wallUnderlayHtml}
+            <img ${idAttr ? `id="${idAttr}"` : ''} class="bldg-sprite" ${entryKeyAttr ? `data-bldg-entry="${entryKeyAttr}"` : ''} loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${altText}" style="width:${szW}px;height:${szH}px;" />
+          </div>
+        `;
       }
 
       function matchesSearch(entry, q) {
@@ -1663,21 +1705,25 @@
           const skey = getActiveSpriteKey(entry, tickStep);
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
-          stageHtml = `
-            <div class="sprite-anchor">
-              ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
-              <img class="bldg-sprite" data-bldg-entry="${entry.key}" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${entry.name}" style="width:${sz.w}px;height:${sz.h}px;" />
-            </div>
-          `;
+          stageHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, '', entry.key, entry.name);
           resText = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
         }
 
         const selV = getSelectedVariant(entry);
+        const mountBarHtml = entry.wallMountable
+          ? `<div class="variant-bar" aria-label="배치 형태 선택">${[
+              { id: 'ground', label: '지상' },
+              { id: 'hesco', label: '헤스코 방벽' },
+              { id: 'conc', label: '콘크리트 방벽' }
+            ]
+              .map((m) => `<button class="v-pill ${(ui.mountMode[entry.key] || 'ground') === m.id ? 'active' : ''}" type="button" data-mount-entry="${entry.key}" data-mount-mode="${m.id}">${m.label}</button>`)
+              .join('')}</div>`
+          : '';
         const variantHtml = entry.variants
           ? `<div class="variant-bar">${entry.variants
               .map((v) => `<button class="v-pill ${selV && selV.id === v.id ? 'active' : ''}" type="button" data-entry="${entry.key}" data-vid="${v.id}">${v.label}</button>`)
-              .join('')}</div>`
-          : '';
+              .join('')}</div>${mountBarHtml}`
+          : mountBarHtml;
 
         const stageLineHtml = selV
           ? `<div class="card-stage-line" data-stage-line="${entry.key}">${selV.fullLabel}${selV.note ? ' · ' + selV.note : ''}</div>`
@@ -1867,10 +1913,7 @@
         return `
           <div class="sheet-cell ${isSelected ? 'active' : ''}" data-sprite-key="${spriteKey}" data-sel-id="${selId}">
             <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
-              <div class="sprite-anchor">
-                ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
-                <img class="bldg-sprite" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${label}" style="width:${sz.w}px;height:${sz.h}px;" />
-              </div>
+              ${renderMountedOrGroundAnchorHtml(spriteKey, meta, sz.sc, '', '', label)}
             </div>
             <div class="sheet-cell-foot">
               <div class="sheet-cell-label">${label}</div>
@@ -1933,21 +1976,20 @@
           const matchedVar = (entry.variants || []).find((v) => v.id === ui.modalSelected) || (ui.modalSelected ? null : getSelectedVariant(entry));
           let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && (BLDGS[ui.modalSelected] || (entry.kind === 'terrain' && TERRAIN[ui.modalSelected]))) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
           if (entry.rotatable && matchedVar && matchedVar.rotPrefix) {
-            skey = `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep, entry)}`;
+            const mTok = (entry.wallMountable && (ui.turretFilter === 'hesco' || ui.turretFilter === 'conc')) ? `_${ui.turretFilter}` : '';
+            const cand = `${matchedVar.rotPrefix}${mTok}_d${resolveDirIndex(animStep, entry)}`;
+            skey = BLDGS[cand] ? cand : `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep, entry)}`;
           }
           const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
-          if (matchedVar) {
+          if (skey.includes('_hesco_') || skey.includes('_conc_')) {
+            heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
+          } else if (matchedVar) {
             heroTag = `${matchedVar.fullLabel} (${meta.logW * 4}×${meta.logH * 4})`;
           } else if (BLDGS[skey] || (entry.kind === 'terrain' && TERRAIN[skey])) {
             heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
           }
-          previewHtml = `
-            <div class="sprite-anchor">
-              ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
-              <img id="modal-hero-img" class="bldg-sprite" src="${ASSET_PREFIX + meta.src}" alt="${entry.name}" style="width:${sz.w}px;height:${sz.h}px;" />
-            </div>
-          `;
+          previewHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, 'modal-hero-img', '', entry.name);
         }
 
         const chips = (entry.badges || []).map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`).join('');
@@ -1995,7 +2037,9 @@
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
           `;
         } else if (entry.rotatable && entry.variants) {
-          const isStages = ui.turretFilter !== 'dirs';
+          const filter = ui.turretFilter;
+          const isStages = filter !== 'dirs';
+          const mountTok = (filter === 'hesco' || filter === 'conc') ? `_${filter}` : '';
           const dirCount = entry.dirCount || 8;
           const curVid = (entry.variants.some((v) => v.id === ui.modalSelected) ? ui.modalSelected : null)
             || ui.variants[entry.key] || entry.defaultVariantId;
@@ -2005,8 +2049,10 @@
           let items = [];
           if (isStages) {
             items = entry.variants.map((it) => {
-              const skey = `${it.rotPrefix || entry.prefix}_d${dirIdx}`;
-              return { meta: BLDGS[skey] || BLDGS[it.key], skey, selId: it.id, label: it.fullLabel, note: it.note };
+              const rp = it.rotPrefix || entry.prefix;
+              const skey = `${rp}${mountTok}_d${dirIdx}`;
+              const mLbl = filter === 'hesco' ? ' · 헤스코 장착' : filter === 'conc' ? ' · 콘크리트 장착' : '';
+              return { meta: BLDGS[skey] || BLDGS[it.key], skey, selId: mountTok ? skey : it.id, label: `${it.fullLabel}${mLbl}`, note: it.note };
             }).filter((o) => o.meta);
           } else if (dirCount === 4) {
             for (const v of entry.variants) {
@@ -2026,17 +2072,24 @@
           const maxLogH = Math.max(...items.map((o) => o.meta.logH));
           const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
           const activeSel = isStages
-            ? curVid
+            ? (mountTok ? (ui.modalSelected || (items[0] && items[0].skey)) : curVid)
             : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : `${rotPrefix}_d${dirIdx}`);
           const cells = items.map((o) => buildImgCell(o.meta, o.skey, o.selId, o.label, o.note, cellLay, activeSel === o.selId));
           const dirsBtnLabel = dirCount === 4 ? `4방위 전체 (${items.length === 12 ? 12 : entry.variants.length * 4}종)` : '8방위 회전 (8종)';
-          const sheetHeaderTitle = isStages
-            ? `${entry.name} 단계 비교 (${entry.variants.length}종 · d${dirIdx})`
-            : (dirCount === 4 ? `${entry.name} 4방위 전체 회전 시트 (${entry.variants.length}단계 × 4방향 · 12종)` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`);
+          const sheetHeaderTitle =
+            filter === 'hesco' ? `${entry.name} 헤스코 방벽 장착 (${entry.variants.length}종 · d${dirIdx})` :
+            filter === 'conc' ? `${entry.name} 콘크리트 방벽 장착 (${entry.variants.length}종 · d${dirIdx})` :
+            isStages ? `${entry.name} 단계 비교 (${entry.variants.length}종 · d${dirIdx})` :
+            (dirCount === 4 ? `${entry.name} 4방위 전체 회전 시트 (${entry.variants.length}단계 × 4방향 · 12종)` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`);
+          const mountFilterBtnsHtml = entry.wallMountable
+            ? `<button class="ctrl-btn ${filter === 'hesco' ? 'active' : ''}" type="button" data-turret-filter="hesco">헤스코 장착 (3종)</button>
+               <button class="ctrl-btn ${filter === 'conc' ? 'active' : ''}" type="button" data-turret-filter="conc">콘크리트 장착 (3종)</button>`
+            : '';
           const turretFilterBtnsHtml = `
             <div class="btn-seg" role="group" aria-label="회전 유닛 시트 보기">
-              <button class="ctrl-btn ${isStages ? 'active' : ''}" type="button" data-turret-filter="stages">단계 비교 (${entry.variants.length}종)</button>
-              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-turret-filter="dirs">${dirsBtnLabel}</button>
+              <button class="ctrl-btn ${filter === 'stages' || !filter ? 'active' : ''}" type="button" data-turret-filter="stages">단계 비교 (${entry.variants.length}종)</button>
+              ${mountFilterBtnsHtml}
+              <button class="ctrl-btn ${filter === 'dirs' ? 'active' : ''}" type="button" data-turret-filter="dirs">${dirsBtnLabel}</button>
             </div>
           `;
           sheetHtml = `
@@ -2177,6 +2230,10 @@
         ui.modalEntry = null;
         ui.modalSelected = null;
         document.getElementById('detail-modal').classList.remove('open');
+        const mb = document.getElementById('modal-body');
+        if (mb) mb.innerHTML = '';
+        const ms = document.getElementById('modal-sheet-wrap');
+        if (ms) ms.innerHTML = '';
       }
 
       function updateAnimatedSprites() {
@@ -2286,6 +2343,14 @@
           if (entry) openDetailModal(entry);
           return;
         }
+        const mBtn = e.target.closest('[data-mount-entry]');
+        if (mBtn) {
+          e.stopPropagation();
+          const mKey = mBtn.dataset.mountEntry;
+          ui.mountMode[mKey] = mBtn.dataset.mountMode || 'ground';
+          renderCatalog();
+          return;
+        }
         const vBtn = e.target.closest('.v-pill');
         if (vBtn) {
           e.stopPropagation();
@@ -2349,6 +2414,7 @@
         const trtBtn = e.target.closest('[data-turret-filter]');
         if (trtBtn) {
           ui.turretFilter = trtBtn.dataset.turretFilter;
+          ui.modalSelected = null;
           renderModalBody();
           return;
         }

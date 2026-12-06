@@ -19,6 +19,7 @@ import numpy as np
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 import miniature_kit as kit  # noqa: E402
+import zombie_builder_153  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
 OUT_DIR = os.path.join(REPO, "assets", "miniature", "pilot153", "units")
@@ -269,15 +270,15 @@ def render_archetype_sheet(z_type):
     cols, rows = 8, 3
 
     scene = setup_unit_scene(log_w, log_h, origin_y, samples=64)
-    mats = build_unit_materials(z_type)
-    rig = build_zombie_rig(z_type, mats, sp["scale"])
+    mats = zombie_builder_153.build_unit_materials(z_type)
+    rig = zombie_builder_153.build_zombie_rig(z_type, mats, sp["scale"])
 
     tmp_png = os.path.join(OUT_DIR, f"_tmp_{z_type}.png")
     sheet = np.zeros((rows * cell_h, cols * cell_w, 4), dtype=np.float32)
 
     for f_idx in range(rows):
         for d_idx in range(cols):
-            apply_pose(rig, z_type, d_idx, f_idx)
+            zombie_builder_153.apply_pose(rig, z_type, d_idx, f_idx)
             scene.render.filepath = tmp_png
             bpy.ops.render.render(write_still=True)
 
