@@ -265,5 +265,138 @@ ZS.MINIATURE_PILOT_TERRAIN = {
     "logH": 144,
     "originX": 68,
     "originY": 96
+  },
+  "floor_asphalt_m0": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m0.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m1": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m1.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m2": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m2.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m3": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m3.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m4": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m4.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m5": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m5.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m6": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m6.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m7": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m7.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m8": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m8.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m9": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m9.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m10": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m10.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m11": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m11.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m12": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m12.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m13": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m13.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m14": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m14.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_asphalt_m15": {
+    "src": "assets/miniature/pilot153/terrain/floor_asphalt_m15.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_steel_deck": {
+    "src": "assets/miniature/pilot153/terrain/floor_steel_deck.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_lounge_tile": {
+    "src": "assets/miniature/pilot153/terrain/floor_lounge_tile.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
+  },
+  "floor_hazard_mat": {
+    "src": "assets/miniature/pilot153/terrain/floor_hazard_mat.webp",
+    "logW": 84,
+    "logH": 56,
+    "originX": 42,
+    "originY": 28
   }
 };

@@ -24,6 +24,7 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, SCRIPT_DIR)
 import miniature_kit as kit  # noqa: E402
 import hill_builder_153  # noqa: E402
+import floor_builder_153  # noqa: E402
 from mathutils import Vector, Matrix  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -422,6 +423,26 @@ def render_tall_obstacle(idx):
     return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
 
 
+def render_floor_tile(key, floor_kind, mask=0):
+    log_w, log_h, origin_x, origin_y = 84, 56, 42, 28
+    setup_sprite_scene(log_w, log_h, origin_y, samples=80)
+    mats = floor_builder_153.build_floor_materials()
+    if floor_kind == "asphalt":
+        floor_builder_153.build_asphalt_tile(mask, mats)
+    elif floor_kind == "steel_deck":
+        floor_builder_153.build_steel_deck_tile(mats)
+    elif floor_kind == "lounge_tile":
+        floor_builder_153.build_lounge_tile(mats)
+    elif floor_kind == "hazard_mat":
+        floor_builder_153.build_hazard_mat_tile(mats)
+    else:
+        raise ValueError(f"Unknown floor_kind: {floor_kind}")
+    out_path = os.path.join(OUT_DIR, f"{key}.webp")
+    bpy.context.scene.render.filepath = out_path
+    bpy.ops.render.render(write_still=True)
+    return {"src": ASSET_REL + f"{key}.webp", "logW": log_w, "logH": log_h, "originX": origin_x, "originY": origin_y}
+
+
 def load_existing_manifest():
     if not os.path.exists(JS_OUT):
         return {}
@@ -439,14 +460,14 @@ def main():
             only_mode = argv[idx + 1]
 
     os.makedirs(OUT_DIR, exist_ok=True)
-    if only_mode in ("hill", "ramp_wire"):
+    if only_mode in ("hill", "ramp_wire", "floors"):
         manifest = load_existing_manifest()
         if len(manifest) < 30:
             raise RuntimeError(f"Expected >=30 existing terrain manifest entries for --only {only_mode}, found {len(manifest)}")
     else:
         manifest = {}
 
-    if only_mode != "ramp_wire":
+    if only_mode not in ("ramp_wire", "floors"):
         for mask in range(15):
             print(f"[ModularTerrain] Rendering plateau_m{mask}...", flush=True)
             manifest[f"plateau_m{mask}"] = render_plateau(f"plateau_m{mask}", mask, variant=0)
@@ -458,11 +479,12 @@ def main():
             print(f"[ModularTerrain] Rendering {key}...", flush=True)
             manifest[key] = render_ramp(key, dx, dy)
 
-    for key, dx, dy in (("ramp_wire_e", 1, 0), ("ramp_wire_w", -1, 0), ("ramp_wire_s", 0, 1), ("ramp_wire_n", 0, -1)):
-        print(f"[ModularTerrain] Rendering {key}...", flush=True)
-        manifest[key] = render_ramp_wire(key, dx, dy)
+    if only_mode != "floors":
+        for key, dx, dy in (("ramp_wire_e", 1, 0), ("ramp_wire_w", -1, 0), ("ramp_wire_s", 0, 1), ("ramp_wire_n", 0, -1)):
+            print(f"[ModularTerrain] Rendering {key}...", flush=True)
+            manifest[key] = render_ramp_wire(key, dx, dy)
 
-    if only_mode not in ("hill", "ramp_wire"):
+    if only_mode not in ("hill", "ramp_wire", "floors"):
         for vi in range(6):
             print(f"[ModularTerrain] Rendering obs_low_v{vi}...", flush=True)
             manifest[f"obs_low_v{vi}"] = render_low_obstacle(vi)
@@ -471,7 +493,20 @@ def main():
             print(f"[ModularTerrain] Rendering obs_tall_v{vi}...", flush=True)
             manifest[f"obs_tall_v{vi}"] = render_tall_obstacle(vi)
 
-    # Order manifest cleanly: plateau -> ramp -> ramp_wire -> obs_low -> obs_tall
+    if only_mode in (None, "floors"):
+        for mask in range(16):
+            key = f"floor_asphalt_m{mask}"
+            print(f"[ModularTerrain] Rendering {key}...", flush=True)
+            manifest[key] = render_floor_tile(key, "asphalt", mask)
+        for key, fkind in (
+            ("floor_steel_deck", "steel_deck"),
+            ("floor_lounge_tile", "lounge_tile"),
+            ("floor_hazard_mat", "hazard_mat"),
+        ):
+            print(f"[ModularTerrain] Rendering {key}...", flush=True)
+            manifest[key] = render_floor_tile(key, fkind, 0)
+
+    # Order manifest cleanly: plateau -> ramp -> ramp_wire -> obs_low -> obs_tall -> floor
     ordered_keys = (
         [f"plateau_m{m}" for m in range(15)]
         + [f"plateau_m15_v{v}" for v in range(3)]
@@ -479,6 +514,8 @@ def main():
         + ["ramp_wire_e", "ramp_wire_w", "ramp_wire_s", "ramp_wire_n"]
         + [f"obs_low_v{v}" for v in range(6)]
         + [f"obs_tall_v{v}" for v in range(6)]
+        + [f"floor_asphalt_m{m}" for m in range(16)]
+        + ["floor_steel_deck", "floor_lounge_tile", "floor_hazard_mat"]
     )
     ordered = {k: manifest[k] for k in ordered_keys if k in manifest}
     for k, v in manifest.items():

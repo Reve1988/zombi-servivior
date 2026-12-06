@@ -435,7 +435,7 @@ window.ZS = window.ZS || {};
           const fid = (fRow && fRow[x]) || null;
           terrainCache.floorIds[rowOff + x] = fid;
           if (tCell && (tCell.kind === 'rock' || tCell.kind === 'ramp' || tCell.kind === 'plateau')) continue;
-          if (fid) drawFloorTile(tctx, x, y, fid, 1.0);
+          if (fid) drawFloorTile(tctx, x, y, fid, 1.0, state);
         }
       }
       terrainCache.bakeCount += 1;
@@ -705,7 +705,7 @@ window.ZS = window.ZS || {};
           const tCell = tRow && tRow[x];
           if (tCell && (tCell.kind === 'rock' || tCell.kind === 'ramp' || tCell.kind === 'plateau')) continue;
           if (!isGridVisible(x + 0.5, y + 0.5, fPadX, fPadY, fPadY, w, h)) continue;
-          drawFloorTile(ctx, x, y, fid, zScale);
+          drawFloorTile(ctx, x, y, fid, zScale, state);
         }
       }
     }
@@ -1140,7 +1140,11 @@ window.ZS = window.ZS || {};
     ctx.restore();
   }
 
-  function drawFloorTile(ctx, x, y, floorId, zScale) {
+  function drawFloorTile(ctx, x, y, floorId, zScale, stateOpt) {
+    if (ZS.MiniatureBg && ZS.MiniatureBg.tryDrawFloorTile) {
+      const floorState = stateOpt !== undefined ? stateOpt : (ZS.Game && ZS.Game.state) || null;
+      if (ZS.MiniatureBg.tryDrawFloorTile(ctx, x, y, floorId, floorState, zScale)) return;
+    }
     const Iso = ZS.Iso;
     const isPlain = isPlainDetailFallback();
     if (floorId === 'asphalt') {
@@ -1527,7 +1531,7 @@ window.ZS = window.ZS || {};
       const prevElev = Iso.getElevationOffset ? Iso.getElevationOffset() : 0;
       Iso.setElevationOffset(elev);
       try {
-        drawFloorTile(ctx, tx, ty, fid, zScale);
+        drawFloorTile(ctx, tx, ty, fid, zScale, state);
       } finally {
         Iso.setElevationOffset(prevElev);
       }

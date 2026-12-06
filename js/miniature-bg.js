@@ -249,6 +249,41 @@ ZS.MiniatureBg = (function () {
     return true;
   }
 
+  function getFloorSpriteKey(floorId, tx, ty, state) {
+    if (!floorId) return null;
+    if (floorId === 'steel_deck') return 'floor_steel_deck';
+    if (floorId === 'lounge_tile') return 'floor_lounge_tile';
+    if (floorId === 'hazard_mat') return 'floor_hazard_mat';
+    if (floorId === 'asphalt') {
+      const fg = state && state.floorGrid;
+      if (!fg) return 'floor_asphalt_m10';
+      const tg = state.terrainGrid;
+      const tHere = tg && tg[ty] && tg[ty][tx];
+      const onPlat = Boolean(tHere && tHere.kind === 'plateau');
+      const isConn = (nx, ny) => {
+        if (ny < 0 || nx < 0 || ny >= fg.length || nx >= (fg[ny] ? fg[ny].length : 0)) return false;
+        if (fg[ny][nx] !== 'asphalt') return false;
+        const tNbr = tg && tg[ny] && tg[ny][nx];
+        if (tNbr && (tNbr.kind === 'rock' || tNbr.kind === 'ramp')) return false;
+        return Boolean(tNbr && tNbr.kind === 'plateau') === onPlat;
+      };
+      const mask = (isConn(tx, ty - 1) ? 1 : 0)
+        | (isConn(tx + 1, ty) ? 2 : 0)
+        | (isConn(tx, ty + 1) ? 4 : 0)
+        | (isConn(tx - 1, ty) ? 8 : 0);
+      return 'floor_asphalt_m' + mask;
+    }
+    return null;
+  }
+
+  function tryDrawFloorTile(ctx, tx, ty, floorId, state, zScale) {
+    preload();
+    if (!isEnabled()) return false;
+    const key = getFloorSpriteKey(floorId, tx, ty, state);
+    if (!key) return false;
+    return drawTileSprite(ctx, terrainRecs, key, tx, ty, zScale, 0);
+  }
+
   function tryDrawPlateauTile(ctx, tx, ty, connMask, zScale) {
     preload();
     if (!isEnabled()) return false;
@@ -367,7 +402,16 @@ ZS.MiniatureBg = (function () {
 
   function getItemThumbnailUrl(itemId, tierOpt) {
     preload();
-    if (!isBuildingsEnabled() || !BLDG_MANIFEST || !itemId) return '';
+    if (!itemId) return '';
+    if (TERRAIN_MANIFEST) {
+      if (itemId === 'asphalt' && TERRAIN_MANIFEST.floor_asphalt_m10 && TERRAIN_MANIFEST.floor_asphalt_m10.src) {
+        return TERRAIN_MANIFEST.floor_asphalt_m10.src;
+      }
+      if ((itemId === 'steel_deck' || itemId === 'lounge_tile' || itemId === 'hazard_mat') && TERRAIN_MANIFEST['floor_' + itemId] && TERRAIN_MANIFEST['floor_' + itemId].src) {
+        return TERRAIN_MANIFEST['floor_' + itemId].src;
+      }
+    }
+    if (!isBuildingsEnabled() || !BLDG_MANIFEST) return '';
     const wallMask = (itemId === 'barricade_wall' || itemId === 'tactical_gate') ? 10 : 0;
     const previewAim = (itemId === 'rifle_bunker' || itemId === 'shotgun_post' || itemId === 'sniper_tower' || itemId === 'vulcan_turret' || itemId === 'missile_pod' || itemId === 'led_floodlight') ? 0 : 0.785;
     const key = getStructureSpriteKey({ id: itemId, level: tierOpt || 1, aimAngle: previewAim, isPreview: true }, null, wallMask, 0, 0, 0);
@@ -670,6 +714,7 @@ ZS.MiniatureBg = (function () {
     getStateKey,
     getIslandImage,
     getBackdropImage,
+    tryDrawFloorTile,
     tryDrawPlateauTile,
     tryDrawRampTile,
     tryDrawRockTile,

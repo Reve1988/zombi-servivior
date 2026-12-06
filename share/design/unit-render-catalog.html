@@ -1141,6 +1141,15 @@
           const hint = WALL_MASK_HINTS[mask];
           return hint ? `${lv} · ${hint}` : `${lv} · m${mask}`;
         }
+        const fm2 = /^floor_asphalt_m(\d+)$/.exec(key);
+        if (fm2) {
+          const mask = Number(fm2[1]);
+          const hint = WALL_MASK_HINTS[mask];
+          return hint ? `전술 아스팔트 · ${hint}` : `전술 아스팔트 · m${mask}`;
+        }
+        if (key === 'floor_steel_deck') return '스틸 체커 데크';
+        if (key === 'floor_lounge_tile') return '모던 테라스 타일';
+        if (key === 'floor_hazard_mat') return '전술 해저드 패드';
         return key;
       }
 
@@ -1150,7 +1159,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
-        { id: 'terrain', title: '지형', note: '39종 · 전체 보드 지면(클릭 로드), 고지대(18)·경사로(4)·철조망 경사로(4)·도시 장애물(12)' }
+        { id: 'terrain', title: '지형', note: '43종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(8)·장애물(12)' }
       ];
 
       function normalizeVariants(list) {
@@ -1509,7 +1518,54 @@
           badges: [{ text: '7264×3832', cls: '' }, { text: '4x Ground', cls: '' }]
         });
 
+        [
+          {
+            id: 'floor_asphalt',
+            name: '전술 아스팔트',
+            spriteKey: 'floor_asphalt_m10',
+            desc: '프리캐스트 콘크리트 연석·차선이 인접 타일에 맞춰 자동 연결되는 아스팔트 바닥재 (16-마스크 · 클릭 시 전체 시트).',
+            badges: [{ text: '16-마스크', cls: '' }, { text: '논리 84×56', cls: '' }]
+          },
+          {
+            id: 'floor_steel_deck',
+            name: '스틸 체커 데크',
+            spriteKey: 'floor_steel_deck',
+            desc: '볼트 체결 강철 체크 플레이트·황동 앵커·콘크리트 하부 받침 바닥재 (논리 84×56 · 원본 4x).',
+            badges: [{ text: '논리 84×56', cls: '' }]
+          },
+          {
+            id: 'floor_lounge_tile',
+            name: '모던 테라스 타일',
+            spriteKey: 'floor_lounge_tile',
+            desc: '세그먼트 석재 연석·트래버틴 판석·세다 목재 데크로 조형된 테라스 바닥재 (논리 84×56 · 원본 4x).',
+            badges: [{ text: '논리 84×56', cls: '' }]
+          },
+          {
+            id: 'floor_hazard_mat',
+            name: '전술 해저드 패드',
+            spriteKey: 'floor_hazard_mat',
+            desc: '오커 사선 해저드 모서리·리브드 고무 반동흡수 매트 바닥재 (논리 84×56 · 원본 4x).',
+            badges: [{ text: '논리 84×56', cls: '' }]
+          }
+        ].forEach((fl) => {
+          const fMeta = TERRAIN[fl.spriteKey];
+          if (!fMeta) return;
+          list.push({
+            key: `terrain:${fl.id}`,
+            id: fl.id,
+            section: 'terrain',
+            kind: 'terrain',
+            name: fl.name,
+            requiresPower: false,
+            tMeta: fMeta,
+            defaultSpriteKey: fl.spriteKey,
+            desc: fl.desc,
+            badges: fl.badges
+          });
+        });
+
         Object.keys(TERRAIN).forEach((tKey) => {
+          if (tKey.startsWith('floor_')) return;
           const meta = TERRAIN[tKey];
           const isWireRamp = tKey.startsWith('ramp_wire_');
           const isPlainRamp = !isWireRamp && tKey.startsWith('ramp_');
@@ -1581,7 +1637,7 @@
       }
 
       function getActiveSpriteKey(entry, tickStep) {
-        if (entry.kind === 'terrain') return entry.id;
+        if (entry.kind === 'terrain') return entry.defaultSpriteKey || entry.id;
         const selV = getSelectedVariant(entry);
         if (entry.animatedRotor) {
           const baseKey = selV ? selV.key : entry.defaultSpriteKey;
@@ -1661,6 +1717,7 @@
         if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
         if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 12프레임)';
         if (entry.id === 'tactical_gate') return '단계 · 방향 시트 크게 보기 (6종)';
+        if (entry.kind === 'terrain' && entry.id === 'floor_asphalt') return '전술 아스팔트 16-마스크 보기 (16종)';
         if (entry.kind === 'terrain' && entry.id.startsWith('ramp_wire_')) return '철조망 경사로 4방향 보기 (4종)';
         if (entry.kind === 'terrain' && entry.id.startsWith('ramp_')) return '경사로 4방향 보기 (4종)';
         if (entry.variants) return `단계 · 변형 시트 크게 보기 (${entry.variants.length}종)`;
@@ -2162,6 +2219,24 @@
             <div class="sheet-toolbar">
               <h4 class="sheet-title">${isStages ? '풍력발전기 단계 시트 (3종)' : '풍력발전기 로터 회전 시트 (12종)'}</h4>
               <div class="sheet-ctrl-group">${windFilterBtnsHtml}${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.kind === 'terrain' && entry.id === 'floor_asphalt') {
+          const keys = [];
+          for (let m = 0; m < 16; m++) {
+            const k = `floor_asphalt_m${m}`;
+            if (TERRAIN[k]) keys.push(k);
+          }
+          const maxLogW = Math.max(...keys.map((k) => TERRAIN[k].logW));
+          const maxLogH = Math.max(...keys.map((k) => TERRAIN[k].logH));
+          const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || entry.defaultSpriteKey;
+          const cells = keys.map((k) => buildImgCell(TERRAIN[k], k, k, getStageLabel(k), '', cellLay, activeSel === k));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">전술 아스팔트 16-마스크 연결 시트 (m0 ~ m15)</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
             </div>
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
           `;
