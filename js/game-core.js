@@ -851,7 +851,7 @@ window.ZS = window.ZS || {};
   }
 
   function isInsideHqSafeZone(x, y) {
-    return Math.abs(x - DATA.HQ_POS.x) <= 2 && Math.abs(y - DATA.HQ_POS.y) <= 2;
+    return Math.abs(x - DATA.HQ_POS.x) <= 3 && Math.abs(y - DATA.HQ_POS.y) <= 3;
   }
 
   function isInsideInnerTerrainBounds(x, y) {
@@ -1227,6 +1227,7 @@ window.ZS = window.ZS || {};
     const rockClusterIdGrid = Array.from({ length: N }, () => Array(N).fill(-1));
     const isValidRockCell = (x, y, groupIdx) => {
       if (!isInsideInnerTerrainBounds(x, y) || isInsideHqSafeZone(x, y)) return false;
+      if (x === hx + 4 && Math.abs(y - hy) <= 1) return false;
       if (grid[y][x]) return false;
       if (rampEntries.has(x + ',' + y)) return false;
       for (let k = 0; k < 4; k++) {
@@ -2436,6 +2437,14 @@ window.ZS = window.ZS || {};
           }
         }
         state.terrainSeed = Number(d.terrainSeed) || 0;
+        for (let ty = 0; ty < N; ty++) {
+          for (let tx = 0; tx < N; tx++) {
+            const c = nextTerrainGrid[ty][tx];
+            if (c && isInsideHqSafeZone(tx, ty) && (c.kind === 'rock' || c.kind === 'plateau' || c.kind === 'ramp')) {
+              nextTerrainGrid[ty][tx] = null;
+            }
+          }
+        }
       } else {
         state.terrainSeed = 0;
       }

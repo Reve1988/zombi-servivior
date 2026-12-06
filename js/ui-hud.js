@@ -758,6 +758,11 @@ window.ZS = window.ZS || {};
     return count;
   }
 
+  function isTileBlockedByTerrain(st, x, y) {
+    const t = st && st.terrainGrid && st.terrainGrid[y] && st.terrainGrid[y][x];
+    return !!(t && t.kind === 'rock');
+  }
+
   function getW5FenceShiftStatus(st) {
     const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
     const srcX = HQ.x + 2;
@@ -767,7 +772,12 @@ window.ZS = window.ZS || {};
     for (let y = HQ.y - 2; y <= HQ.y + 2; y++) {
       const srcCell = st && st.structGrid && st.structGrid[y] && st.structGrid[y][srcX];
       const dstCell = st && st.structGrid && st.structGrid[y] && st.structGrid[y][dstX];
-      if (srcCell && (srcCell.id === 'barricade_wall' || srcCell.id === 'tactical_gate') && !dstCell) {
+      if (
+        srcCell &&
+        (srcCell.id === 'barricade_wall' || srcCell.id === 'tactical_gate') &&
+        !dstCell &&
+        !isTileBlockedByTerrain(st, dstX, y)
+      ) {
         unshifted.push({ fromX: srcX, fromY: y, toX: dstX, toY: y, id: srcCell.id });
       }
       if (dstCell) shiftedCount += 1;
@@ -785,7 +795,7 @@ window.ZS = window.ZS || {};
     for (let i = 0; i < gapCoords.length; i++) {
       const gx = gapCoords[i][0];
       const gy = gapCoords[i][1];
-      if (!(st && st.structGrid && st.structGrid[gy] && st.structGrid[gy][gx])) {
+      if (!(st && st.structGrid && st.structGrid[gy] && st.structGrid[gy][gx]) && !isTileBlockedByTerrain(st, gx, gy)) {
         gaps.push({ tx: gx, ty: gy });
       }
     }
