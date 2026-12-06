@@ -904,7 +904,7 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="search-input" class="search-input" type="search" placeholder="이름 또는 ID 검색..." aria-label="이름 또는 ID 검색" />
+          <input id="search-input" class="search-input" type="search" placeholder="전체 이름 또는 ID 검색..." aria-label="전체 이름 또는 ID 검색" />
         </div>
       </div>
     </div>
@@ -990,7 +990,7 @@
       const UNITS = ZS.MINIATURE_PILOT_UNITS || {};
 
       const ui = {
-        tab: 'core',
+        tab: 'unit',
         search: '',
         zoom: 1.6,
         dir: 'auto',
@@ -1124,10 +1124,12 @@
       }
 
       const SECTIONS = [
-        { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
-        { id: 'defense', title: '전투 · 방어 유닛', note: '8종 · 벙커·초소·감시탑·자동포탑·로켓포대·스파이크 트랩·게이트(Lv.1~3) 및 16-마스크 진화형 방벽(Lv.1~3)' },
-        { id: 'infra', title: '본부 · 인프라 · 장식', note: '12종 · 지휘본부(Lv.1~5), 발전/배터리/수리소/탐조등(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 공원·기념비·광장' },
-        { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
+        { id: 'unit', title: '유닛', note: '7종 · 감염체 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
+        { id: 'combat', title: '전투', note: '5종 · 벙커·초소·감시탑·자동포탑·로켓포대 (Lv.1~3 · 8방위 회전)' },
+        { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
+        { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
+        { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
+        { id: 'terrain', title: '지형', note: '35종 · 전체 보드 지면(클릭 로드), 고지대(18)·경사로(4)·도시 장애물(12)' }
       ];
 
       function normalizeVariants(list) {
@@ -1145,7 +1147,7 @@
       function buildEntries() {
         const list = [];
 
-        // 1. Infected Units (7)
+        // 1. Units (7)
         const zOrder = ['walker', 'runner', 'brute', 'spitter', 'leaper', 'shocker', 'boss'];
         const zNotes = {
           walker: '표준 보행 감염체 · 정면 돌진형 팔 뻗기 실루엣',
@@ -1163,7 +1165,7 @@
           list.push({
             key: `unit:${id}`,
             id,
-            section: 'infected',
+            section: 'unit',
             kind: 'infected',
             name: zDef.name,
             requiresPower: false,
@@ -1266,7 +1268,8 @@
             ]
           }
         };
-        const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'razor_pad', 'barricade_wall', 'tactical_gate'];
+        const COMBAT_DEF_IDS = new Set(['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod']);
+        const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'barricade_wall', 'tactical_gate', 'razor_pad'];
         defIds.forEach((id) => {
           const item = DATA.ITEMS[id];
           if (!item) return;
@@ -1284,7 +1287,7 @@
           list.push({
             key: `bldg:${id}`,
             id,
-            section: 'defense',
+            section: COMBAT_DEF_IDS.has(id) ? 'combat' : 'defense',
             kind: 'bldg',
             name: (ov && ov.name) || item.name,
             requiresPower: !!item.requiresPower,
@@ -1298,7 +1301,7 @@
           });
         });
 
-        // 3. HQ + Infra + Decor (12)
+        // 3. Base (8) & Power (4)
         const hqVariants = normalizeVariants([
           { id: 'hq_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전지휘소', key: 'hq_lv1' },
           { id: 'hq_lv2', label: 'Lv.2', fullLabel: 'Lv.2 전술지휘소', key: 'hq_lv2' },
@@ -1310,7 +1313,7 @@
         list.push({
           key: 'bldg:command_hq',
           id: 'command_hq',
-          section: 'infra',
+          section: 'base',
           kind: 'bldg',
           name: '지휘본부',
           requiresPower: false,
@@ -1324,6 +1327,7 @@
         const infraDefs = [
           {
             id: 'solar_array',
+            section: 'power',
             overrideName: '태양광발전기',
             overrideDesc: 'Lv.1 소형 태양광 발전기 → Lv.2 중형 태양광 발전기 → Lv.3 대형 태양광 발전기까지 3단계 외형 진화.',
             variants: [
@@ -1336,6 +1340,7 @@
           },
           {
             id: 'wind_turbine',
+            section: 'power',
             overrideName: '풍력발전기',
             overrideDesc: 'Lv.1 소형 풍력 발전기 → Lv.2 중형 풍력 발전기 → Lv.3 대형 풍력 발전기까지 3단계 진화 (로터 4프레임 회전).',
             animatedRotor: true,
@@ -1349,6 +1354,7 @@
           },
           {
             id: 'battery_bank',
+            section: 'power',
             overrideName: '배터리저장소',
             overrideDesc: 'Lv.1 야전축전지 → Lv.2 군용축전지 → Lv.3 전력저장소까지 3단계 진화.',
             variants: [
@@ -1361,6 +1367,7 @@
           },
           {
             id: 'field_tent',
+            section: 'base',
             overrideName: '막사',
             overrideDesc: 'Lv.1 야전텐트 → Lv.2 임시막사 → Lv.3 군용막사 → Lv.4 통합막사까지 4단계 진화.',
             variants: [
@@ -1374,6 +1381,7 @@
           },
           {
             id: 'supply_workshop',
+            section: 'base',
             overrideName: '보급소',
             overrideDesc: 'Lv.1 임시보급소 → Lv.2 야전보급소 → Lv.3 군수보급소 → Lv.4 통합보급소까지 4단계 진화.',
             variants: [
@@ -1387,6 +1395,7 @@
           },
           {
             id: 'research_lab',
+            section: 'base',
             overrideName: '연구소',
             overrideDesc: 'Lv.1 간이연구소 → Lv.2 야전연구소 → Lv.3 군사연구소 → Lv.4 첨단국방연구소까지 4단계 진화.',
             variants: [
@@ -1400,6 +1409,7 @@
           },
           {
             id: 'repair_bay',
+            section: 'base',
             overrideName: '수리소',
             overrideDesc: 'Lv.1 간이수리소 → Lv.2 전술수리소 → Lv.3 무인정비소까지 3단계 진화.',
             variants: [
@@ -1412,6 +1422,7 @@
           },
           {
             id: 'led_floodlight',
+            section: 'power',
             overrideName: '탐조등',
             overrideDesc: 'Lv.1 전술 탐조등 → Lv.2 고출력 전술 탐조등 → Lv.3 초고휘도 전술 탐조등까지 3단계 진화 × 4방향 회전(0°/90°/180°/270°).',
             rotatable: true,
@@ -1425,9 +1436,9 @@
             defId: 'flood_lv1',
             defKey: 'led_floodlight_d0'
           },
-          { id: 'urban_planter', overrideName: '공원', defKey: 'urban_planter' },
-          { id: 'boss_trophy', overrideName: '기념비', defKey: 'boss_trophy' },
-          { id: 'lounge_set', overrideName: '광장', defKey: 'lounge_set' }
+          { id: 'urban_planter', section: 'base', overrideName: '공원', defKey: 'urban_planter' },
+          { id: 'boss_trophy', section: 'base', overrideName: '기념비', defKey: 'boss_trophy' },
+          { id: 'lounge_set', section: 'base', overrideName: '광장', defKey: 'lounge_set' }
         ];
 
         infraDefs.forEach((cfg) => {
@@ -1444,7 +1455,7 @@
           list.push({
             key: `bldg:${cfg.id}`,
             id: cfg.id,
-            section: 'infra',
+            section: cfg.section || 'base',
             kind: 'bldg',
             name: cfg.overrideName || item.name,
             requiresPower: !!item.requiresPower,
@@ -1499,24 +1510,14 @@
       const ENTRIES = buildEntries();
       const ENTRY_MAP = new Map(ENTRIES.map((e) => [e.key, e]));
 
-      function getSheetEntries() {
-        return ENTRIES.filter((e) => e.variants);
-      }
-
       function renderTabs() {
-        const counts = { core: 0, sheets: getSheetEntries().length };
+        const counts = {};
         SECTIONS.forEach((s) => { counts[s.id] = 0; });
         ENTRIES.forEach((e) => {
           counts[e.section] += 1;
-          if (e.section !== 'terrain') counts.core += 1;
         });
 
-        const tabs = [
-          { id: 'core', title: '유닛 · 전투 · 기지' },
-          { id: 'sheets', title: '단계 · 변형 시트' },
-          ...SECTIONS
-        ];
-        document.getElementById('tab-group').innerHTML = tabs
+        document.getElementById('tab-group').innerHTML = SECTIONS
           .map((t) => `<button class="ctrl-btn ${ui.tab === t.id ? 'active' : ''}" type="button" data-tab="${t.id}">${t.title} (${counts[t.id]})</button>`)
           .join('');
       }
@@ -1594,18 +1595,6 @@
         return `${((dir / 7) * 100).toFixed(4)}% ${((frame / 2) * 100).toFixed(4)}%`;
       }
 
-      function getShowcaseItems(entry) {
-        if (entry.id === 'barricade_wall') {
-          return ['wall_lv1_m15', 'wall_m15', 'wall_lv3_m15', 'wall_lv1_m10', 'wall_m10', 'wall_lv3_m10']
-            .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }));
-        }
-        if (entry.id === 'tactical_gate') {
-          return ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
-            .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }));
-        }
-        return entry.variants || [];
-      }
-
       function getCardSheetButtonLabel(entry) {
         if (entry.kind === 'infected') return '24포즈 시트 크게 보기';
         if (entry.rotatable && entry.variants) return `단계 · 회전 시트 보기 (${entry.variants.length}종 · ${entry.dirCount || 8}방위)`;
@@ -1629,7 +1618,7 @@
         const kindLabel =
           entry.kind === 'infected' ? '감염체' :
           entry.kind === 'terrain' || entry.kind === 'ground_board' ? '지형' :
-          (entry.rotatable ? '8방위 회전' : 'Blender 4x');
+          (entry.rotatable ? `${entry.dirCount || 8}방위 회전` : 'Blender 4x');
 
         let stageHtml = '';
         let resText = '';
@@ -1716,107 +1705,14 @@
         main.style.setProperty('--stage-h', `${lay.stageH}px`);
       }
 
-      function renderSheetsShowcase(main, q) {
-        const entries = getSheetEntries().filter((e) => matchesSearch(e, q));
-        document.getElementById('val-visible-count').textContent = String(entries.length);
-        if (entries.length === 0) {
-          main.innerHTML = `<div class="empty-state">검색 조건에 해당하는 단계 · 변형 시트가 없습니다.</div>`;
-          return;
-        }
-
-        const lay = getZoomLayout(ui.zoom);
-        const secEl = document.createElement('section');
-        secEl.className = 'section-block';
-        secEl.innerHTML = `
-          <div class="section-head">
-            <h2><span>단계 · 변형 비교 시트</span><span class="section-count">${entries.length}종</span></h2>
-            <span class="section-note">상단 배율(1.0x / 1.6x / 2.5x / 4.0x 원본)로 모든 진화 단계를 나란히 비교할 수 있습니다 · 셀 클릭 시 상세/원본 모달 열림</span>
-          </div>
-        `;
-
-        entries.forEach((entry) => {
-          const panel = document.createElement('article');
-          panel.className = 'sheet-showcase-panel' + (entry.requiresPower ? ' is-powered' : '');
-          const items = getShowcaseItems(entry).filter((it) => BLDGS[it.key]);
-          const desired = ui.zoom >= 4.0 ? 4.0 : Math.max(ui.zoom * 1.6, 2.5);
-          const stageH = ui.zoom >= 4.0
-            ? Math.max(...items.map((it) => BLDGS[it.key].logH * 4)) + 28
-            : lay.showcaseH;
-          const minColW = ui.zoom >= 4.0
-            ? Math.max(300, Math.max(...items.map((it) => BLDGS[it.key].logW * 4)) + 32)
-            : lay.showcaseMinW;
-          const approxColW = items.length <= 3 ? 440 : items.length <= 4 ? 340 : minColW;
-
-          const powerHtml = entry.requiresPower
-            ? `<span class="showcase-power-pill"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력 필요</span></span>`
-            : '';
-          const chipsHtml = (entry.badges || [])
-            .filter((b) => !b.cls || b.cls !== 'power')
-            .map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`)
-            .join('');
-
-          const activeVid = ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
-          const cellsHtml = items.map((it) => {
-            const skey = (entry.rotatable && it.rotPrefix) ? `${it.rotPrefix}_d${resolveDirIndex(animStep, entry)}` : it.key;
-            const meta = BLDGS[skey] || BLDGS[it.key];
-            const sz = ui.zoom >= 4.0
-              ? fitBoxSpriteSize(meta.logW, meta.logH, 4.0, 0, 0)
-              : fitBoxSpriteSize(meta.logW, meta.logH, desired, Math.max(220, approxColW), stageH);
-            const active = activeVid === it.id ? 'active' : '';
-            const subNote = it.note ? ` · ${it.note}` : '';
-            return `
-              <div class="sheet-cell ${active}" data-showcase-entry="${entry.key}" data-cell-id="${it.id}" style="--sheet-stage-h:${stageH}px;">
-                <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
-                  <div class="sprite-anchor">
-                    ${meta.logW <= 260 ? isoGuideHtml(sz.sc) : ''}
-                    <img class="bldg-sprite" loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${it.fullLabel}" style="width:${sz.w}px;height:${sz.h}px;" />
-                  </div>
-                </div>
-                <div class="sheet-cell-foot">
-                  <div class="sheet-cell-label">${it.fullLabel}</div>
-                  <div class="sheet-cell-sub">${skey} · ${meta.logW * 4}×${meta.logH * 4}px${subNote}</div>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          panel.innerHTML = `
-            <div class="showcase-head">
-              <div class="showcase-title-wrap">
-                <div class="showcase-title-row">
-                  <h3>${entry.name}</h3>
-                  <span class="card-id">${entry.id}</span>
-                  ${powerHtml}
-                </div>
-                <div class="stat-chips">${chipsHtml}</div>
-              </div>
-              <button class="showcase-modal-btn" type="button" data-open-modal="${entry.key}">전체 상세 / 4x 원본 모달</button>
-            </div>
-            <div class="showcase-grid" style="--showcase-min-w:${minColW}px;">${cellsHtml}</div>
-          `;
-          secEl.appendChild(panel);
-        });
-
-        main.appendChild(secEl);
-      }
-
       function renderCatalog() {
         syncCatalogGridVars();
         const q = ui.search.trim().toLowerCase();
         const main = document.getElementById('catalog-main');
         main.innerHTML = '';
 
-        if (ui.tab === 'sheets') {
-          renderSheetsShowcase(main, q);
-          return;
-        }
-
         const filtered = ENTRIES.filter((e) => {
-          if (ui.tab === 'core') {
-            if (e.section === 'terrain') return false;
-          } else if (e.section !== ui.tab) {
-            return false;
-          }
+          if (!q && e.section !== ui.tab) return false;
           return matchesSearch(e, q);
         });
 
@@ -2353,14 +2249,6 @@
           e.stopPropagation();
           const entry = ENTRY_MAP.get(openBtn.dataset.openModal);
           if (entry) openDetailModal(entry);
-          return;
-        }
-        const showcaseCell = e.target.closest('[data-showcase-entry]');
-        if (showcaseCell) {
-          e.stopPropagation();
-          const entry = ENTRY_MAP.get(showcaseCell.dataset.showcaseEntry);
-          const cellId = showcaseCell.dataset.cellId;
-          if (entry) openDetailModal(entry, cellId);
           return;
         }
         const vBtn = e.target.closest('.v-pill');
