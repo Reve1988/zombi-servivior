@@ -1246,9 +1246,11 @@ ZS.DATA = (function () {
   COZY_FLOOR_CAP: 60,
 
   CATEGORIES: [
-    { id: 'defense', iconId: 'cat-defense', label: '방어·화력', desc: '방벽, 무전력 요원 초소, 전력 자동포탑' },
-    { id: 'infra',   iconId: 'cat-infra',   label: '전력·숙소·정비', desc: '주간 태양광·야간 풍력 발전기, 배터리, 요원 숙소, 현장 수리 정비' },
-    { id: 'decor',   iconId: 'cat-decor',   label: '모던 꾸미기', desc: '바닥재, 전술 조명, 라운지 가구 & 버프' }
+    { id: 'attack',  iconId: 'cat-attack',  label: '공격',   desc: '무전력 요원 화기, 전력 자동포탑 및 전술 탐조등' },
+    { id: 'defense', iconId: 'cat-defense', label: '방어',   desc: '방벽, 전술 게이트, 스파이크 트랩 및 자동 수리소' },
+    { id: 'power',   iconId: 'cat-power',   label: '전력',   desc: '주간 태양광 발전기, 야간 풍력 발전기 및 배터리 저장소' },
+    { id: 'infra',   iconId: 'cat-infra',   label: '건설',   desc: '요원 숙소 막사, 생산 보급소 및 기술 연구소' },
+    { id: 'decor',   iconId: 'cat-decor',   label: '꾸미기', desc: '전술 바닥재 4종, 공원·광장 및 보스 기념비' }
   ],
 
   WALL_TIERS,
@@ -1406,7 +1408,7 @@ ZS.DATA = (function () {
       id: 'rifle_bunker',
       name: '벙커',
       levelNames: { 1: '야전벙커', 2: '전술벙커', 3: '강화벙커' },
-      category: 'defense',
+      category: 'attack',
       layer: 'struct',
       subType: 'manned',
       reqHqLevel: 1,
@@ -1425,7 +1427,7 @@ ZS.DATA = (function () {
       id: 'shotgun_post',
       name: '초소',
       levelNames: { 1: '간이초소', 2: '경계초소', 3: '요새초소' },
-      category: 'defense',
+      category: 'attack',
       layer: 'struct',
       subType: 'manned',
       reqHqLevel: 1,
@@ -1446,7 +1448,7 @@ ZS.DATA = (function () {
       id: 'sniper_tower',
       name: '감시탑',
       levelNames: { 1: '간이 저격 감시탑', 2: '저격 감시탑', 3: '정밀 저격 감시탑' },
-      category: 'defense',
+      category: 'attack',
       layer: 'struct',
       subType: 'manned',
       reqTech: 'inf_sniper',
@@ -1466,7 +1468,7 @@ ZS.DATA = (function () {
       id: 'vulcan_turret',
       name: '자동포탑',
       levelNames: { 1: '기본자동포탑', 2: '장갑자동포탑', 3: '레이더자동포탑' },
-      category: 'defense',
+      category: 'attack',
       layer: 'struct',
       subType: 'turret',
       reqTech: 'tur_vulcan',
@@ -1489,7 +1491,7 @@ ZS.DATA = (function () {
       id: 'missile_pod',
       name: '로켓포대',
       levelNames: { 1: '경량로켓포대', 2: '전술로켓포대', 3: '다연장로켓포대' },
-      category: 'defense',
+      category: 'attack',
       layer: 'struct',
       subType: 'turret',
       reqTech: 'tur_missile',
@@ -1515,7 +1517,7 @@ ZS.DATA = (function () {
     solar_array: {
       id: 'solar_array',
       name: '태양광발전기',
-      category: 'infra',
+      category: 'power',
       layer: 'struct',
       subType: 'power',
       reqHqLevel: 2,
@@ -1532,7 +1534,7 @@ ZS.DATA = (function () {
     wind_turbine: {
       id: 'wind_turbine',
       name: '풍력발전기',
-      category: 'infra',
+      category: 'power',
       layer: 'struct',
       subType: 'power',
       reqHqLevel: 2,
@@ -1549,7 +1551,7 @@ ZS.DATA = (function () {
     battery_bank: {
       id: 'battery_bank',
       name: '배터리저장소',
-      category: 'infra',
+      category: 'power',
       layer: 'struct',
       subType: 'power',
       reqHqLevel: 2,
@@ -1614,7 +1616,7 @@ ZS.DATA = (function () {
     repair_bay: {
       id: 'repair_bay',
       name: '수리소',
-      category: 'infra',
+      category: 'defense',
       layer: 'struct',
       subType: 'decor',
       reqHqLevel: 1,
@@ -1631,7 +1633,7 @@ ZS.DATA = (function () {
     led_floodlight: {
       id: 'led_floodlight',
       name: '탐조등',
-      category: 'decor',
+      category: 'attack',
       layer: 'struct',
       subType: 'decor',
       reqHqLevel: 1,
@@ -2654,20 +2656,20 @@ ZS.DATA = (function () {
             { icon: 'cat-infra', text: '막사 선택' },
             { icon: 'stat-check', text: '본부 왼쪽 위' }
           ],
-          target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
+          target: { selector: '#category-tabs [data-cat="infra"]', label: '건설 탭 클릭', side: 'top' }
         },
         {
           id: 'w2_build_bunker',
           scenario: 'w2_build_bunker',
-          icon: 'cat-defense',
+          icon: 'cat-attack',
           iconCls: 'icon-coin',
           badge: '3단계',
           title: '본부와 게이트 사이 벙커 건설',
           steps: [
-            { icon: 'cat-defense', text: '벙커 선택' },
+            { icon: 'cat-attack', text: '벙커 선택' },
             { icon: 'stat-check', text: '본부·게이트 사이' }
           ],
-          target: { selector: '#category-tabs [data-cat="defense"]', label: '방어 탭 클릭', side: 'top' }
+          target: { selector: '#category-tabs [data-cat="attack"]', label: '공격 탭 클릭', side: 'top' }
         },
         {
           id: 'w2_pop_assign',
@@ -2703,7 +2705,7 @@ ZS.DATA = (function () {
             { icon: 'cat-infra', text: '막사 선택' },
             { icon: 'stat-check', text: '방벽 안쪽 빈 땅' }
           ],
-          target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
+          target: { selector: '#category-tabs [data-cat="infra"]', label: '건설 탭 클릭', side: 'top' }
         },
         {
           id: 'w3_build_lab',
@@ -2716,7 +2718,7 @@ ZS.DATA = (function () {
             { icon: 'res-rp', iconCls: 'icon-rp', text: '연구소 선택' },
             { icon: 'stat-check', text: '방벽 안쪽 빈 땅' }
           ],
-          target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
+          target: { selector: '#category-tabs [data-cat="infra"]', label: '건설 탭 클릭', side: 'top' }
         },
         {
           id: 'w3_pop_assign',
@@ -2764,7 +2766,7 @@ ZS.DATA = (function () {
             { icon: 'tech-sniper', text: '감시탑 선택' },
             { icon: 'stat-check', text: '본부 좌하단' }
           ],
-          target: { selector: '#category-tabs [data-cat="defense"]', label: '방어 탭 클릭', side: 'top' }
+          target: { selector: '#category-tabs [data-cat="attack"]', label: '공격 탭 클릭', side: 'top' }
         },
         {
           id: 'w4_tech_workshop',
@@ -2801,7 +2803,7 @@ ZS.DATA = (function () {
             { icon: 'cat-infra', text: '보급소 선택' },
             { icon: 'stat-check', text: '본부 왼쪽' }
           ],
-          target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
+          target: { selector: '#category-tabs [data-cat="infra"]', label: '건설 탭 클릭', side: 'top' }
         },
         {
           id: 'w4_pop_assign',

@@ -17,6 +17,18 @@ window.ZS = window.ZS || {};
   let cachedTipW = 240;
   let cachedTipH = 32;
 
+  const SURFACE_CAT_ICONS = {
+    attack: 'cat-attack',
+    defense: 'cat-defense',
+    power: 'cat-power',
+    infra: 'cat-infra',
+    decor: 'cat-decor'
+  };
+
+  function getCategoryIconId(catId) {
+    return SURFACE_CAT_ICONS[catId] || 'cat-decor';
+  }
+
   // ================= UI RENDERING =================
   function renderCategoryTabs() {
     const wrap = document.getElementById('category-tabs');
@@ -32,9 +44,10 @@ window.ZS = window.ZS || {};
         btn.type = 'button';
         btn.className = 'tab-btn b1-tab-btn' + (isActive ? ' active' : '');
         btn.setAttribute('data-b1-cat', cat.id);
-        btn.innerHTML = ozIcon(cat.iconId || 'b1-ops', 20, isActive ? 'icon-ap' : '');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.innerHTML = `${ozIcon(cat.iconId || 'b1-ops', 16, isActive ? 'icon-ap' : '')}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
         btn.setAttribute('aria-label', cat.label);
-        btn.title = `${cat.label} — ${cat.desc}`;
         btn.addEventListener('click', () => {
           uiState.activeB1Category = cat.id;
           if (uiState.mode !== 'inspect') {
@@ -50,14 +63,16 @@ window.ZS = window.ZS || {};
     }
 
     ZS.DATA.CATEGORIES.forEach((cat) => {
+      const isActive = uiState.activeCategory === cat.id;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'tab-btn' + (uiState.activeCategory === cat.id ? ' active' : '');
+      btn.className = 'tab-btn' + (isActive ? ' active' : '');
       btn.setAttribute('data-cat', cat.id);
-      const iconId = cat.iconId || (cat.id === 'defense' ? 'cat-defense' : cat.id === 'infra' ? 'cat-infra' : 'cat-decor');
-      btn.innerHTML = ozIcon(iconId, 20);
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      const iconId = cat.iconId || getCategoryIconId(cat.id);
+      btn.innerHTML = `${ozIcon(iconId, 16)}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
       btn.setAttribute('aria-label', cat.label);
-      btn.title = `${cat.label} — ${cat.desc}`;
       btn.addEventListener('click', () => {
         uiState.activeCategory = cat.id;
         renderCategoryTabs();
@@ -339,6 +354,12 @@ window.ZS = window.ZS || {};
       return {
         html: `${ozIcon('act-repair', 13, 'icon-heal')}<span>자동 수리 ·</span>${ozIcon('res-cozy', 13, 'icon-coin')}<span>+${def.cozy || 0}</span>`,
         cls: 'tag-manned'
+      };
+    }
+    if (def.id === 'led_floodlight') {
+      return {
+        html: `${ozIcon('res-power', 13, 'icon-power')}<span>전방 조명 · 사거리+치명타</span>`,
+        cls: 'tag-power'
       };
     }
     if (def.category === 'decor') {
@@ -809,7 +830,7 @@ window.ZS = window.ZS || {};
 
   function refreshSurfaceBuildDetailCard(def, st) {
     if (!def || !st) return;
-    const catIcon = def.category === 'defense' ? 'cat-defense' : def.category === 'infra' ? 'cat-infra' : 'cat-decor';
+    const catIcon = getCategoryIconId(def.category);
     const tagInfo = getCardTagInfo(def);
     const vCnt = ((st.freeVouchers && st.freeVouchers[def.id]) || 0) + (def.id === 'field_tent' && st.freeVouchers ? st.freeVouchers.shelter_pod || 0 : 0);
     const costBuilt = buildItemCostChipsHtml(def, st);
@@ -2645,7 +2666,7 @@ window.ZS = window.ZS || {};
       }
     }
 
-    const catIcon = def.category === 'defense' ? 'cat-defense' : def.category === 'infra' ? 'cat-infra' : 'cat-decor';
+    const catIcon = getCategoryIconId(def.category);
 
     if (def.subType === 'manned' || def.subType === 'turret') {
       const eff = ZS.Game.getStructureEffectiveStats(obj, tx, ty);

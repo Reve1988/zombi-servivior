@@ -2,7 +2,7 @@ window.ZS = window.ZS || {};
 
 (function () {
   const uiState = {
-    activeCategory: 'defense',
+    activeCategory: 'attack',
     activeB1Category: 'b1_ops',
     mode: 'inspect', // 'inspect' | 'build' | 'move' | 'remove' | 'b1_dig' | 'b1_door' | 'b1_zone' | 'b1_unzone'
     selectedItemId: null,
@@ -1761,8 +1761,8 @@ window.ZS = window.ZS || {};
           };
         }
       }
-      if (uiState.activeCategory !== 'defense') {
-        return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '방어 탭 클릭', side: 'top' }, canvasInfo: null };
+      if (uiState.activeCategory !== 'attack') {
+        return { spec: { selector: '#category-tabs [data-cat="attack"]', label: '공격 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="shotgun_post"]', label: '1) 초소 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
@@ -1806,7 +1806,7 @@ window.ZS = window.ZS || {};
         }
       }
       if (uiState.activeCategory !== 'infra') {
-        return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 전력·숙소 탭 클릭', side: 'top' }, canvasInfo: null };
+        return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 건설 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="field_tent"]', label: '막사 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
@@ -1827,8 +1827,8 @@ window.ZS = window.ZS || {};
           }
         }
       }
-      if (uiState.activeCategory !== 'defense') {
-        return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 탭 클릭', side: 'top' }, canvasInfo: null };
+      if (uiState.activeCategory !== 'attack') {
+        return { spec: { selector: '#category-tabs [data-cat="attack"]', label: '1) 공격 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="rifle_bunker"]', label: '벙커 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
@@ -1847,7 +1847,7 @@ window.ZS = window.ZS || {};
         }
       }
       if (uiState.activeCategory !== 'infra') {
-        return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 전력·숙소 탭 클릭', side: 'top' }, canvasInfo: null };
+        return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 건설 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="research_lab"]', label: '연구소 선택', side: 'top' }, canvasInfo: null };
     }
@@ -1872,8 +1872,8 @@ window.ZS = window.ZS || {};
           }
         }
       }
-      if (uiState.activeCategory !== 'defense') {
-        return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 포탑 탭 클릭', side: 'top' }, canvasInfo: null };
+      if (uiState.activeCategory !== 'attack') {
+        return { spec: { selector: '#category-tabs [data-cat="attack"]', label: '1) 공격 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="rifle_bunker"]', label: '벙커 선택', side: 'top' }, canvasInfo: null };
     }
@@ -1901,8 +1901,8 @@ window.ZS = window.ZS || {};
           }
         }
       }
-      if (uiState.activeCategory !== 'defense') {
-        return { spec: { selector: '#category-tabs [data-cat="defense"]', label: '1) 방어 탭 클릭', side: 'top' }, canvasInfo: null };
+      if (uiState.activeCategory !== 'attack') {
+        return { spec: { selector: '#category-tabs [data-cat="attack"]', label: '1) 공격 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="sniper_tower"]', label: '감시탑 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
@@ -1931,7 +1931,7 @@ window.ZS = window.ZS || {};
         }
       }
       if (uiState.activeCategory !== 'infra') {
-        return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 전력·숙소 탭 클릭', side: 'top' }, canvasInfo: null };
+        return { spec: { selector: '#category-tabs [data-cat="infra"]', label: '1) 건설 탭 클릭', side: 'top' }, canvasInfo: null };
       }
       return { spec: { selector: '#item-cards [data-item-id="supply_workshop"]', label: '보급소 선택', side: 'top', scrollCard: true }, canvasInfo: null };
     }
@@ -3792,7 +3792,7 @@ window.ZS = window.ZS || {};
       if (catDef) {
         const iconId = catDef.iconId || (b1CatId ? 'b1-ops' : `cat-${catDef.id}`);
         return {
-          tone: b1CatId || catDef.id === 'decor' ? 'gold' : 'scrap',
+          tone: b1CatId || catDef.id === 'decor' ? 'gold' : catDef.id === 'power' ? 'power' : 'scrap',
           align: 'left',
           html: renderPopoverHtml({
             icon: iconId,

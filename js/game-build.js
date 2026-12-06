@@ -199,7 +199,7 @@ window.ZS = window.ZS || {};
   function isUpgradeableDef(def) {
     if (!def || def.layer !== 'struct') return false;
     if (isTierEvolutionDef(def)) return true;
-    return def.category === 'defense' || def.category === 'infra';
+    return def.category === 'attack' || def.category === 'defense' || def.category === 'power' || def.category === 'infra';
   }
 
   const TIER_UPCOST_OVERRIDES = {
