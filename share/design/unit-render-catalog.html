@@ -1156,6 +1156,9 @@
         b1_door_y: '방폭문 · 세로 경계 (Y축 · Blender 4x)',
         b1_wall_x: '콘크리트 격벽 · 가로 경계 (X축 · Blender 4x)',
         b1_wall_y: '콘크리트 격벽 · 세로 경계 (Y축 · Blender 4x)',
+        b1_corridor_perm: '영구 직결 복도 · Blender 4x (승강기 주변 3×3)',
+        b1_corridor_conn: '연결된 전술 복도 · Blender 4x (스틸 그레이팅)',
+        b1_corridor_disc: '미연결 복도 · Blender 4x (대기 주의)',
         b1s_door_x: '방폭문 · 가로 경계 (X축)',
         b1s_door_y: '방폭문 · 세로 경계 (Y축)',
         b1s_wall_x: '콘크리트 격벽 · 가로 경계 (X축)',
@@ -1248,7 +1251,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
-        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 5종 + B1 캔버스)' },
+        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 6종 + B1 캔버스)' },
         { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
       ];
 
@@ -1662,13 +1665,13 @@
             key: 'b1:corridor',
             id: 'b1_zone_corridor',
             name: '전술 복도 타일',
-            defaultVariantId: 'b1s_corr_perm',
-            defaultSpriteKey: 'b1s_corr_perm',
-            badgeCorner: 'B1 복도',
+            defaultVariantId: 'b1_corridor_perm',
+            defaultSpriteKey: 'b1_corridor_perm',
+            badgeCorner: 'Blender 4x · B1 복도',
             variants: [
-              { id: 'b1s_corr_perm', label: '영구 복도', fullLabel: '영구 직결 복도 (승강기 주변 3×3)', key: 'b1s_corr_perm' },
-              { id: 'b1s_corr_conn', label: '연결 복도', fullLabel: '연결된 전술 복도 (스틸 그레이팅)', key: 'b1s_corr_conn' },
-              { id: 'b1s_corr_disc', label: '미연결 복도', fullLabel: '미연결 복도 (대기 주의)', key: 'b1s_corr_disc' }
+              { id: 'b1_corridor_perm', label: '영구 복도', fullLabel: '영구 직결 복도 · Blender 4x (승강기 주변 3×3)', key: 'b1_corridor_perm' },
+              { id: 'b1_corridor_conn', label: '연결 복도', fullLabel: '연결된 전술 복도 · Blender 4x (스틸 그레이팅)', key: 'b1_corridor_conn' },
+              { id: 'b1_corridor_disc', label: '미연결 복도', fullLabel: '미연결 복도 · Blender 4x (대기 주의)', key: 'b1_corridor_disc' }
             ],
             desc: '승강기 코어와 지하 구역을 연결하는 강철 그레이팅 바닥 복도 타일 (연결 상태별 앰버/주의 테두리).',
             badges: [{ text: '3종 상태', cls: '' }, { text: '동선 연결', cls: '' }]

@@ -213,13 +213,16 @@ ZS.MiniatureBg = (function () {
         const k = bKeys[i];
         registerRec(bldgRecs, k, BLDG_MANIFEST[k].src, BLDG_MANIFEST[k], 'building');
       }
-      // Eagerly warm ONLY starter Lv.1 assets (~33 sprites); remaining 370+ variants load lazily on demand
+      // Eagerly warm ONLY starter Lv.1 assets (~39 sprites); remaining 380+ variants load lazily on demand
       [
         'hq_lv1', 'razor_pad', 'gate_lv1_ew', 'gate_lv1_ns',
         'b1_elevator', 'b1_edge_door_x', 'b1_edge_door_y', 'b1_edge_wall_x', 'b1_edge_wall_y',
         'b1_tile_rock_t1', 'b1_tile_rock_t2',
         'b1_tile_rock_t3', 'b1_tile_rock_t3_v1', 'b1_tile_rock_t3_v2', 'b1_tile_rock_t3_v3',
-        'b1_tile_bedrock', 'b1_tile_dug_dirt'
+        'b1_tile_bedrock', 'b1_tile_dug_dirt',
+        'b1_tile_corridor_perm_y', 'b1_tile_corridor_perm_x',
+        'b1_tile_corridor_conn_y', 'b1_tile_corridor_conn_x',
+        'b1_tile_corridor_disc_y', 'b1_tile_corridor_disc_x'
       ].forEach((k) => {
         if (bldgRecs[k]) ensureRec(bldgRecs[k]);
       });
@@ -297,7 +300,13 @@ ZS.MiniatureBg = (function () {
       'b1_tile_rock_t3_v1',
       'b1_tile_rock_t3_v2',
       'b1_tile_rock_t3_v3',
-      'b1_tile_bedrock'
+      'b1_tile_bedrock',
+      'b1_tile_corridor_perm_y',
+      'b1_tile_corridor_perm_x',
+      'b1_tile_corridor_conn_y',
+      'b1_tile_corridor_conn_x',
+      'b1_tile_corridor_disc_y',
+      'b1_tile_corridor_disc_x'
     ];
     let mask = 0;
     for (let i = 0; i < keys.length; i++) {
@@ -678,6 +687,31 @@ ZS.MiniatureBg = (function () {
     return drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, 0);
   }
 
+  function tryDrawB1CorridorTile(ctx, ug, tx, ty, cell, B1_SIZE, zScale) {
+    preload();
+    if (!isBuildingsEnabled() || !ug || !cell) return false;
+    const isCorrConn = cell.permanentCorridor || !!(ug.corridorConnected && ug.corridorConnected[ty * B1_SIZE + tx]);
+    const isLink = (nx, ny) => {
+      if (nx < 0 || ny < 0 || nx >= B1_SIZE || ny >= B1_SIZE) return false;
+      const nc = ug.grid && ug.grid[ny] && ug.grid[ny][nx];
+      return !!(nc && nc.excavated && (nc.permanentCorridor || nc.corridor || nc.elevator));
+    };
+    let axis = 'y';
+    if (cell.permanentCorridor) {
+      if (ty === 11 && tx !== 11) axis = 'x';
+      else if (tx === 11 && ty !== 11) axis = 'y';
+      else axis = (isLink(tx < 11 ? tx - 1 : tx + 1, ty) && !isLink(tx, ty < 11 ? ty - 1 : ty + 1)) ? 'x' : 'y';
+    } else {
+      const hasX = isLink(tx - 1, ty) || isLink(tx + 1, ty);
+      const hasY = isLink(tx, ty - 1) || isLink(tx, ty + 1);
+      axis = (hasX && !hasY) ? 'x' : 'y';
+    }
+    const key = cell.permanentCorridor
+      ? ('b1_tile_corridor_perm_' + axis)
+      : ('b1_tile_corridor_' + (isCorrConn ? 'conn_' : 'disc_') + axis);
+    return drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, 0);
+  }
+
   const WALK_CYCLE = [0, 1, 2, 1];
 
   function getMountedSpriteKey(unit, wallLv) {
@@ -906,6 +940,7 @@ ZS.MiniatureBg = (function () {
     tryDrawB1PartitionEdge,
     tryDrawB1DugDirtTile,
     tryDrawB1RockTile,
+    tryDrawB1CorridorTile,
     tryDrawMountedUnit,
     tryDrawZombie,
     tryDrawDyingZombie,

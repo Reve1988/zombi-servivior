@@ -110,6 +110,9 @@ window.ZS = window.ZS || {};
     }
 
     if (cell.permanentCorridor || cell.corridor) {
+      if (!isSil && !proceduralOnly && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1CorridorTile && ZS.MiniatureBg.tryDrawB1CorridorTile(ctx, ug, x, y, cell, B1_SIZE, zScale)) {
+        return;
+      }
       // Steel-grate corridor (connected vs unlinked caution dark-slate; 0px cyan!)
       const isCorrConn = cell.permanentCorridor || !!(ug.corridorConnected && ug.corridorConnected[y * B1_SIZE + x]);
       const frameCol = isSil ? (isCorrConn ? '#CDD5DE' : '#B8C0C8') : (isCorrConn ? '#3C4654' : '#313944');
@@ -2067,6 +2070,7 @@ window.ZS = window.ZS || {};
     if (bldg) {
       if (toolId === 'b1_dig' && bldg.b1_dig_rock_t2 && bldg.b1_dig_rock_t2.src) return bldg.b1_dig_rock_t2.src;
       if (toolId === 'b1_door' && bldg.b1_door_x && bldg.b1_door_x.src) return bldg.b1_door_x.src;
+      if (toolId === 'b1_zone_corridor' && bldg.b1_corridor_conn && bldg.b1_corridor_conn.src) return bldg.b1_corridor_conn.src;
       if (toolId === 'b1_unzone' && bldg.b1_dig_dug_dirt && bldg.b1_dig_dug_dirt.src) return bldg.b1_dig_dug_dirt.src;
     }
     const sz = Math.max(24, Math.round(sizePx || 88));
