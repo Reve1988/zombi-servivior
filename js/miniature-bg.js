@@ -341,8 +341,8 @@ ZS.MiniatureBg = (function () {
     if (id === 'rifle_bunker') return (lv <= 1 ? 'rifle_d' : lv === 2 ? 'rifle_lv2_d' : 'rifle_lv3_d') + quantizeDir8(aim);
     if (id === 'shotgun_post') return (lv <= 1 ? 'shotgun_d' : lv === 2 ? 'shotgun_lv2_d' : 'shotgun_lv3_d') + quantizeDir8(aim);
     if (id === 'sniper_tower') return (lv <= 1 ? 'sniper_d' : lv === 2 ? 'sniper_lv2_d' : 'sniper_lv3_d') + quantizeDir8(aim);
-    if (id === 'vulcan_turret') return 'vulcan_d' + quantizeDir8(aim);
-    if (id === 'missile_pod') return 'missile_d' + quantizeDir8(aim);
+    if (id === 'vulcan_turret') return (lv <= 1 ? 'vulcan_d' : lv === 2 ? 'vulcan_lv2_d' : 'vulcan_lv3_d') + quantizeDir8(aim);
+    if (id === 'missile_pod') return (lv <= 1 ? 'missile_d' : lv === 2 ? 'missile_lv2_d' : 'missile_lv3_d') + quantizeDir8(aim);
     if (id === 'solar_array') return lv <= 1 ? 'solar_lv1' : lv >= 3 ? 'solar_lv3' : 'solar_array';
     if (id === 'wind_turbine') {
       const wCell = state && state.terrainGrid && state.terrainGrid[ty] && state.terrainGrid[ty][tx];
@@ -369,7 +369,7 @@ ZS.MiniatureBg = (function () {
     preload();
     if (!isBuildingsEnabled() || !BLDG_MANIFEST || !itemId) return '';
     const wallMask = (itemId === 'barricade_wall' || itemId === 'tactical_gate') ? 10 : 0;
-    const previewAim = (itemId === 'rifle_bunker' || itemId === 'shotgun_post' || itemId === 'sniper_tower' || itemId === 'led_floodlight') ? 0 : 0.785;
+    const previewAim = (itemId === 'rifle_bunker' || itemId === 'shotgun_post' || itemId === 'sniper_tower' || itemId === 'vulcan_turret' || itemId === 'missile_pod' || itemId === 'led_floodlight') ? 0 : 0.785;
     const key = getStructureSpriteKey({ id: itemId, level: tierOpt || 1, aimAngle: previewAim, isPreview: true }, null, wallMask, 0, 0, 0);
     const meta = key && BLDG_MANIFEST[key];
     return meta && meta.src ? meta.src : '';

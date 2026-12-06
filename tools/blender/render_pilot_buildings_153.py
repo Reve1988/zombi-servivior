@@ -34,6 +34,8 @@ import sniper_builder_153  # noqa: E402
 import wind_builder_153  # noqa: E402
 import support_builder_153  # noqa: E402
 import decor_builder_153  # noqa: E402
+import vulcan_builder_153  # noqa: E402
+import missile_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -1189,10 +1191,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1292,19 +1294,27 @@ def main():
         for stale_key in ("led_floodlight", "led_floodlight_lv2", "led_floodlight_lv3"):
             manifest.pop(stale_key, None)
 
-    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4")
+    if only_mode in ("vulcan", "auto2"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering vulcan Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(vulcan_builder_153.render_vulcan_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("missile", "auto2"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering missile Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(missile_builder_153.render_missile_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         for mask in range(16):
             print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
             manifest[f"wall_m{mask}"] = render_wall_mask(mask)
 
-        for d in range(8):
-            print(f"[PilotBldg] Rendering vulcan_d{d}...", flush=True)
-            manifest[f"vulcan_d{d}"] = render_vulcan_dir(d)
-
-        for d in range(8):
-            print(f"[PilotBldg] Rendering missile_d{d}...", flush=True)
-            manifest[f"missile_d{d}"] = render_missile_dir(d)
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering vulcan Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(vulcan_builder_153.render_vulcan_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+            print(f"[PilotBldg] Rendering missile Lv.{lv} (8 dirs)...", flush=True)
+            manifest.update(missile_builder_153.render_missile_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
     if only_mode not in ("step5", "step7") + single_family_modes:
         for lv in range(1, 6):

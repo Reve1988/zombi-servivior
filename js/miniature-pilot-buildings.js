@@ -114,115 +114,115 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
   },
   "vulcan_d0": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d0.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "vulcan_d1": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d1.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "vulcan_d2": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d2.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "vulcan_d3": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d3.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "vulcan_d4": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d4.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "vulcan_d5": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d5.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "vulcan_d6": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d6.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "vulcan_d7": {
     "src": "assets/miniature/pilot153/buildings/vulcan_d7.webp",
-    "logW": 124,
-    "logH": 128,
-    "originX": 62,
-    "originY": 82
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d0": {
     "src": "assets/miniature/pilot153/buildings/missile_d0.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d1": {
     "src": "assets/miniature/pilot153/buildings/missile_d1.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d2": {
     "src": "assets/miniature/pilot153/buildings/missile_d2.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d3": {
     "src": "assets/miniature/pilot153/buildings/missile_d3.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d4": {
     "src": "assets/miniature/pilot153/buildings/missile_d4.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d5": {
     "src": "assets/miniature/pilot153/buildings/missile_d5.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d6": {
     "src": "assets/miniature/pilot153/buildings/missile_d6.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "missile_d7": {
     "src": "assets/miniature/pilot153/buildings/missile_d7.webp",
-    "logW": 132,
-    "logH": 136,
-    "originX": 66,
-    "originY": 86
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   },
   "hq_lv1": {
     "src": "assets/miniature/pilot153/buildings/hq_lv1.webp",
@@ -1399,5 +1399,229 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 122,
     "originX": 66,
     "originY": 92
+  },
+  "vulcan_lv2_d0": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d0.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv2_d1": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d1.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv2_d2": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d2.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv2_d3": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d3.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv2_d4": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d4.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv2_d5": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d5.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv2_d6": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d6.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv2_d7": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv2_d7.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d0": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d0.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d1": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d1.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d2": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d2.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d3": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d3.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d4": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d4.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d5": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d5.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d6": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d6.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "vulcan_lv3_d7": {
+    "src": "assets/miniature/pilot153/buildings/vulcan_lv3_d7.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d0": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d0.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d1": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d1.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d2": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d2.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d3": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d3.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d4": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d4.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d5": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d5.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d6": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d6.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv2_d7": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv2_d7.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d0": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d0.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d1": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d1.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d2": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d2.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d3": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d3.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d4": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d4.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d5": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d5.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d6": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d6.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
+  },
+  "missile_lv3_d7": {
+    "src": "assets/miniature/pilot153/buildings/missile_lv3_d7.webp",
+    "logW": 136,
+    "logH": 144,
+    "originX": 68,
+    "originY": 104
   }
 };
