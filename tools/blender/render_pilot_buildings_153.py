@@ -36,6 +36,8 @@ import support_builder_153  # noqa: E402
 import decor_builder_153  # noqa: E402
 import vulcan_builder_153  # noqa: E402
 import missile_builder_153  # noqa: E402
+import wall_builder_153  # noqa: E402
+import gate_trap_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -1191,10 +1193,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1304,11 +1306,26 @@ def main():
             print(f"[PilotBldg] Rendering missile Lv.{lv} (8 dirs)...", flush=True)
             manifest.update(missile_builder_153.render_missile_level_dirs(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2")
+    if only_mode in ("wall", "defense3"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering wall Lv.{lv} (16 masks)...", flush=True)
+            manifest.update(wall_builder_153.render_wall_level_masks(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("gate", "defense3"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering gate Lv.{lv} (EW/NS)...", flush=True)
+            manifest.update(gate_trap_builder_153.render_gate_level_orients(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("razor", "defense3"):
+        for lv in (1, 2, 3):
+            print(f"[PilotBldg] Rendering razor_pad Lv.{lv}...", flush=True)
+            rk = "razor_pad" if lv <= 1 else f"razor_pad_lv{lv}"
+            manifest[rk] = gate_trap_builder_153.render_razor_level(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
+
+    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
-        for mask in range(16):
-            print(f"[PilotBldg] Rendering wall_m{mask}...", flush=True)
-            manifest[f"wall_m{mask}"] = render_wall_mask(mask)
+        print("[PilotBldg] Rendering wall Lv.2 (16 masks)...", flush=True)
+        manifest.update(wall_builder_153.render_wall_level_masks(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
         for lv in (1, 2, 3):
             print(f"[PilotBldg] Rendering vulcan Lv.{lv} (8 dirs)...", flush=True)
@@ -1321,12 +1338,11 @@ def main():
             print(f"[PilotBldg] Rendering hq_lv{lv}...", flush=True)
             manifest[f"hq_lv{lv}"] = render_hq_level(lv)
 
-        for orient in ("ns", "ew"):
-            print(f"[PilotBldg] Rendering gate_{orient}...", flush=True)
-            manifest[f"gate_{orient}"] = render_tactical_gate(orient)
+        print("[PilotBldg] Rendering gate Lv.2 (EW/NS)...", flush=True)
+        manifest.update(gate_trap_builder_153.render_gate_level_orients(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
         print("[PilotBldg] Rendering razor_pad...", flush=True)
-        manifest["razor_pad"] = render_razor_pad()
+        manifest["razor_pad"] = gate_trap_builder_153.render_razor_level(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
         for lv in (1, 2, 3):
             print(f"[PilotBldg] Rendering rifle Lv.{lv} (8 dirs)...", flush=True)
@@ -1367,19 +1383,18 @@ def main():
             manifest[key] = fn()
 
     if only_mode in (None, "step7") and only_mode not in single_family_modes:
-        for mask in range(16):
-            print(f"[PilotBldg] Rendering wall_lv1_m{mask}...", flush=True)
-            manifest[f"wall_lv1_m{mask}"] = render_wall_lv1_mask(mask)
+        print("[PilotBldg] Rendering wall Lv.1 (16 masks)...", flush=True)
+        manifest.update(wall_builder_153.render_wall_level_masks(1, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+        print("[PilotBldg] Rendering wall Lv.3 (16 masks)...", flush=True)
+        manifest.update(wall_builder_153.render_wall_level_masks(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-        for mask in range(16):
-            print(f"[PilotBldg] Rendering wall_lv3_m{mask}...", flush=True)
-            manifest[f"wall_lv3_m{mask}"] = render_wall_lv3_mask(mask)
+        for lv in (1, 3):
+            print(f"[PilotBldg] Rendering gate Lv.{lv} (EW/NS)...", flush=True)
+            manifest.update(gate_trap_builder_153.render_gate_level_orients(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-        for orient in ("ns", "ew"):
-            print(f"[PilotBldg] Rendering gate_lv1_{orient}...", flush=True)
-            manifest[f"gate_lv1_{orient}"] = render_gate_lv1(orient)
-            print(f"[PilotBldg] Rendering gate_lv3_{orient}...", flush=True)
-            manifest[f"gate_lv3_{orient}"] = render_gate_lv3(orient)
+        for lv in (2, 3):
+            print(f"[PilotBldg] Rendering razor_pad Lv.{lv}...", flush=True)
+            manifest[f"razor_pad_lv{lv}"] = gate_trap_builder_153.render_razor_level(lv, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL)
 
         print("[PilotBldg] Rendering wind Lv.3 (4 frames)...", flush=True)
         manifest.update(wind_builder_153.render_wind_level_frames(3, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))

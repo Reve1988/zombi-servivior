@@ -337,7 +337,7 @@ ZS.MiniatureBg = (function () {
       const ori = alongY ? 'ns' : 'ew';
       return (lv <= 1 ? 'gate_lv1_' : lv >= 3 ? 'gate_lv3_' : 'gate_') + ori;
     }
-    if (id === 'razor_pad') return 'razor_pad';
+    if (id === 'razor_pad') return lv <= 1 ? 'razor_pad' : lv === 2 ? 'razor_pad_lv2' : 'razor_pad_lv3';
     if (id === 'rifle_bunker') return (lv <= 1 ? 'rifle_d' : lv === 2 ? 'rifle_lv2_d' : 'rifle_lv3_d') + quantizeDir8(aim);
     if (id === 'shotgun_post') return (lv <= 1 ? 'shotgun_d' : lv === 2 ? 'shotgun_lv2_d' : 'shotgun_lv3_d') + quantizeDir8(aim);
     if (id === 'sniper_tower') return (lv <= 1 ? 'sniper_d' : lv === 2 ? 'sniper_lv2_d' : 'sniper_lv3_d') + quantizeDir8(aim);
@@ -435,6 +435,11 @@ ZS.MiniatureBg = (function () {
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 20), r: 9 * zScale, hex: '#4ADE80', alpha: 0.20 });
       } else if (st.id === 'research_lab') {
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.45, ty + 0.45, 20), r: 8 * zScale, hex: '#A855F7', alpha: 0.18 });
+      } else if (st.id === 'tactical_gate' && (st.level || 1) >= 2) {
+        const bz = (st.level || 1) >= 3 ? 16 : 17;
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, bz), r: 7.5 * zScale, hex: '#F59E0B', alpha: 0.18 });
+      } else if (st.id === 'razor_pad' && (st.level || 1) >= 3) {
+        R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, 5), r: 8 * zScale, hex: '#F59E0B', alpha: 0.16 });
       } else if (st.id === 'field_tent' || st.id === 'shelter_pod' || st.id === 'gas_heater' || st.id === 'boss_trophy') {
         const bz = st.id === 'boss_trophy' ? 26 : st.id === 'gas_heater' ? 20 : 9;
         R.emissiveList.push({ kind: 'dot', p: ZS.Iso.gridToScreen(tx + 0.5, ty + 0.5, bz), r: 8 * zScale, hex: '#F59E0B', alpha: 0.16 });
