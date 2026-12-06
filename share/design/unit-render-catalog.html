@@ -884,14 +884,14 @@
       </div>
       <div>
         <h1>OUTPOST ZERO — 유닛 · 시설 렌더링 도감</h1>
-        <p class="title-sub">사전 렌더링된 4x Blender WebP 이미지 기반 초경량 뷰어 (실시간 3D 연산 없음 · 즉시 열람 가능)</p>
+        <p class="title-sub">사전 렌더링 4x Blender WebP + 지하(B1) 4x 캔버스 렌더 통합 뷰어 (지연 생성 · 즉시 열람)</p>
       </div>
     </div>
 
     <div class="header-metrics">
       <div class="metric-pill ok">
         <span>렌더링 방식:</span>
-        <strong>WebP + CSS 스프라이트</strong>
+        <strong>WebP + CSS · B1 4x 캔버스</strong>
       </div>
       <div class="metric-pill">
         <span>기준 배율:</span>
@@ -985,11 +985,14 @@
     </div>
   </div>
 
-  <!-- Pure Static Data & Manifests Only (no game engine, no canvas loop, no double preload) -->
+  <!-- Pure Static Data, Manifests & B1 Subterranean Voxel Renderer -->
   <script src="../../js/data.js"></script>
   <script src="../../js/miniature-pilot-buildings.js"></script>
   <script src="../../js/miniature-pilot-units.js"></script>
   <script src="../../js/miniature-pilot-terrain.js"></script>
+  <script src="../../js/iso.js"></script>
+  <script src="../../js/renderer-core.js"></script>
+  <script src="../../js/renderer-underground.js"></script>
 
   <script>
     (function () {
@@ -998,6 +1001,42 @@
       const BLDGS = ZS.MINIATURE_PILOT_BUILDINGS || {};
       const TERRAIN = ZS.MINIATURE_PILOT_TERRAIN || {};
       const UNITS = ZS.MINIATURE_PILOT_UNITS || {};
+      const B1_DYNAMIC_META = new Map();
+
+      function isB1DynamicKey(skey) {
+        return typeof skey === 'string' && (skey.startsWith('b1g_') || skey.startsWith('b1s_'));
+      }
+
+      function getB1DynamicMeta(skey) {
+        if (!isB1DynamicKey(skey)) return null;
+        if (B1_DYNAMIC_META.has(skey)) return B1_DYNAMIC_META.get(skey);
+        const R = ZS._Renderer;
+        if (!R || !R.renderB1CatalogSprite || !R.getB1CatalogSpriteDims) return null;
+        const dims = R.getB1CatalogSpriteDims(skey);
+        const meta = {
+          isB1Dynamic: true,
+          skey,
+          logW: dims.logW,
+          logH: dims.logH,
+          get src() {
+            return R.renderB1CatalogSprite(skey);
+          }
+        };
+        B1_DYNAMIC_META.set(skey, meta);
+        return meta;
+      }
+
+      function getAnySpriteMeta(skey) {
+        if (!skey) return null;
+        return BLDGS[skey] || TERRAIN[skey] || getB1DynamicMeta(skey) || null;
+      }
+
+      function resolveSpriteSrc(meta) {
+        if (!meta) return '';
+        const s = meta.src;
+        if (!s) return '';
+        return s.startsWith('data:') ? s : (ASSET_PREFIX + s);
+      }
 
       const ui = {
         tab: 'unit',
@@ -1091,7 +1130,27 @@
         ramp_gate_e: '게이트 경사로 (E · 동향 오르막)',
         ramp_gate_w: '게이트 경사로 (W · 서향 오르막)',
         ramp_gate_s: '게이트 경사로 (S · 남향 오르막)',
-        ramp_gate_n: '게이트 경사로 (N · 북향 오르막)'
+        ramp_gate_n: '게이트 경사로 (N · 북향 오르막)',
+        b1s_elevator: '지하 B1 승강기 코어 (11,11)',
+        b1s_rock_t1: '1단계 연암 블록 (Dig AP 1)',
+        b1s_rock_t2: '2단계 중경암 블록 (Dig AP 2)',
+        b1s_rock_t3: '3단계 철광 경암 블록 (Dig AP 3)',
+        b1s_bedrock: '외곽 불굴 암반 (Bedrock)',
+        b1s_dug_dirt: '굴착 토사 바닥 (미구획)',
+        b1s_door_x: '방폭문 · 가로 경계 (X축)',
+        b1s_door_y: '방폭문 · 세로 경계 (Y축)',
+        b1s_wall_x: '콘크리트 격벽 · 가로 경계 (X축)',
+        b1s_wall_y: '콘크리트 격벽 · 세로 경계 (Y축)',
+        b1s_corr_perm: '영구 직결 복도 (승강기 주변 3×3)',
+        b1s_corr_conn: '연결된 전술 복도 (스틸 그레이팅)',
+        b1s_corr_disc: '미연결 복도 (대기 주의)',
+        b1s_room_quarters: '생활관 전용 구역 (Quarters)',
+        b1s_room_lounge: '휴게실 전용 구역 (Lounge)',
+        b1s_room_research_lab: '연구실 전용 구역 (Research Lab)',
+        b1s_room_supply_depot: '보급 창고 전용 구역 (Supply Depot)',
+        b1s_room_power_vault: '지하 축전실 전용 구역 (Power Vault)',
+        b1s_room_hydroponics: '수경재배실 전용 구역 (Hydroponics)',
+        b1s_room_armory: '병기 공방 전용 구역 (Armory)'
       };
 
       const WALL_MASK_HINTS = {
@@ -1154,6 +1213,13 @@
         if (key === 'floor_steel_deck') return '스틸 체커 데크';
         if (key === 'floor_lounge_tile') return '모던 테라스 타일';
         if (key === 'floor_hazard_mat') return '전술 해저드 패드';
+        const bm = /^b1g_(.+)_d([0-3])$/.exec(key);
+        if (bm) {
+          const dIdx = Number(bm[2]);
+          const bItem = DATA.ITEMS && DATA.ITEMS[bm[1]];
+          const bName = bItem ? bItem.name : bm[1];
+          return `${bName} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
+        }
         return key;
       }
 
@@ -1163,6 +1229,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
+        { id: 'underground', title: '지하', note: '32종 · 지하 B1 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 2종 + B1 4x 캔버스 4방위 회전)' },
         { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
       ];
 
@@ -1509,6 +1576,178 @@
           });
         });
 
+        // 3b. Underground (B1 Structural Tiles 5 + Facilities 27 = 32)
+        const b1StructEntries = [
+          {
+            key: 'b1:elevator',
+            id: 'b1_elevator',
+            name: '지하 승강기 코어',
+            defaultSpriteKey: 'b1s_elevator',
+            badgeCorner: 'B1 코어',
+            desc: '지하 B1 중앙(11,11) 수직 화물 승강기 코어. 모든 복도와 전용 구역 연결의 기준점이며 따뜻한 앰버 작업광을 점등합니다.',
+            badges: [{ text: '중앙 코어 (11,11)', cls: '' }, { text: '상시 가동', cls: 'heal' }]
+          },
+          {
+            key: 'b1:rock',
+            id: 'b1_dig',
+            name: '지하 암반 · 지층 블록',
+            defaultVariantId: 'b1s_rock_t1',
+            defaultSpriteKey: 'b1s_rock_t1',
+            badgeCorner: 'B1 지층',
+            variants: [
+              { id: 'b1s_rock_t1', label: '1단계 연암', fullLabel: '1단계 연암 블록 (Dig AP 1)', key: 'b1s_rock_t1' },
+              { id: 'b1s_rock_t2', label: '2단계 중경암', fullLabel: '2단계 중경암 블록 (Dig AP 2)', key: 'b1s_rock_t2' },
+              { id: 'b1s_rock_t3', label: '3단계 경암', fullLabel: '3단계 철광 경암 블록 (Dig AP 3)', key: 'b1s_rock_t3' },
+              { id: 'b1s_bedrock', label: '불굴 암반', fullLabel: '외곽 불굴 암반 (Bedrock)', key: 'b1s_bedrock' },
+              { id: 'b1s_dug_dirt', label: '굴착 토사', fullLabel: '굴착 토사 바닥 (미구획)', key: 'b1s_dug_dirt' }
+            ],
+            desc: '지하 B1 굴착 단계별 암반(1~3단계)·외곽 불굴 암반·굴착 직후 토사 바닥. 굴착 깊이에 따라 소요 굴착력(Dig AP)이 증가합니다.',
+            badges: [{ text: '5종 변형', cls: '' }, { text: '굴착력 1~3 AP', cls: '' }]
+          },
+          {
+            key: 'b1:door',
+            id: 'b1_door',
+            name: '콘크리트 격벽 · 방폭문',
+            defaultVariantId: 'b1s_door_x',
+            defaultSpriteKey: 'b1s_door_x',
+            badgeCorner: 'B1 격벽',
+            variants: [
+              { id: 'b1s_door_x', label: '방폭문(X)', fullLabel: '방폭문 · 가로 경계 (X축)', key: 'b1s_door_x' },
+              { id: 'b1s_door_y', label: '방폭문(Y)', fullLabel: '방폭문 · 세로 경계 (Y축)', key: 'b1s_door_y' },
+              { id: 'b1s_wall_x', label: '격벽(X)', fullLabel: '콘크리트 격벽 · 가로 경계 (X축)', key: 'b1s_wall_x' },
+              { id: 'b1s_wall_y', label: '격벽(Y)', fullLabel: '콘크리트 격벽 · 세로 경계 (Y축)', key: 'b1s_wall_y' }
+            ],
+            desc: '지하 전용 구역과 복도 경계에 자동 생성되는 콘크리트 격벽과 강철 이중 방폭문 (앰버 경고 스트라이프 · X/Y축 경계).',
+            badges: [{ text: 'X·Y 경계 4종', cls: '' }, { text: '통로 연결', cls: '' }]
+          },
+          {
+            key: 'b1:corridor',
+            id: 'b1_zone_corridor',
+            name: '전술 복도 타일',
+            defaultVariantId: 'b1s_corr_perm',
+            defaultSpriteKey: 'b1s_corr_perm',
+            badgeCorner: 'B1 복도',
+            variants: [
+              { id: 'b1s_corr_perm', label: '영구 복도', fullLabel: '영구 직결 복도 (승강기 주변 3×3)', key: 'b1s_corr_perm' },
+              { id: 'b1s_corr_conn', label: '연결 복도', fullLabel: '연결된 전술 복도 (스틸 그레이팅)', key: 'b1s_corr_conn' },
+              { id: 'b1s_corr_disc', label: '미연결 복도', fullLabel: '미연결 복도 (대기 주의)', key: 'b1s_corr_disc' }
+            ],
+            desc: '승강기 코어와 지하 구역을 연결하는 강철 그레이팅 바닥 복도 타일 (연결 상태별 앰버/주의 테두리).',
+            badges: [{ text: '3종 상태', cls: '' }, { text: '동선 연결', cls: '' }]
+          },
+          {
+            key: 'b1:rooms',
+            id: 'b1_rooms',
+            name: '지하 전용 구역 (7종)',
+            defaultVariantId: 'b1s_room_quarters',
+            defaultSpriteKey: 'b1s_room_quarters',
+            badgeCorner: 'B1 구역',
+            variants: [
+              { id: 'b1s_room_quarters', label: '생활관', fullLabel: '생활관 전용 구역 (Quarters)', key: 'b1s_room_quarters' },
+              { id: 'b1s_room_lounge', label: '휴게실', fullLabel: '휴게실 전용 구역 (Lounge)', key: 'b1s_room_lounge' },
+              { id: 'b1s_room_research_lab', label: '연구실', fullLabel: '연구실 전용 구역 (Research Lab)', key: 'b1s_room_research_lab' },
+              { id: 'b1s_room_supply_depot', label: '보급 창고', fullLabel: '보급 창고 전용 구역 (Supply Depot)', key: 'b1s_room_supply_depot' },
+              { id: 'b1s_room_power_vault', label: '축전실', fullLabel: '지하 축전실 전용 구역 (Power Vault)', key: 'b1s_room_power_vault' },
+              { id: 'b1s_room_hydroponics', label: '수경재배실', fullLabel: '수경재배실 전용 구역 (Hydroponics)', key: 'b1s_room_hydroponics' },
+              { id: 'b1s_room_armory', label: '병기 공방', fullLabel: '병기 공방 전용 구역 (Armory)', key: 'b1s_room_armory' }
+            ],
+            desc: '콘크리트 바닥판과 구역별 역할 식별 라인·내벽 클래딩으로 구분되는 지하 B1 7대 전용 구역 타일.',
+            badges: [{ text: '7대 전용 구역', cls: '' }, { text: '역할 트림', cls: '' }]
+          }
+        ];
+
+        b1StructEntries.forEach((cfg) => {
+          const normVars = normalizeVariants(cfg.variants);
+          if (normVars) ui.variants[cfg.key] = cfg.defaultVariantId;
+          list.push({
+            key: cfg.key,
+            id: cfg.id,
+            section: 'underground',
+            kind: 'b1_struct',
+            name: cfg.name,
+            requiresPower: false,
+            rotatable: false,
+            badgeCorner: cfg.badgeCorner,
+            variants: normVars,
+            defaultVariantId: cfg.defaultVariantId || null,
+            defaultSpriteKey: cfg.defaultSpriteKey,
+            desc: cfg.desc,
+            badges: cfg.badges
+          });
+        });
+
+        const b1Order = [
+          // 생활관 (quarters)
+          'b1_bunk_bed', 'b1_locker', 'b1_shower_booth', 'b1_air_purifier',
+          // 휴게실 (lounge)
+          'vending_machine', 'arcade_neon', 'b1_coffee_bar', 'b1_media_screen',
+          // 연구실 (research_lab)
+          'b1_research_desk', 'b1_server_rack', 'b1_specimen_bench', 'b1_holo_table',
+          // 지하 축전실 & 지하 공용 (power_vault / shared)
+          'b1_ess_rack', 'b1_power_panel', 'b1_backup_gen', 'b1_ceiling_led',
+          // 보급 창고 (supply_depot)
+          'b1_pallet_rack', 'b1_logistics_term', 'b1_ammo_press', 'b1_rocket_rig',
+          // 수경재배실 (hydroponics)
+          'b1_hydro_bed', 'b1_grow_led', 'b1_nutrient_tank', 'b1_cold_storage',
+          // 병기 공방 (armory)
+          'b1_powder_bench', 'b1_armor_welder', 'b1_drone_station'
+        ];
+
+        const B1_ROOMS = DATA.B1_ROOMS || {};
+        b1Order.forEach((id) => {
+          const item = DATA.ITEMS[id];
+          if (!item || item.domain !== 'underground') return;
+          const hasBlender = !!BLDGS[id];
+          const rDef = item.requiredRole ? B1_ROOMS[item.requiredRole] : null;
+          const roleText = rDef ? `${rDef.name} 전용` : '지하 공용';
+          const badges = [{ text: roleText, cls: '' }];
+          if (item.powerCap) badges.push({ text: `전력용량 +${item.powerCap}`, cls: '' });
+          if (item.cozy) badges.push({ text: `안락함 +${item.cozy}`, cls: '' });
+          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
+
+          if (hasBlender) {
+            const vars = normalizeVariants([
+              { id: `${id}_blender`, label: 'Blender 4x', fullLabel: `${item.name} · Blender 4x 미니어처`, key: id, rotPrefix: '' },
+              { id: `${id}_b1canvas`, label: 'B1 캔버스 (4방위)', fullLabel: `${item.name} · 인게임 B1 캔버스`, key: `b1g_${id}_d0`, rotPrefix: `b1g_${id}` }
+            ]);
+            ui.variants[`bldg:${id}`] = `${id}_blender`;
+            list.push({
+              key: `bldg:${id}`,
+              id,
+              section: 'underground',
+              kind: 'bldg',
+              name: item.name,
+              requiresPower: !!item.requiresPower,
+              rotatable: true,
+              dirCount: 4,
+              prefix: '',
+              variants: vars,
+              defaultVariantId: `${id}_blender`,
+              defaultSpriteKey: id,
+              desc: item.desc || '',
+              badges
+            });
+          } else {
+            list.push({
+              key: `bldg:${id}`,
+              id,
+              section: 'underground',
+              kind: 'b1_gadget',
+              name: item.name,
+              requiresPower: !!item.requiresPower,
+              rotatable: true,
+              dirCount: 4,
+              badgeCorner: 'B1 4방위',
+              prefix: `b1g_${id}`,
+              variants: null,
+              defaultVariantId: null,
+              defaultSpriteKey: `b1g_${id}_d0`,
+              desc: item.desc || '',
+              badges
+            });
+          }
+        });
+
         // 4. Modular Terrain (39)
         list.push({
           key: 'terrain:ground_board',
@@ -1654,11 +1893,12 @@
           return prefix + resolveRotorFrame(tickStep);
         }
         if (entry.rotatable) {
-          const rPrefix = (selV && selV.rotPrefix) || entry.prefix;
+          const rPrefix = selV ? (selV.rotPrefix || '') : (entry.prefix || '');
+          if (!rPrefix) return selV ? selV.key : entry.defaultSpriteKey;
           const mMode = entry.wallMountable ? (ui.mountMode[entry.key] || 'ground') : 'ground';
           const mTok = (mMode === 'hesco' || mMode === 'conc') ? `_${mMode}` : '';
           const candidate = `${rPrefix}${mTok}_d${resolveDirIndex(tickStep, entry)}`;
-          if (BLDGS[candidate]) return candidate;
+          if (getAnySpriteMeta(candidate)) return candidate;
           return `${rPrefix}_d${resolveDirIndex(tickStep, entry)}`;
         }
         return selV ? selV.key : entry.defaultSpriteKey;
@@ -1670,18 +1910,19 @@
         let wallUnderlayHtml = '';
         if (isHesco || isConc) {
           const wallKey = isConc ? 'wall_lv3_m5' : 'wall_m5';
-          const wMeta = BLDGS[wallKey];
+          const wMeta = getAnySpriteMeta(wallKey);
           if (wMeta) {
-            wallUnderlayHtml = `<img class="wall-underlay-sprite" src="${ASSET_PREFIX + wMeta.src}" alt="" style="left:${(8 * sc).toFixed(1)}px;top:${(34 * sc).toFixed(1)}px;width:${Math.round(wMeta.logW * sc)}px;height:${Math.round(wMeta.logH * sc)}px;" />`;
+            wallUnderlayHtml = `<img class="wall-underlay-sprite" src="${resolveSpriteSrc(wMeta)}" alt="" style="left:${(8 * sc).toFixed(1)}px;top:${(34 * sc).toFixed(1)}px;width:${Math.round(wMeta.logW * sc)}px;height:${Math.round(wMeta.logH * sc)}px;" />`;
           }
         }
         const szW = Math.round(meta.logW * sc);
         const szH = Math.round(meta.logH * sc);
+        const loadAttr = meta.isB1Dynamic ? 'eager' : 'lazy';
         return `
           <div class="sprite-anchor">
             ${(!isHesco && !isConc && meta.logW <= 260) ? isoGuideHtml(sc) : ''}
             ${wallUnderlayHtml}
-            <img ${idAttr ? `id="${idAttr}"` : ''} class="bldg-sprite" ${entryKeyAttr ? `data-bldg-entry="${entryKeyAttr}"` : ''} loading="lazy" decoding="async" src="${ASSET_PREFIX + meta.src}" alt="${altText}" style="width:${szW}px;height:${szH}px;" />
+            <img ${idAttr ? `id="${idAttr}"` : ''} class="bldg-sprite" ${entryKeyAttr ? `data-bldg-entry="${entryKeyAttr}"` : ''} loading="${loadAttr}" decoding="async" src="${resolveSpriteSrc(meta)}" alt="${altText}" style="width:${szW}px;height:${szH}px;" />
           </div>
         `;
       }
@@ -1722,7 +1963,7 @@
       function getCardSheetButtonLabel(entry) {
         if (entry.kind === 'infected') return '24포즈 시트 크게 보기';
         if (entry.rotatable && entry.variants) return `단계 · 회전 시트 보기 (${entry.variants.length}종 · ${entry.dirCount || 8}방위)`;
-        if (entry.rotatable) return '8방위 회전 시트 보기';
+        if (entry.rotatable) return (entry.dirCount || 8) === 4 ? '4방위 회전 시트 보기 (4종)' : '8방위 회전 시트 보기';
         if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
         if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 12프레임)';
         if (entry.id === 'tactical_gate') return '단계 · 방향 시트 크게 보기 (6종)';
@@ -1743,6 +1984,7 @@
           ? `<span class="stage-power-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력</span></span>`
           : '';
         const kindLabel =
+          entry.badgeCorner ? entry.badgeCorner :
           entry.kind === 'infected' ? '감염체' :
           entry.kind === 'terrain' || entry.kind === 'ground_board' ? '지형' :
           (entry.rotatable ? `${entry.dirCount || 8}방위 회전` : 'Blender 4x');
@@ -1769,7 +2011,7 @@
           resText = '7264×3832 (4x)';
         } else {
           const skey = getActiveSpriteKey(entry, tickStep);
-          const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+          const meta = getAnySpriteMeta(skey);
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
           stageHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, '', entry.key, entry.name);
           resText = `${meta.logW * 4}×${meta.logH * 4} (4x)`;
@@ -1908,7 +2150,7 @@
           const entry = ENTRY_MAP.get(img.dataset.bldgEntry);
           if (!entry) return;
           const skey = getActiveSpriteKey(entry, animStep);
-          const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+          const meta = getAnySpriteMeta(skey);
           if (!meta) return;
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
           img.style.width = `${sz.w}px`;
@@ -2040,19 +2282,19 @@
           heroTag = '7264×3832';
         } else {
           const matchedVar = (entry.variants || []).find((v) => v.id === ui.modalSelected) || (ui.modalSelected ? null : getSelectedVariant(entry));
-          let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && (BLDGS[ui.modalSelected] || (entry.kind === 'terrain' && TERRAIN[ui.modalSelected]))) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
+          let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && getAnySpriteMeta(ui.modalSelected)) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
           if (entry.rotatable && matchedVar && matchedVar.rotPrefix) {
             const mTok = (entry.wallMountable && (ui.turretFilter === 'hesco' || ui.turretFilter === 'conc')) ? `_${ui.turretFilter}` : '';
             const cand = `${matchedVar.rotPrefix}${mTok}_d${resolveDirIndex(animStep, entry)}`;
-            skey = BLDGS[cand] ? cand : `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep, entry)}`;
+            skey = getAnySpriteMeta(cand) ? cand : `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep, entry)}`;
           }
-          const meta = entry.kind === 'terrain' ? TERRAIN[skey] : BLDGS[skey];
+          const meta = getAnySpriteMeta(skey);
           const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
           if (skey.includes('_hesco_') || skey.includes('_conc_')) {
             heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
           } else if (matchedVar) {
             heroTag = `${matchedVar.fullLabel} (${meta.logW * 4}×${meta.logH * 4})`;
-          } else if (BLDGS[skey] || (entry.kind === 'terrain' && TERRAIN[skey])) {
+          } else if (getAnySpriteMeta(skey)) {
             heroTag = `${getStageLabel(skey)} (${meta.logW * 4}×${meta.logH * 4})`;
           }
           previewHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, 'modal-hero-img', '', entry.name);
@@ -2115,23 +2357,30 @@
           let items = [];
           if (isStages) {
             items = entry.variants.map((it) => {
-              const rp = it.rotPrefix || entry.prefix;
-              const skey = `${rp}${mountTok}_d${dirIdx}`;
-              const mLbl = filter === 'hesco' ? ' · 헤스코 장착' : filter === 'conc' ? ' · 콘크리트 장착' : '';
-              return { meta: BLDGS[skey] || BLDGS[it.key], skey, selId: mountTok ? skey : it.id, label: `${it.fullLabel}${mLbl}`, note: it.note };
+              const rp = it.rotPrefix || '';
+              const skey = rp ? `${rp}${mountTok}_d${dirIdx}` : it.key;
+              const mLbl = (rp && filter === 'hesco') ? ' · 헤스코 장착' : (rp && filter === 'conc') ? ' · 콘크리트 장착' : '';
+              return { meta: getAnySpriteMeta(skey) || getAnySpriteMeta(it.key), skey, selId: (rp && mountTok) ? skey : it.id, label: `${it.fullLabel}${mLbl}`, note: it.note };
             }).filter((o) => o.meta);
           } else if (dirCount === 4) {
             for (const v of entry.variants) {
-              const vp = v.rotPrefix || entry.prefix;
-              for (let d = 0; d < 4; d++) {
-                const k = `${vp}_d${d}`;
-                if (BLDGS[k]) items.push({ meta: BLDGS[k], skey: k, selId: k, label: `${v.fullLabel} · d${d} (${CARDINAL_DIR_NAMES[d]})`, note: '' });
+              const vp = v.rotPrefix || '';
+              if (!vp) {
+                const mSingle = getAnySpriteMeta(v.key);
+                if (mSingle) items.push({ meta: mSingle, skey: v.key, selId: v.id, label: v.fullLabel, note: v.note || '' });
+              } else {
+                for (let d = 0; d < 4; d++) {
+                  const k = `${vp}_d${d}`;
+                  const mRot = getAnySpriteMeta(k);
+                  if (mRot) items.push({ meta: mRot, skey: k, selId: k, label: `${v.fullLabel} · d${d} (${CARDINAL_DIR_NAMES[d]})`, note: '' });
+                }
               }
             }
           } else {
             for (let d = 0; d < 8; d++) {
               const k = `${rotPrefix}_d${d}`;
-              if (BLDGS[k]) items.push({ meta: BLDGS[k], skey: k, selId: k, label: `d${d} (${DIR_NAMES[d]})`, note: '' });
+              const mRot = getAnySpriteMeta(k);
+              if (mRot) items.push({ meta: mRot, skey: k, selId: k, label: `d${d} (${DIR_NAMES[d]})`, note: '' });
             }
           }
           const maxLogW = Math.max(...items.map((o) => o.meta.logW));
@@ -2139,14 +2388,15 @@
           const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
           const activeSel = isStages
             ? (mountTok ? (ui.modalSelected || (items[0] && items[0].skey)) : curVid)
-            : ((ui.modalSelected && BLDGS[ui.modalSelected]) ? ui.modalSelected : `${rotPrefix}_d${dirIdx}`);
+            : ((ui.modalSelected && getAnySpriteMeta(ui.modalSelected)) ? ui.modalSelected : (rotPrefix ? `${rotPrefix}_d${dirIdx}` : curVid));
           const cells = items.map((o) => buildImgCell(o.meta, o.skey, o.selId, o.label, o.note, cellLay, activeSel === o.selId));
-          const dirsBtnLabel = dirCount === 4 ? `4방위 전체 (${items.length === 12 ? 12 : entry.variants.length * 4}종)` : '8방위 회전 (8종)';
+          const expected4DirCount = entry.variants.reduce((acc, v) => acc + (v.rotPrefix ? 4 : 1), 0);
+          const dirsBtnLabel = dirCount === 4 ? `4방위 전체 (${expected4DirCount}종)` : '8방위 회전 (8종)';
           const sheetHeaderTitle =
             filter === 'hesco' ? `${entry.name} 헤스코 방벽 장착 (${entry.variants.length}종 · d${dirIdx})` :
             filter === 'conc' ? `${entry.name} 콘크리트 방벽 장착 (${entry.variants.length}종 · d${dirIdx})` :
             isStages ? `${entry.name} 단계 비교 (${entry.variants.length}종 · d${dirIdx})` :
-            (dirCount === 4 ? `${entry.name} 4방위 전체 회전 시트 (${entry.variants.length}단계 × 4방향 · 12종)` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`);
+            (dirCount === 4 ? `${entry.name} 4방위 전체 시트 (${items.length}종)` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`);
           const mountFilterBtnsHtml = entry.wallMountable
             ? `<button class="ctrl-btn ${filter === 'hesco' ? 'active' : ''}" type="button" data-turret-filter="hesco">헤스코 장착 (3종)</button>
                <button class="ctrl-btn ${filter === 'conc' ? 'active' : ''}" type="button" data-turret-filter="conc">콘크리트 장착 (3종)</button>`
@@ -2166,19 +2416,21 @@
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
           `;
         } else if (entry.rotatable) {
+          const dCount = entry.dirCount || 8;
+          const dirLabels = dCount === 4 ? CARDINAL_DIR_NAMES : DIR_NAMES;
           const keys = [];
-          for (let d = 0; d < 8; d++) {
+          for (let d = 0; d < dCount; d++) {
             const k = `${entry.prefix}_d${d}`;
-            if (BLDGS[k]) keys.push({ key: k, label: `d${d} (${DIR_NAMES[d]})` });
+            if (getAnySpriteMeta(k)) keys.push({ key: k, label: `d${d} (${dirLabels[d]})` });
           }
-          const maxLogW = Math.max(...keys.map((o) => BLDGS[o.key].logW));
-          const maxLogH = Math.max(...keys.map((o) => BLDGS[o.key].logH));
+          const maxLogW = Math.max(...keys.map((o) => getAnySpriteMeta(o.key).logW));
+          const maxLogH = Math.max(...keys.map((o) => getAnySpriteMeta(o.key).logH));
           const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
           const activeSel = ui.modalSelected || `${entry.prefix}_d${resolveDirIndex(animStep, entry)}`;
-          const cells = keys.map((o) => buildImgCell(BLDGS[o.key], o.key, o.key, o.label, '', cellLay, activeSel === o.key));
+          const cells = keys.map((o) => buildImgCell(getAnySpriteMeta(o.key), o.key, o.key, o.label, '', cellLay, activeSel === o.key));
           sheetHtml = `
             <div class="sheet-toolbar">
-              <h4 class="sheet-title">8방위 전체 회전 시트 (d0 ~ d7)</h4>
+              <h4 class="sheet-title">${dCount}방위 전체 회전 시트 (d0 ~ d${dCount - 1})</h4>
               <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
             </div>
             <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
@@ -2275,12 +2527,12 @@
             ? ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
                 .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }))
             : entry.variants
-          ).filter((it) => BLDGS[it.key]);
-          const maxLogW = Math.max(...items.map((it) => BLDGS[it.key].logW));
-          const maxLogH = Math.max(...items.map((it) => BLDGS[it.key].logH));
+          ).filter((it) => getAnySpriteMeta(it.key));
+          const maxLogW = Math.max(...items.map((it) => getAnySpriteMeta(it.key).logW));
+          const maxLogH = Math.max(...items.map((it) => getAnySpriteMeta(it.key).logH));
           const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
           const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
-          const cells = items.map((it) => buildImgCell(BLDGS[it.key], it.key, it.id, it.fullLabel, it.note, cellLay, activeSel === it.id));
+          const cells = items.map((it) => buildImgCell(getAnySpriteMeta(it.key), it.key, it.id, it.fullLabel, it.note, cellLay, activeSel === it.id));
           sheetHtml = `
             <div class="sheet-toolbar">
               <h4 class="sheet-title">단계 · 변형 전체 시트 (${cells.length}종)</h4>
@@ -2339,9 +2591,9 @@
           const entry = ENTRY_MAP.get(img.dataset.bldgEntry);
           if (!entry || (!entry.rotatable && !entry.animatedRotor)) return;
           const skey = getActiveSpriteKey(entry, animStep);
-          const meta = BLDGS[skey];
+          const meta = getAnySpriteMeta(skey);
           if (!meta) return;
-          const target = ASSET_PREFIX + meta.src;
+          const target = resolveSpriteSrc(meta);
           if (img.getAttribute('src') !== target) img.setAttribute('src', target);
         });
 
@@ -2350,9 +2602,10 @@
           if (heroUnit) heroUnit.style.backgroundPosition = pos;
           const heroImg = document.getElementById('modal-hero-img');
           if (heroImg && (ui.modalEntry.rotatable || ui.modalEntry.animatedRotor)) {
-            const meta = BLDGS[getActiveSpriteKey(ui.modalEntry, animStep)];
-            if (meta && heroImg.getAttribute('src') !== ASSET_PREFIX + meta.src) {
-              heroImg.setAttribute('src', ASSET_PREFIX + meta.src);
+            const meta = getAnySpriteMeta(getActiveSpriteKey(ui.modalEntry, animStep));
+            const target = resolveSpriteSrc(meta);
+            if (target && heroImg.getAttribute('src') !== target) {
+              heroImg.setAttribute('src', target);
             }
           }
         }
@@ -2458,10 +2711,10 @@
             }
             const lay = getZoomLayout(ui.zoom);
             const img = card.querySelector('[data-bldg-entry]');
-            const meta = BLDGS[getActiveSpriteKey(entry, animStep)];
+            const meta = getAnySpriteMeta(getActiveSpriteKey(entry, animStep));
             if (img && meta) {
               const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
-              img.setAttribute('src', ASSET_PREFIX + meta.src);
+              img.setAttribute('src', resolveSpriteSrc(meta));
               img.style.width = `${sz.w}px`;
               img.style.height = `${sz.h}px`;
               const guide = img.parentElement && img.parentElement.querySelector('.tile-guide-svg');
