@@ -17,31 +17,56 @@ import battery_builder_153 as shared
 def _build_workshop_materials():
     mats = shared.build_infra_materials("Sup")
 
-    # Corrugated galvanized weathered iron roof (Lv.1 open timber shed)
+    # Corrugated weathered slate-blue metal roof (Lv.1 open shed & Lv.2 ribs/awning)
     m, nb, bsdf = kit.new_material("Sup_GalvRust")
     co = nb.coord("Object")
-    base = nb.mix(nb.mr(nb.noise(co, 3.0, 2.5), 0.30, 0.70), kit.hex_lin("#737980"), kit.hex_lin("#9FA6AE"))
-    rust = nb.mr(nb.noise(co, 4.2, 3.0, 0.6), 0.56, 0.74, 0.0, 0.72)
-    base = nb.mix(rust, base, kit.hex_lin("#7C492C"))
-    edge = nb.mr(nb.geom("Pointiness"), 0.515, 0.59, 0.0, 0.35)
-    base = nb.mix(edge, base, kit.hex_lin("#C8CFD6"), "SCREEN")
+    base = nb.mix(nb.mr(nb.noise(co, 3.0, 2.5), 0.30, 0.70), kit.hex_lin("#3B5270"), kit.hex_lin("#537196"))
+    rust = nb.mr(nb.noise(co, 4.2, 3.0, 0.6), 0.60, 0.78, 0.0, 0.34)
+    base = nb.mix(rust, base, kit.hex_lin("#764B32"))
+    edge = nb.mr(nb.geom("Pointiness"), 0.515, 0.59, 0.0, 0.24)
+    base = nb.mix(edge, base, kit.hex_lin("#748EB0"), "SCREEN")
+    ao = nb.ao(0.14, samples=10)
+    base = nb.mix(nb.mr(ao, 0.0, 1.0, 0.44, 0.0), base, kit.hex_lin("#1E2B3B"))
     nb.links.new(base, bsdf.inputs["Base Color"])
-    kit.bsdf_set(bsdf, "Roughness", 0.54)
-    kit.bsdf_set(bsdf, "Metallic", 0.52)
+    kit.bsdf_set(bsdf, "Roughness", 0.56)
+    kit.bsdf_set(bsdf, "Metallic", 0.32)
     mats["galv_rust"] = m
 
     # Blue-grey steel container paint (Lv.2 mobile container workshop)
     m, nb, bsdf = kit.new_material("Sup_ContBlueGrey")
     co = nb.coord("Object")
-    base = nb.mix(nb.mr(nb.noise(co, 2.4, 2.5), 0.30, 0.72), kit.hex_lin("#4F5961"), kit.hex_lin("#6B7780"))
-    edge = nb.mr(nb.geom("Pointiness"), 0.515, 0.59, 0.0, 0.38)
-    base = nb.mix(edge, base, kit.hex_lin("#9AA6B0"), "SCREEN")
+    base = nb.mix(nb.mr(nb.noise(co, 2.4, 2.5), 0.30, 0.72), kit.hex_lin("#465668"), kit.hex_lin("#60748B"))
+    edge = nb.mr(nb.geom("Pointiness"), 0.515, 0.59, 0.0, 0.36)
+    base = nb.mix(edge, base, kit.hex_lin("#8CA0B5"), "SCREEN")
     ao = nb.ao(0.15, samples=12)
-    base = nb.mix(nb.mr(ao, 0.0, 1.0, 0.52, 0.0), base, kit.hex_lin("#22272B"))
+    base = nb.mix(nb.mr(ao, 0.0, 1.0, 0.50, 0.0), base, kit.hex_lin("#1F2730"))
     nb.links.new(base, bsdf.inputs["Base Color"])
-    kit.bsdf_set(bsdf, "Roughness", 0.56)
+    kit.bsdf_set(bsdf, "Roughness", 0.54)
     kit.bsdf_set(bsdf, "Metallic", 0.32)
     mats["cont_bluegrey"] = m
+
+    # Subtle slate-blue painted standing-seam roof & trim (Lv.2 roof cap, Lv.3 & Lv.4 gable roofs)
+    m, nb, bsdf = kit.new_material("Sup_RoofSlateBlue")
+    co = nb.coord("Object")
+    base = nb.mix(nb.mr(nb.noise(co, 2.6, 2.4), 0.30, 0.72), kit.hex_lin("#364D6B"), kit.hex_lin("#506F96"))
+    edge = nb.mr(nb.geom("Pointiness"), 0.515, 0.59, 0.0, 0.32)
+    base = nb.mix(edge, base, kit.hex_lin("#7896BA"), "SCREEN")
+    ao = nb.ao(0.14, samples=10)
+    base = nb.mix(nb.mr(ao, 0.0, 1.0, 0.46, 0.0), base, kit.hex_lin("#1B2636"))
+    nb.links.new(base, bsdf.inputs["Base Color"])
+    kit.bsdf_set(bsdf, "Roughness", 0.48)
+    kit.bsdf_set(bsdf, "Metallic", 0.34)
+    mats["roof_slate_blue"] = m
+
+    m, nb, bsdf = kit.new_material("Sup_RoofTrimBlue")
+    co = nb.coord("Object")
+    base = nb.mix(nb.mr(nb.noise(co, 2.8, 2.0), 0.32, 0.68), kit.hex_lin("#26364B"), kit.hex_lin("#384E6B"))
+    edge = nb.mr(nb.geom("Pointiness"), 0.515, 0.59, 0.0, 0.30)
+    base = nb.mix(edge, base, kit.hex_lin("#607A9B"), "SCREEN")
+    nb.links.new(base, bsdf.inputs["Base Color"])
+    kit.bsdf_set(bsdf, "Roughness", 0.50)
+    kit.bsdf_set(bsdf, "Metallic", 0.38)
+    mats["roof_trim_blue"] = m
 
     return mats
 
@@ -169,7 +194,11 @@ def render_workshop_level_detailed(lv, setup_sprite_scene_fn, add_shadow_catcher
         kit.box("Sup2Counter", (0.055, 0.42, 0.026), (rx + 0.018, cy - 0.02, pad_z + 0.115), mat=mats["wood"], bevel=0.003, segs=1)
         kit.box("Sup2CounterHaz", (0.020, 0.42, 0.028), (rx + 0.038, cy - 0.02, pad_z + 0.115), mat=mats["hazard_stripes"], bevel=0.002, segs=1)
         kit.box("Sup2Vise", (0.036, 0.038, 0.042), (rx + 0.024, cy - 0.16, pad_z + 0.145), mat=mats["dark_steel"], bevel=0.003, segs=1)
-        kit.box("Sup2Awning", (0.175, 0.44, 0.016), (rx + 0.082, cy - 0.02, pad_z + 0.305), rot=(0.0, 0.32, 0.0), mat=mats["cont_bluegrey"], bevel=0.003, segs=1)
+        kit.box("Sup2Awning", (0.175, 0.44, 0.016), (rx + 0.082, cy - 0.02, pad_z + 0.305), rot=(0.0, 0.32, 0.0), mat=mats["galv_rust"], bevel=0.003, segs=1)
+        kit.box("Sup2RoofSheet", (sx - 0.036, sy - 0.036, 0.008), (cx, cy, pad_z + sz + 0.002), mat=mats["roof_slate_blue"], bevel=0.002, segs=1)
+        for o in bpy.data.objects:
+            if o.name.startswith("Sup2Cont_RoofRib_") and o.data and len(o.data.materials) > 0:
+                o.data.materials[0] = mats["galv_rust"]
         shared.add_point_light("Sup2HatchPt", (rx + 0.08, cy - 0.02, pad_z + 0.20), color=(1.0, 0.62, 0.18), energy=0.65, radius=0.05)
         _add_pallet_with_crates("Sup2Pal", (rx + 0.12, cy - 0.18, pad_z), mats, boxes=2, drums=2)
 
@@ -195,7 +224,7 @@ def render_workshop_level_detailed(lv, setup_sprite_scene_fn, add_shadow_catcher
         eave_z = pad_z + wall_h
         shared.add_gable_triangle_fill("Sup3GableF", (cx, cy), eave_z, sx - 0.02, pitch_h, cy - sy * 0.5 + 0.012, mats["olive_metal"])
         shared.add_gable_triangle_fill("Sup3GableB", (cx, cy), eave_z, sx - 0.02, pitch_h, cy + sy * 0.5 - 0.012, mats["olive_metal"])
-        shared.add_gable_roof("Sup3Roof", (cx, cy), eave_z, sx, sy, pitch_h, 0.045, mats["roof_metal"], mats["dark_steel"])
+        shared.add_gable_roof("Sup3Roof", (cx, cy), eave_z, sx, sy, pitch_h, 0.045, mats["roof_slate_blue"], mats["roof_trim_blue"])
 
         # -Y rolling shutter + projecting I-beam hoist rail under gable peak
         _add_rolling_shutter("Sup3Shutter", "-Y", (cx, cy - sy * 0.5, pad_z), 0.34, 0.255, mats, light=True)
@@ -232,7 +261,7 @@ def render_workshop_level_detailed(lv, setup_sprite_scene_fn, add_shadow_catcher
 
         shared.add_gable_triangle_fill("Sup4GableF", (cx, cy), eave_z, sx - 0.02, pitch_h, cy - sy * 0.5 + 0.012, mats["olive_metal"])
         shared.add_gable_triangle_fill("Sup4GableB", (cx, cy), eave_z, sx - 0.02, pitch_h, cy + sy * 0.5 - 0.012, mats["olive_metal"])
-        shared.add_gable_roof("Sup4Roof", (cx, cy), eave_z, sx, sy, pitch_h, 0.045, mats["roof_metal"], mats["dark_steel"])
+        shared.add_gable_roof("Sup4Roof", (cx, cy), eave_z, sx, sy, pitch_h, 0.045, mats["roof_slate_blue"], mats["roof_trim_blue"])
 
         # -Y twin 1F rolling shutters + 2F multi-pane ribbon window
         fy = cy - sy * 0.5
