@@ -1087,7 +1087,10 @@
         sniper_lv3: 'Lv.3 정밀 저격 감시탑',
         vulcan: 'Lv.1 기본자동포탑',
         vulcan_lv2: 'Lv.2 장갑자동포탑',
-        vulcan_lv3: 'Lv.3 개틀링자동포탑'
+        vulcan_lv3: 'Lv.3 개틀링자동포탑',
+        missile: 'Lv.1 경량로켓포대',
+        missile_lv2: 'Lv.2 전술로켓포대',
+        missile_lv3: 'Lv.3 다연장로켓포대'
       };
       const FLOOD_STAGE_PREFIXES = {
         led_floodlight: 'Lv.1 전술 탐조등',
@@ -1097,7 +1100,7 @@
 
       function getStageLabel(key) {
         if (STAGE_LABELS[key]) return STAGE_LABELS[key];
-        const cm = /^(rifle|rifle_lv2|rifle_lv3|shotgun|shotgun_lv2|shotgun_lv3|sniper|sniper_lv2|sniper_lv3|vulcan|vulcan_lv2|vulcan_lv3)_d([0-7])$/.exec(key);
+        const cm = /^(rifle|rifle_lv2|rifle_lv3|shotgun|shotgun_lv2|shotgun_lv3|sniper|sniper_lv2|sniper_lv3|vulcan|vulcan_lv2|vulcan_lv3|missile|missile_lv2|missile_lv3)_d([0-7])$/.exec(key);
         if (cm) {
           const dIdx = Number(cm[2]);
           return `${COMBAT_STAGE_PREFIXES[cm[1]]} · d${dIdx} (${DIR_NAMES[dIdx]})`;
@@ -1119,7 +1122,7 @@
 
       const SECTIONS = [
         { id: 'infected', title: '감염체 유닛', note: '7종 · 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
-        { id: 'defense', title: '전투 · 방어 유닛', note: '9종 · 벙커·초소·감시탑·자동포탑(Lv.1~3), 8방위 포탑 및 16-마스크 진화형 방벽' },
+        { id: 'defense', title: '전투 · 방어 유닛', note: '8종 · 벙커·초소·감시탑·자동포탑·로켓포대(Lv.1~3), 철조망 및 16-마스크 진화형 방벽' },
         { id: 'infra', title: '본부 · 인프라 · 장식', note: '12종 · 지휘본부(Lv.1~5), 발전/배터리/수리소/탐조등(Lv.1~3), 막사/보급소/연구소(Lv.1~4), 공원·기념비·광장' },
         { id: 'terrain', title: '모듈형 지형', note: '35종 · 보드 지면(선택 로드), 16-마스크 고지대(18), 경사로(4), 도시 장애물(12)' }
       ];
@@ -1173,7 +1176,7 @@
           });
         });
 
-        // 2. Defense & Combat Units (9)
+        // 2. Defense & Combat Units (8)
         const combatCatalogOverrides = {
           rifle_bunker: {
             name: '벙커',
@@ -1211,9 +1214,19 @@
               { id: 'vulcan_lv2', label: 'Lv.2 장갑자동포탑', fullLabel: 'Lv.2 장갑자동포탑', key: 'vulcan_d0', rotPrefix: 'vulcan', note: '외형 분리 예정' },
               { id: 'vulcan_lv3', label: 'Lv.3 개틀링자동포탑', fullLabel: 'Lv.3 개틀링자동포탑', key: 'vulcan_d0', rotPrefix: 'vulcan', note: '외형 분리 예정' }
             ]
+          },
+          missile_pod: {
+            name: '로켓포대',
+            desc: 'Lv.1 경량로켓포대 → Lv.2 전술로켓포대 → Lv.3 다연장로켓포대까지 3단계 진화. 전력과 로켓 탄두를 소모하는 8방위 광역 화력 포대.',
+            defaultVariant: 'missile_lv1',
+            variants: [
+              { id: 'missile_lv1', label: 'Lv.1 경량로켓포대', fullLabel: 'Lv.1 경량로켓포대', key: 'missile_d0', rotPrefix: 'missile' },
+              { id: 'missile_lv2', label: 'Lv.2 전술로켓포대', fullLabel: 'Lv.2 전술로켓포대', key: 'missile_d0', rotPrefix: 'missile', note: '외형 분리 예정' },
+              { id: 'missile_lv3', label: 'Lv.3 다연장로켓포대', fullLabel: 'Lv.3 다연장로켓포대', key: 'missile_d0', rotPrefix: 'missile', note: '외형 분리 예정' }
+            ]
           }
         };
-        const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'emp_coil', 'razor_pad', 'barricade_wall', 'tactical_gate'];
+        const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'razor_pad', 'barricade_wall', 'tactical_gate'];
         defIds.forEach((id) => {
           const item = DATA.ITEMS[id];
           if (!item) return;
@@ -1241,8 +1254,6 @@
               { label: 'Lv.3 NS', key: 'gate_lv3_ns' }
             ];
             ui.variants[`bldg:${id}`] = 'gate_ew';
-          } else if (id === 'missile_pod') {
-            rotatable = true;
           }
           const badges = [{ text: `HP ${item.maxHp}`, cls: 'heal' }];
           if (item.damage) badges.push({ text: `공격 ${item.damage}`, cls: '' });
@@ -1259,7 +1270,7 @@
             prefix: id.split('_')[0],
             variants: normalizeVariants(variants),
             defaultVariantId: ui.variants[`bldg:${id}`] || null,
-            defaultSpriteKey: id === 'razor_pad' || id === 'emp_coil' ? id : (rotatable ? `${id.split('_')[0]}_d1` : 'wall_m15'),
+            defaultSpriteKey: id === 'razor_pad' ? id : (rotatable ? `${id.split('_')[0]}_d1` : 'wall_m15'),
             desc: (ov && ov.desc) || item.desc || '',
             badges
           });
