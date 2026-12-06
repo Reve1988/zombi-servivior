@@ -698,9 +698,13 @@ window.ZS = window.ZS || {};
         badge: '1/3',
         icon: 'act-speed',
         iconCls: '',
-        title: '전투 배속 [1x ↔ 2x]',
-        chips: [{ icon: 'act-speed', text: '전투 속도 1x / 2x 전환' }],
-        target: { selector: '#btn-speed', label: '1/3 전투 배속 (클릭 전환)', side: 'left' }
+        title: '전투 배속 [일시정지 · 1배 · 2배]',
+        chips: [
+          { icon: 'act-pause', text: '일시정지(전술 판단)' },
+          { icon: 'act-play', text: '1배속' },
+          { icon: 'act-speed', text: '2배속' }
+        ],
+        target: { selector: '#night-speed-group', label: '1/3 전투 배속 (일시정지·1배·2배)', side: 'left' }
       },
       {
         id: 'night_repair',
@@ -3094,7 +3098,14 @@ window.ZS = window.ZS || {};
 
     const left = st.spawnQueue.length + st.zombies.length;
     document.getElementById('hud-enemies-left').textContent = `${left}기`;
-    document.getElementById('speed-label').textContent = `${st.gameSpeed}x`;
+    const curSpeed = (st.gameSpeed === 0 || st.gameSpeed === 1 || st.gameSpeed === 2) ? st.gameSpeed : 1;
+    [0, 1, 2].forEach((spd) => {
+      const btn = document.getElementById(`btn-speed-${spd}`);
+      if (!btn) return;
+      const active = curSpeed === spd;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
 
     const healAmt = 95 + (st.b1ArmoryDroneHealAdd || 0);
     const effMaxCd = Math.max(6, Math.round((st.skills.repairMaxCd || 18) - (st.b1ArmoryDroneCdRed || 0)));
@@ -3233,6 +3244,9 @@ window.ZS = window.ZS || {};
     '#tool-inspect',
     '#btn-toggle-dock',
     '#btn-expand-dock',
+    '#btn-speed-0',
+    '#btn-speed-1',
+    '#btn-speed-2',
     '.tab-btn',
     '.item-card',
     '[data-pop-title]',
@@ -3728,6 +3742,39 @@ window.ZS = window.ZS || {};
           title: isExpand ? '건설 도크 펼치기' : '건설 도크 접기',
           kbd: 'Tab',
           body: '하단 전술 건설 카드덱을 접거나 펼쳐 전장 시야를 확보합니다.'
+        })
+      };
+    }
+
+    if (id === 'btn-speed-0' || id === 'btn-speed-1' || id === 'btn-speed-2') {
+      const speedSpecs = {
+        'btn-speed-0': {
+          tone: 'gold',
+          icon: 'act-pause',
+          title: '전투 일시정지',
+          body: '야간 전투 진행을 일시 정지합니다. 정지 중에도 카메라 이동과 시설 상태 확인, 공습·수리 드론 지정이 가능합니다.'
+        },
+        'btn-speed-1': {
+          tone: 'scrap',
+          icon: 'act-play',
+          title: '전투 1배속',
+          body: '표준 전투 속도로 야간 방어전을 진행합니다.'
+        },
+        'btn-speed-2': {
+          tone: 'gold',
+          icon: 'act-speed',
+          title: '전투 2배속',
+          body: '야간 전투 진행 속도를 2배로 가속합니다.'
+        }
+      };
+      const sp = speedSpecs[id];
+      return {
+        tone: sp.tone,
+        align: 'right',
+        html: renderPopoverHtml({
+          icon: sp.icon,
+          title: sp.title,
+          body: sp.body
         })
       };
     }

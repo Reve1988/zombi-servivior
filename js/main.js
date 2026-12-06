@@ -1448,14 +1448,22 @@ window.ZS = window.ZS || {};
       if (U.markTutorialStepAck) U.markTutorialStepAck('w2_repair_all');
     });
 
-    document.getElementById('btn-speed').addEventListener('click', () => {
-      if (ZS.Game.state.tutorialPaused && U.isNightTourActive && U.isNightTourActive()) {
-        U.advanceW1NightTour();
-        return;
-      }
-      ZS.Game.state.gameSpeed = ZS.Game.state.gameSpeed === 1 ? 2 : 1;
-      if (ZS.Game.state.phase === 'night' && U.updateCombatHud) U.updateCombatHud();
-      else U.updateHud();
+    [0, 1, 2].forEach((spd) => {
+      const btn = document.getElementById(`btn-speed-${spd}`);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (ZS.Game.state.tutorialPaused && U.isNightTourActive && U.isNightTourActive()) {
+          U.advanceW1NightTour();
+          return;
+        }
+        if (ZS.Game.setGameSpeed) {
+          ZS.Game.setGameSpeed(spd);
+        } else {
+          ZS.Game.state.gameSpeed = spd;
+          if (ZS.Game.state.phase === 'night' && U.updateCombatHud) U.updateCombatHud();
+          else U.updateHud();
+        }
+      });
     });
 
     document.getElementById('btn-skill-repair').addEventListener('click', () => {
@@ -1627,6 +1635,7 @@ window.ZS = window.ZS || {};
   const VSYNC_TOLERANCE_MS = 1.6;
   let lastFrameMs = performance.now();
   let nextFrameTargetMs = lastFrameMs;
+  let renderTimeSec = lastFrameMs / 1000;
   let hudTick = 0;
 
   function loop(nowMs) {
@@ -1657,6 +1666,10 @@ window.ZS = window.ZS || {};
         if (U.notifyTutorialCameraPan) U.notifyTutorialCameraPan(wasdDx, wasdDy);
       }
 
+      const isCombatPaused = ZS.Game.state.phase === 'night' && ZS.Game.state.gameSpeed === 0;
+      if (!isCombatPaused) {
+        renderTimeSec += rawDt;
+      }
       if (!ZS.Game.state.tutorialPaused) {
         ZS.Game.update(rawDt);
       }
@@ -1668,9 +1681,11 @@ window.ZS = window.ZS || {};
           U.updateLiveNightNumbers();
         }
       }
+    } else {
+      renderTimeSec += rawDt;
     }
 
-    ZS.Renderer.render(ctx, window.innerWidth, window.innerHeight, ZS.Game.state, uiState, nowMs / 1000);
+    ZS.Renderer.render(ctx, window.innerWidth, window.innerHeight, ZS.Game.state, uiState, renderTimeSec);
     if (U.syncBriefingCanvasCallout) U.syncBriefingCanvasCallout();
   }
 

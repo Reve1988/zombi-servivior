@@ -2464,6 +2464,7 @@ window.ZS = window.ZS || {};
       state.hqLevel = Math.max(1, Math.min(maxHqLv, d.hqLevel || 1));
       state.phase = 'day';
       state.isNight = false;
+      state.gameSpeed = 1;
       state.nightAlpha = 0;
       state.blackoutActive = false;
       state.blackoutTriggered = false;
@@ -3040,7 +3041,18 @@ window.ZS = window.ZS || {};
     return true;
   }
 
+  function setGameSpeed(speed) {
+    const num = Number(speed);
+    const next = (num === 0 || num === 1 || num === 2) ? num : 1;
+    if (state.gameSpeed === next) return state.gameSpeed;
+    state.gameSpeed = next;
+    if (state.phase === 'night') notifyCombatHud();
+    else notifyUi();
+    return state.gameSpeed;
+  }
+
   Object.assign(G, {
+    setGameSpeed,
     isScreenShakeEnabled,
     setScreenShakeEnabled,
     toggleScreenShake,

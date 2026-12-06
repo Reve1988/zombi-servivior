@@ -1808,6 +1808,10 @@ button, input, select {
   height: 184px;
 }
 
+.night-cta-stack {
+  min-width: 224px;
+}
+
 .cta-repair-bar {
   position: relative;
   z-index: 1;
@@ -2120,6 +2124,67 @@ button, input, select {
 .tactical-btn:disabled {
   opacity: 0.48;
   cursor: not-allowed;
+}
+
+.speed-btn-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.tactical-btn.speed-seg-btn {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  gap: 0;
+  border-radius: 10px;
+}
+
+.tactical-btn.speed-seg-btn::before,
+.tactical-btn.speed-seg-btn::after {
+  border-radius: 10px;
+}
+
+.tactical-btn.speed-seg-btn::after {
+  border-radius: 8px;
+}
+
+.tactical-btn.speed-seg-btn .inline-icon-text {
+  gap: 4px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.tactical-btn.speed-seg-btn.is-active {
+  color: #FFE49E;
+}
+
+.tactical-btn.speed-seg-btn.is-active::before {
+  background: linear-gradient(155deg, #F6CF75 0%, #D99B2A 55%, #5C3D12 100%);
+}
+
+.tactical-btn.speed-seg-btn.is-active::after {
+  background: linear-gradient(180deg, #3A2C16 0%, #1F180D 100%);
+}
+
+.tactical-btn.speed-seg-btn.speed-pause-btn.is-active {
+  color: #FFD7BA;
+}
+
+.tactical-btn.speed-seg-btn.speed-pause-btn.is-active::before {
+  background: linear-gradient(155deg, #FFAC6B 0%, #F97316 55%, #7C2D12 100%);
+}
+
+.tactical-btn.speed-seg-btn.speed-pause-btn.is-active::after {
+  background: linear-gradient(180deg, #3D1F10 0%, #221209 100%);
 }
 
 .strike-btn.targeting::before {

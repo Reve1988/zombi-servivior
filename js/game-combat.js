@@ -211,6 +211,7 @@ window.ZS = window.ZS || {};
     }
     state.phase = 'night';
     state.isNight = true;
+    if (state.gameSpeed === 0) state.gameSpeed = 1;
     const ob = G.ensureOnboardingState ? G.ensureOnboardingState() : state.onboarding;
     state.tutorialPaused = !!(
       (state.wave || 1) === 1 &&
@@ -381,6 +382,7 @@ window.ZS = window.ZS || {};
       state.nightAlpha += (targetNight - state.nightAlpha) * Math.min(1, rawDt * 2.6);
 
       const dt = rawDt * (state.phase === 'night' ? state.gameSpeed : 1);
+      const animDt = (state.phase === 'night' && state.gameSpeed === 0) ? 0 : rawDt;
 
       // Cooldowns (pause active tactical timers once command HQ falls)
       if (!isGameOver) {
@@ -417,10 +419,10 @@ window.ZS = window.ZS || {};
       const stepStructAnim = (node) => {
         if (!node) return;
         if (node.hitFlashTimer > 0) {
-          node.hitFlashTimer = Math.max(0, node.hitFlashTimer - rawDt);
+          node.hitFlashTimer = Math.max(0, node.hitFlashTimer - animDt);
           node.hitFlash = node.hitFlashTimer > 0 ? 1.0 : 0;
         } else if (node.hitFlash > 0) {
-          node.hitFlash = Math.max(0, node.hitFlash - rawDt * 18);
+          node.hitFlash = Math.max(0, node.hitFlash - animDt * 18);
         }
         if (node.buildAnimTimer > 0) {
           node.buildAnimTimer = Math.max(0, node.buildAnimTimer - rawDt);
@@ -446,16 +448,16 @@ window.ZS = window.ZS || {};
       for (let i = 0; i < state.zombies.length; i++) {
         const z = state.zombies[i];
         if (z.hitFlashTimer > 0) {
-          z.hitFlashTimer = Math.max(0, z.hitFlashTimer - rawDt);
+          z.hitFlashTimer = Math.max(0, z.hitFlashTimer - animDt);
           z.hitFlash = z.hitFlashTimer > 0 ? 1.0 : 0;
         } else if (z.hitFlash > 0) {
-          z.hitFlash = Math.max(0, z.hitFlash - rawDt * 22);
+          z.hitFlash = Math.max(0, z.hitFlash - animDt * 22);
         }
       }
 
       // Update flares, muzzle flashes, dying zombies, ground decals, particles, floating texts
       for (let i = state.muzzleFlashes.length - 1; i >= 0; i--) {
-        state.muzzleFlashes[i].life -= rawDt;
+        state.muzzleFlashes[i].life -= animDt;
         if (state.muzzleFlashes[i].life <= 0) state.muzzleFlashes.splice(i, 1);
       }
       for (let i = state.flares.length - 1; i >= 0; i--) {
@@ -463,7 +465,7 @@ window.ZS = window.ZS || {};
         if (state.flares[i].life <= 0) state.flares.splice(i, 1);
       }
       for (let i = state.dyingZombies.length - 1; i >= 0; i--) {
-        state.dyingZombies[i].timer += rawDt;
+        state.dyingZombies[i].timer += animDt;
         if (state.dyingZombies[i].timer >= state.dyingZombies[i].duration) {
           state.dyingZombies.splice(i, 1);
         }
@@ -479,6 +481,13 @@ window.ZS = window.ZS || {};
       }
 
       if (state.phase !== 'night') return;
+
+      if (dt <= 0) {
+        if (state.spawnQueue.length === 0 && state.zombies.length === 0 && state.phase === 'night') {
+          G.completeWave();
+        }
+        return;
+      }
 
       if (state.reconNightFadeTimer > 0) {
         state.reconNightFadeTimer = Math.max(0, state.reconNightFadeTimer - dt);

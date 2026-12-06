@@ -796,6 +796,7 @@ window.ZS = window.ZS || {};
     state.phase = 'day';
     state.isNight = false;
     state.tutorialPaused = false;
+    if (state.gameSpeed === 0) state.gameSpeed = 1;
     state.blackoutActive = false;
     state.blackoutTriggered = false;
     state.blackoutFlickerTimer = 0;
@@ -1505,6 +1506,7 @@ window.ZS = window.ZS || {};
     getNightConsumableCost: G.getNightConsumableCost,
     buyNightConsumable: G.buyNightConsumable,
     buyTraderOffer: G.buyTraderOffer,
+    setGameSpeed: G.setGameSpeed,
     startNightWave: G.startNightWave,
     triggerBlackout: G.triggerBlackout,
     completeWave: G.completeWave,
