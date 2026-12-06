@@ -2331,6 +2331,7 @@ window.ZS = window.ZS || {};
           const isM = btn.getAttribute('data-crew-mounted') === '1';
           const d = Number(btn.getAttribute('data-crew-delta'));
           if (ZS.Game.adjustStructCrew) ZS.Game.adjustStructCrew(cx, cy, d, isM);
+          if (U.onTutorialStateChanged) U.onTutorialStateChanged();
         });
       });
     }

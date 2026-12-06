@@ -562,7 +562,7 @@ ZS.DATA = (function () {
     basePowerCap: 70,
     baseDayCharge: 32,
     basePopCap: 9,
-    startingAgents: 8
+    startingAgents: 6
   },
 
   HQ_LEVELS: [
@@ -2276,43 +2276,29 @@ ZS.DATA = (function () {
       summary: '',
       changes: [
         {
-          id: 'w1_move',
-          scenario: 'w1_move',
-          icon: 'tool-move',
-          iconCls: '',
-          badge: '1단계',
-          title: '벙커 상단 끝 이동',
-          steps: [
-            { icon: 'tool-move', text: '이동 M' },
-            { icon: 'sys-center', text: '벙커' },
-            { icon: 'stat-check', text: '상단 끝' }
-          ],
-          target: { selector: '#tool-move', label: '1) 이동 [M] 클릭', side: 'top' }
-        },
-        {
-          id: 'w1_build_bunker',
-          scenario: 'w1_build_bunker',
+          id: 'w1_build_post',
+          scenario: 'w1_build_post',
           icon: 'cat-defense',
           iconCls: 'icon-coin',
-          badge: '2단계',
-          title: '벙커 하단 끝 배치',
+          badge: '1단계',
+          title: '본부 아래쪽에 초소 배치',
           steps: [
-            { icon: 'cat-defense', text: '소총 벙커' },
-            { icon: 'stat-check', text: '하단 끝' }
+            { icon: 'cat-defense', text: '초소 선택' },
+            { icon: 'stat-check', text: '본부 아래쪽' }
           ],
-          target: { selector: '#item-cards [data-item-id="rifle_bunker"]', label: '1) 벙커 선택', side: 'top' }
+          target: { selector: '#item-cards [data-item-id="shotgun_post"]', label: '1) 초소 선택', side: 'top' }
         },
         {
           id: 'w1_pop_assign',
           scenario: 'w1_pop_assign',
           icon: 'res-agent',
           iconCls: 'icon-coin',
-          badge: '3단계',
-          title: '인구 4·2·2 배치',
+          badge: '2단계',
+          title: '인구 2·2·2 배치',
           chips: [
-            { icon: 'cat-defense', iconCls: 'icon-coin', text: '전투 4' },
-            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 2' },
-            { icon: 'act-repair', iconCls: 'icon-ap', text: '생산 2' }
+            { icon: 'cat-defense', iconCls: 'icon-coin', text: '전투 2' },
+            { icon: 'act-repair', iconCls: 'icon-ap', text: '생산 2' },
+            { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 2' }
           ],
           target: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }
         },
@@ -2321,12 +2307,10 @@ ZS.DATA = (function () {
           scenario: 'w1_start_combat',
           icon: 'phase-night',
           iconCls: 'icon-coin',
-          badge: '4단계',
-          title: '전투 개시 · 3종 컨트롤',
+          badge: '3단계',
+          title: '웨이브 시작',
           chips: [
-            { icon: 'act-speed', iconCls: '', text: '배속' },
-            { icon: 'skill-drone', iconCls: 'icon-heal', text: '수리' },
-            { icon: 'skill-airstrike', iconCls: 'icon-danger', text: '폭격' }
+            { icon: 'phase-night', iconCls: 'icon-coin', text: '우하단 야간 방어 돌입' }
           ],
           target: { selector: '#btn-start-wave', label: 'WAVE START 클릭', side: 'top' }
         }
@@ -2338,7 +2322,7 @@ ZS.DATA = (function () {
       isTutorial: true,
       tutorialWave: 2,
       eyebrow: 'WAVE 02 · 튜토리얼',
-      title: '일괄 정비 · 막사 · 정찰 경로선',
+      title: '일괄 정비 · 막사 · 벙커 · 증원',
       summary: '',
       changes: [
         {
@@ -2348,11 +2332,11 @@ ZS.DATA = (function () {
           icon: 'act-repair',
           iconCls: 'icon-heal',
           badge: '1단계',
-          title: '일괄 수리 안내',
+          title: '일괄 정비 버튼 안내',
           chips: [
-            { icon: 'act-repair', iconCls: 'icon-heal', text: '전 시설 100% 복구' }
+            { icon: 'act-repair', iconCls: 'icon-heal', text: '전 시설 100% 일괄 복구' }
           ],
-          target: { selector: '#btn-repair-all', label: '일괄 수리 버튼 (확인)', side: 'top' }
+          target: { selector: '#btn-repair-all', label: '일괄 정비 버튼 확인', side: 'top' }
         },
         {
           id: 'w2_build_barracks',
@@ -2360,24 +2344,37 @@ ZS.DATA = (function () {
           icon: 'cat-infra',
           iconCls: 'icon-coin',
           badge: '2단계',
-          title: '막사 건설 (방벽 안쪽)',
-          chips: [
-            { icon: 'res-agent', iconCls: 'icon-coin', text: '수용 +3명' },
-            { icon: 'cat-infra', iconCls: '', text: '방벽 안쪽 빈 땅' }
+          title: '본부 왼쪽 위에 막사 건설',
+          steps: [
+            { icon: 'cat-infra', text: '막사 선택' },
+            { icon: 'stat-check', text: '본부 왼쪽 위' }
           ],
           target: { selector: '#category-tabs [data-cat="infra"]', label: '전력·숙소 탭 클릭', side: 'top' }
         },
         {
-          id: 'w2_recon',
-          scenario: 'w2_recon',
-          icon: 'recon-compass',
-          iconCls: 'icon-danger',
+          id: 'w2_build_bunker',
+          scenario: 'w2_build_bunker',
+          icon: 'cat-defense',
+          iconCls: 'icon-coin',
           badge: '3단계',
-          title: '정찰 레이더 · 경로선 켜기',
-          chips: [
-            { icon: 'recon-compass', iconCls: 'icon-danger', text: '정찰 레이더 → 경로선 버튼' }
+          title: '본부와 게이트 사이 벙커 건설',
+          steps: [
+            { icon: 'cat-defense', text: '벙커 선택' },
+            { icon: 'stat-check', text: '본부·게이트 사이' }
           ],
-          target: { selector: '#btn-toggle-recon', label: '정찰 레이더 열기', side: 'bottom' }
+          target: { selector: '#category-tabs [data-cat="defense"]', label: '방어 탭 클릭', side: 'top' }
+        },
+        {
+          id: 'w2_pop_assign',
+          scenario: 'w2_pop_assign',
+          icon: 'res-agent',
+          iconCls: 'icon-coin',
+          badge: '4단계',
+          title: '인구 배치 (전투 4)',
+          chips: [
+            { icon: 'cat-defense', iconCls: 'icon-coin', text: '전투 4명 배치' }
+          ],
+          target: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }
         }
       ],
       actions: []

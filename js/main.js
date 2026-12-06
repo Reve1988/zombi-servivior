@@ -720,7 +720,7 @@ window.ZS = window.ZS || {};
       if (ZS.Game.placeItem(uiState.selectedItemId, tx, ty)) {
         if (tc && tc.mode === 'build_dest' && U.setToolMode) {
           U.setToolMode('inspect');
-        } else if (st.wave <= 4 && (uiState.selectedItemId === 'field_tent' || uiState.selectedItemId === 'research_lab' || uiState.selectedItemId === 'rifle_bunker' || uiState.selectedItemId === 'sniper_tower' || uiState.selectedItemId === 'supply_workshop') && U.setToolMode) {
+        } else if (st.wave <= 4 && (uiState.selectedItemId === 'field_tent' || uiState.selectedItemId === 'research_lab' || uiState.selectedItemId === 'shotgun_post' || uiState.selectedItemId === 'rifle_bunker' || uiState.selectedItemId === 'sniper_tower' || uiState.selectedItemId === 'supply_workshop') && U.setToolMode) {
           U.setToolMode('inspect');
         }
         if (U.onTutorialStateChanged) U.onTutorialStateChanged();

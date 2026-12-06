@@ -59,12 +59,12 @@ window.ZS = window.ZS || {};
 
     agents: DATA.HQ_STATS.startingAgents,
     jobs: {
-      combat: 2,
+      combat: 0,
       research: 0,
       prod: 0
     },
     jobCaps: {
-      combat: 2,
+      combat: 1,
       research: 2,
       prod: 2
     },
@@ -1695,12 +1695,12 @@ window.ZS = window.ZS || {};
     state.agents = DATA.HQ_STATS.startingAgents;
     state.tutorialPaused = false;
     state.jobs = {
-      combat: 2,
+      combat: 0,
       research: 0,
       prod: 0
     };
     state.jobCaps = {
-      combat: 2,
+      combat: 1,
       research: hqInfo.researchSlots || 2,
       prod: hqInfo.prodSlots || 2
     };
@@ -1801,24 +1801,25 @@ window.ZS = window.ZS || {};
       upgradeAnimTimer: 0
     };
 
-    // Starter free Rifle Bunker guarding north plaza entrance (13, 12) pre-staffed with 2 combat crew
-    const starterBunkerDef = DATA.ITEMS && DATA.ITEMS.rifle_bunker;
-    if (starterBunkerDef && hy - 1 > 0 && !state.structGrid[hy - 1][hx]) {
-      const bHp = starterBunkerDef.maxHp || 210;
-      state.structGrid[hy - 1][hx] = {
+    // Starter free Shotgun Post at upper-right inner corner (14, 12) with 0 crew assigned
+    const starterPostDef = DATA.ITEMS && DATA.ITEMS.shotgun_post;
+    if (starterPostDef && hx + 1 < N - 1 && hy - 1 > 0 && !state.structGrid[hy - 1][hx + 1]) {
+      const postProf = G.getStructLevelProfile ? G.getStructLevelProfile(starterPostDef, 1) : null;
+      const postMaxHp = (postProf && postProf.baseMaxHp) || starterPostDef.maxHp || 240;
+      state.structGrid[hy - 1][hx + 1] = {
         uid: G.nextStructUid++,
-        id: 'rifle_bunker',
+        id: 'shotgun_post',
         level: 1,
-        crew: 2,
+        crew: 0,
         xp: 0,
         rank: 0,
         kills: 0,
         usedVoucher: true,
         invested: { wood: 0, scrap: 0, coin: 0 },
-        hp: bHp,
-        maxHp: bHp,
+        hp: postMaxHp,
+        maxHp: postMaxHp,
         cooldown: 0,
-        aimAngle: -Math.PI * 0.5,
+        aimAngle: 0,
         buildAnimTimer: 0,
         upgradeAnimTimer: 0,
         promoAnimTimer: 0,
@@ -1826,28 +1827,33 @@ window.ZS = window.ZS || {};
       };
     }
 
-    // Starter free 5x5 razor-wire barricade perimeter surrounding the 3x3 HQ plaza
+    // Starter free 5x5 perimeter surrounding 3x3 HQ plaza (lower-right center is Lv.1 tactical_gate)
     const wallDef = DATA.ITEMS && DATA.ITEMS.barricade_wall;
+    const gateDef = DATA.ITEMS && DATA.ITEMS.tactical_gate;
     if (wallDef) {
       const wallProf = G.getStructLevelProfile ? G.getStructLevelProfile(wallDef, 1) : null;
       const wallMaxHp = (wallProf && wallProf.baseMaxHp) || wallDef.maxHp || 180;
+      const gateProf = gateDef && G.getStructLevelProfile ? G.getStructLevelProfile(gateDef, 1) : null;
+      const gateMaxHp = (gateProf && gateProf.baseMaxHp) || (gateDef && gateDef.maxHp) || 240;
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
           if (Math.max(Math.abs(dx), Math.abs(dy)) !== 2) continue;
           const wx = hx + dx;
           const wy = hy + dy;
           if (wx > 0 && wy > 0 && wx < N - 1 && wy < N - 1 && !state.structGrid[wy][wx]) {
+            const isGateSpot = !!(gateDef && dx === 2 && dy === 0);
+            const cellHp = isGateSpot ? gateMaxHp : wallMaxHp;
             state.structGrid[wy][wx] = {
               uid: G.nextStructUid++,
-              id: 'barricade_wall',
+              id: isGateSpot ? 'tactical_gate' : 'barricade_wall',
               level: 1,
               xp: 0,
               rank: 0,
               kills: 0,
               usedVoucher: true,
               invested: { wood: 0, scrap: 0, coin: 0 },
-              hp: wallMaxHp,
-              maxHp: wallMaxHp,
+              hp: cellHp,
+              maxHp: cellHp,
               cooldown: 0,
               aimAngle: 0,
               buildAnimTimer: 0,
@@ -1883,6 +1889,21 @@ window.ZS = window.ZS || {};
     let pattern = 'single';
     let patternLabel = '단일 정면 침공';
     let bossSide = null;
+
+    if (waveNum <= 9) {
+      weights[1] = 1.0;
+      if (waveNum % 5 === 0) {
+        pattern = 'boss_single';
+        patternLabel = '우하단 보스 침공';
+        bossSide = 1;
+        kinds[1] = 'boss';
+      } else {
+        pattern = 'single';
+        patternLabel = '우하단 단일 침공';
+        kinds[1] = 'main';
+      }
+      return { pattern, patternLabel, sideWeights: weights, sideKinds: kinds, bossSide };
+    }
 
     if (waveNum >= 10 || waveNum % 5 === 0) {
       pattern = 'siege';
