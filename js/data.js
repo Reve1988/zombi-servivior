@@ -510,7 +510,7 @@ ZS.DATA = (function () {
   PALETTE,
 
   INITIAL_RESOURCES: {
-    wood: 135,
+    wood: 124,
     scrap: 95,
     coin: 60
   },
