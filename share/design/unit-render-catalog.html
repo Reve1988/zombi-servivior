@@ -1159,6 +1159,14 @@
         b1_corridor_perm: '영구 직결 복도 · Blender 4x (승강기 주변 3×3)',
         b1_corridor_conn: '연결된 전술 복도 · Blender 4x (스틸 그레이팅)',
         b1_corridor_disc: '미연결 복도 · Blender 4x (대기 주의)',
+        b1_room_quarters: '생활관 전용 구역 · Blender 4x (Quarters)',
+        b1_room_lounge: '휴게실 전용 구역 · Blender 4x (Lounge)',
+        b1_room_research_lab: '연구실 전용 구역 · Blender 4x (Research Lab)',
+        b1_room_supply_depot: '보급 창고 전용 구역 · Blender 4x (Supply Depot)',
+        b1_room_power_vault: '지하 축전실 전용 구역 · Blender 4x (Power Vault)',
+        b1_room_hydroponics: '수경재배실 전용 구역 · Blender 4x (Hydroponics)',
+        b1_room_armory: '병기 공방 전용 구역 · Blender 4x (Armory)',
+        b1_bunk_bed: '생활관 이층 침대 · 구획 디오라마 슬래브',
         b1s_door_x: '방폭문 · 가로 경계 (X축)',
         b1s_door_y: '방폭문 · 세로 경계 (Y축)',
         b1s_wall_x: '콘크리트 격벽 · 가로 경계 (X축)',
@@ -1242,6 +1250,13 @@
           const bName = bItem ? bItem.name : bm[1];
           return `${bName} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
         }
+        const bmBl = /^(b1_(?!dig_|door_|wall_|corridor_|room_|tile_|edge_).+)_d([0-3])$/.exec(key);
+        if (bmBl) {
+          const dIdx = Number(bmBl[2]);
+          const bItem = DATA.ITEMS && DATA.ITEMS[bmBl[1]];
+          const bName = bItem ? bItem.name : bmBl[1];
+          return `${bName} · Blender 4x · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
+        }
         return key;
       }
 
@@ -1251,7 +1266,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
-        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 6종 + B1 캔버스)' },
+        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 8종 + B1 캔버스)' },
         { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
       ];
 
@@ -1680,19 +1695,19 @@
             key: 'b1:rooms',
             id: 'b1_rooms',
             name: '지하 전용 구역 (7종)',
-            defaultVariantId: 'b1s_room_quarters',
-            defaultSpriteKey: 'b1s_room_quarters',
-            badgeCorner: 'B1 구역',
+            defaultVariantId: 'b1_room_quarters',
+            defaultSpriteKey: 'b1_room_quarters',
+            badgeCorner: 'Blender 4x · B1 구역',
             variants: [
-              { id: 'b1s_room_quarters', label: '생활관', fullLabel: '생활관 전용 구역 (Quarters)', key: 'b1s_room_quarters' },
-              { id: 'b1s_room_lounge', label: '휴게실', fullLabel: '휴게실 전용 구역 (Lounge)', key: 'b1s_room_lounge' },
-              { id: 'b1s_room_research_lab', label: '연구실', fullLabel: '연구실 전용 구역 (Research Lab)', key: 'b1s_room_research_lab' },
-              { id: 'b1s_room_supply_depot', label: '보급 창고', fullLabel: '보급 창고 전용 구역 (Supply Depot)', key: 'b1s_room_supply_depot' },
-              { id: 'b1s_room_power_vault', label: '축전실', fullLabel: '지하 축전실 전용 구역 (Power Vault)', key: 'b1s_room_power_vault' },
-              { id: 'b1s_room_hydroponics', label: '수경재배실', fullLabel: '수경재배실 전용 구역 (Hydroponics)', key: 'b1s_room_hydroponics' },
-              { id: 'b1s_room_armory', label: '병기 공방', fullLabel: '병기 공방 전용 구역 (Armory)', key: 'b1s_room_armory' }
+              { id: 'b1_room_quarters', label: '생활관', fullLabel: '생활관 전용 구역 · Blender 4x (Quarters)', key: 'b1_room_quarters' },
+              { id: 'b1_room_lounge', label: '휴게실', fullLabel: '휴게실 전용 구역 · Blender 4x (Lounge)', key: 'b1_room_lounge' },
+              { id: 'b1_room_research_lab', label: '연구실', fullLabel: '연구실 전용 구역 · Blender 4x (Research Lab)', key: 'b1_room_research_lab' },
+              { id: 'b1_room_supply_depot', label: '보급 창고', fullLabel: '보급 창고 전용 구역 · Blender 4x (Supply Depot)', key: 'b1_room_supply_depot' },
+              { id: 'b1_room_power_vault', label: '축전실', fullLabel: '지하 축전실 전용 구역 · Blender 4x (Power Vault)', key: 'b1_room_power_vault' },
+              { id: 'b1_room_hydroponics', label: '수경재배실', fullLabel: '수경재배실 전용 구역 · Blender 4x (Hydroponics)', key: 'b1_room_hydroponics' },
+              { id: 'b1_room_armory', label: '병기 공방', fullLabel: '병기 공방 전용 구역 · Blender 4x (Armory)', key: 'b1_room_armory' }
             ],
-            desc: '콘크리트 바닥판과 구역별 역할 식별 라인·내벽 클래딩으로 구분되는 지하 B1 7대 전용 구역 타일.',
+            desc: '프리캐스트 콘크리트 바닥판과 구역별 역할 식별 라인·볼트 체결 내벽 클래딩으로 구분되는 지하 B1 7대 전용 구역 타일.',
             badges: [{ text: '7대 전용 구역', cls: '' }, { text: '역할 트림', cls: '' }]
           }
         ];
@@ -1738,7 +1753,8 @@
         b1Order.forEach((id) => {
           const item = DATA.ITEMS[id];
           if (!item || item.domain !== 'underground') return;
-          const hasBlender = !!BLDGS[id];
+          const hasBlender4Dir = !!BLDGS[`${id}_d0`];
+          const hasBlender = hasBlender4Dir || !!BLDGS[id];
           const rDef = item.requiredRole ? B1_ROOMS[item.requiredRole] : null;
           const roleText = rDef ? `${rDef.name} 전용` : '지하 공용';
           const badges = [{ text: roleText, cls: '' }];
@@ -1747,11 +1763,19 @@
           if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
 
           if (hasBlender) {
-            const vars = normalizeVariants([
-              { id: `${id}_blender`, label: 'Blender 4x', fullLabel: `${item.name} · Blender 4x 미니어처`, key: id, rotPrefix: '' },
-              { id: `${id}_b1canvas`, label: 'B1 캔버스 (4방위)', fullLabel: `${item.name} · 인게임 B1 캔버스`, key: `b1g_${id}_d0`, rotPrefix: `b1g_${id}` }
-            ]);
-            ui.variants[`bldg:${id}`] = `${id}_blender`;
+            const varList = [];
+            if (hasBlender4Dir) {
+              varList.push({ id: `${id}_blender_4dir`, label: 'Blender 4x (4방위)', fullLabel: `${item.name} · Blender 4x 미니어처 (4방위)`, key: `${id}_d0`, rotPrefix: id });
+              if (BLDGS[id]) {
+                varList.push({ id: `${id}_blender_diorama`, label: '디오라마 슬래브', fullLabel: `${item.name} · 구획 디오라마 슬래브`, key: id, rotPrefix: '' });
+              }
+            } else {
+              varList.push({ id: `${id}_blender`, label: 'Blender 4x', fullLabel: `${item.name} · Blender 4x 미니어처`, key: id, rotPrefix: '' });
+            }
+            varList.push({ id: `${id}_b1canvas`, label: 'B1 캔버스 (4방위)', fullLabel: `${item.name} · 인게임 B1 캔버스`, key: `b1g_${id}_d0`, rotPrefix: `b1g_${id}` });
+            const vars = normalizeVariants(varList);
+            const defVarId = vars[0].id;
+            ui.variants[`bldg:${id}`] = defVarId;
             list.push({
               key: `bldg:${id}`,
               id,
@@ -1761,10 +1785,11 @@
               requiresPower: !!item.requiresPower,
               rotatable: true,
               dirCount: 4,
+              badgeCorner: hasBlender4Dir ? 'Blender 4x · 4방위' : undefined,
               prefix: '',
               variants: vars,
-              defaultVariantId: `${id}_blender`,
-              defaultSpriteKey: id,
+              defaultVariantId: defVarId,
+              defaultSpriteKey: vars[0].key,
               desc: item.desc || '',
               badges
             });

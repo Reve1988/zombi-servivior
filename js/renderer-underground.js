@@ -190,27 +190,30 @@ window.ZS = window.ZS || {};
       // Tactical Concrete Floor for zoned rooms
       const room = ug.rooms[cell.roomId];
       const rDef = room ? getRoomDef(room.role) : null;
-      const checker = (x + y) % 2 === 0;
-      const baseCol = isSil ? '#D6DDE5' : checker ? '#6D7680' : '#656E78';
-      Iso.drawTilePoly(ctx, x, y, 0, baseCol, isSil ? '#AEB7C2' : '#4C545E', 0.75);
+      const hasRoomSprite = !isSil && !proceduralOnly && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1RoomFloorTile && ZS.MiniatureBg.tryDrawB1RoomFloorTile(ctx, x, y, zScale);
+      if (!hasRoomSprite) {
+        const checker = (x + y) % 2 === 0;
+        const baseCol = isSil ? '#D6DDE5' : checker ? '#6D7680' : '#656E78';
+        Iso.drawTilePoly(ctx, x, y, 0, baseCol, isSil ? '#AEB7C2' : '#4C545E', 0.75);
+      }
       if (!isSil) {
-        // Subtle inner modular concrete bevel plate
-        const m0 = Iso.gridToScreen(x + 0.08, y + 0.08, 0.2);
-        const m1 = Iso.gridToScreen(x + 0.92, y + 0.08, 0.2);
-        const m2 = Iso.gridToScreen(x + 0.92, y + 0.92, 0.2);
-        const m3 = Iso.gridToScreen(x + 0.08, y + 0.92, 0.2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.lineWidth = Math.max(0.7, 0.85 * zScale);
-        ctx.beginPath();
-        ctx.moveTo(m3.x, m3.y);
-        ctx.lineTo(m0.x, m0.y);
-        ctx.lineTo(m1.x, m1.y);
-        ctx.stroke();
+        if (!hasRoomSprite) {
+          // Subtle inner modular concrete bevel plate (procedural fallback)
+          const m0 = Iso.gridToScreen(x + 0.08, y + 0.08, 0.2);
+          const m1 = Iso.gridToScreen(x + 0.92, y + 0.08, 0.2);
+          const m2 = Iso.gridToScreen(x + 0.92, y + 0.92, 0.2);
+          const m3 = Iso.gridToScreen(x + 0.08, y + 0.92, 0.2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.lineWidth = Math.max(0.7, 0.85 * zScale);
+          ctx.beginPath();
+          ctx.moveTo(m3.x, m3.y);
+          ctx.lineTo(m0.x, m0.y);
+          ctx.lineTo(m1.x, m1.y);
+          ctx.stroke();
+        }
 
         // Crisp role accent trim stripe along room perimeter edges
         const accent = (rDef && rDef.accent) || '#E8A848';
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = Math.max(1.8, 2.2 * zScale);
         const edges = [
           [0, -1, 0.12, 0.12, 0.88, 0.12],
           [1, 0, 0.88, 0.12, 0.88, 0.88],
@@ -218,6 +221,7 @@ window.ZS = window.ZS || {};
           [-1, 0, 0.12, 0.88, 0.12, 0.12]
         ];
         ctx.beginPath();
+        let hasEdge = false;
         for (let i = 0; i < edges.length; i++) {
           const [dx, dy, xA, yA, xB, yB] = edges[i];
           const nx = x + dx;
@@ -228,9 +232,19 @@ window.ZS = window.ZS || {};
             const pB = Iso.gridToScreen(x + xB, y + yB, 0.3);
             ctx.moveTo(pA.x, pA.y);
             ctx.lineTo(pB.x, pB.y);
+            hasEdge = true;
           }
         }
-        ctx.stroke();
+        if (hasEdge) {
+          if (hasRoomSprite) {
+            ctx.strokeStyle = 'rgba(18, 22, 28, 0.55)';
+            ctx.lineWidth = Math.max(3.2, 3.8 * zScale);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = Math.max(1.8, 2.2 * zScale);
+          ctx.stroke();
+        }
       }
       return;
     }
@@ -1512,6 +1526,14 @@ window.ZS = window.ZS || {};
       : { connected: true, blackoutPaused: false, active: true };
     const timer = gadget.buildAnimTimer || 0;
     const dropZ = timer > 0 ? Math.sin((timer / 0.24) * Math.PI) * 6.5 : 0;
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1Gadget && ZS.MiniatureBg.tryDrawB1Gadget(ctx, gadget.id, gadget.rot || 0, tx, ty, zScale, dropZ)) {
+      if (state && state.phase !== 'night') {
+        drawB1GadgetStatusBadge(ctx, tx, ty, status, zScale);
+      } else if (status && status.connected && status.blackoutPaused) {
+        drawB1GadgetStatusBadge(ctx, tx, ty, status, zScale);
+      }
+      return;
+    }
     const painterOpts = Object.assign({}, status, { rot: gadget.rot || 0 });
     const painter = makeB1WorldPainter(ctx, tx, ty, 2.0 + dropZ, isSil, timeSec, painterOpts);
     paintB1Gadget(painter, gadget.id);
@@ -1891,10 +1913,13 @@ window.ZS = window.ZS || {};
               const ghostRot = uiState.b1BuildRot || 0;
               ctx.save();
               ctx.globalAlpha = 0.68;
-              paintB1Gadget(
-                makeB1WorldPainter(ctx, tx, ty, 2.0, false, timeSec, { connected: true, powered: true, active: true, rot: ghostRot }),
-                def.id
-              );
+              const drewGhost = ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1Gadget && ZS.MiniatureBg.tryDrawB1Gadget(ctx, def.id, ghostRot, tx, ty, zScale, 0);
+              if (!drewGhost) {
+                paintB1Gadget(
+                  makeB1WorldPainter(ctx, tx, ty, 2.0, false, timeSec, { connected: true, powered: true, active: true, rot: ghostRot }),
+                  def.id
+                );
+              }
               ctx.restore();
               drawB1DirectionCue(ctx, tx, ty, zOff + 0.15, ghostRot);
             } else if (cell && cell.excavated) {
@@ -1936,10 +1961,13 @@ window.ZS = window.ZS || {};
           if (check.ok) {
             ctx.save();
             ctx.globalAlpha = 0.68;
-            paintB1Gadget(
-              makeB1WorldPainter(ctx, tx, ty, 2.0, false, timeSec, { connected: true, powered: true, active: true, rot: moveRot }),
-              srcGadget.id
-            );
+            const drewMoveGhost = ZS.MiniatureBg && ZS.MiniatureBg.tryDrawB1Gadget && ZS.MiniatureBg.tryDrawB1Gadget(ctx, srcGadget.id, moveRot, tx, ty, zScale, 0);
+            if (!drewMoveGhost) {
+              paintB1Gadget(
+                makeB1WorldPainter(ctx, tx, ty, 2.0, false, timeSec, { connected: true, powered: true, active: true, rot: moveRot }),
+                srcGadget.id
+              );
+            }
             ctx.restore();
             drawB1DirectionCue(ctx, tx, ty, 2.25, moveRot);
           }
@@ -2071,6 +2099,9 @@ window.ZS = window.ZS || {};
       if (toolId === 'b1_dig' && bldg.b1_dig_rock_t2 && bldg.b1_dig_rock_t2.src) return bldg.b1_dig_rock_t2.src;
       if (toolId === 'b1_door' && bldg.b1_door_x && bldg.b1_door_x.src) return bldg.b1_door_x.src;
       if (toolId === 'b1_zone_corridor' && bldg.b1_corridor_conn && bldg.b1_corridor_conn.src) return bldg.b1_corridor_conn.src;
+      if (toolId.startsWith('b1_zone_') && bldg['b1_room_' + toolId.slice('b1_zone_'.length)] && bldg['b1_room_' + toolId.slice('b1_zone_'.length)].src) {
+        return bldg['b1_room_' + toolId.slice('b1_zone_'.length)].src;
+      }
       if (toolId === 'b1_unzone' && bldg.b1_dig_dug_dirt && bldg.b1_dig_dug_dirt.src) return bldg.b1_dig_dug_dirt.src;
     }
     const sz = Math.max(24, Math.round(sizePx || 88));

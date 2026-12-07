@@ -43,6 +43,8 @@ import b1_elevator_builder_153  # noqa: E402
 import b1_door_builder_153  # noqa: E402
 import b1_dig_builder_153  # noqa: E402
 import b1_corridor_builder_153  # noqa: E402
+import b1_rooms_builder_153  # noqa: E402
+import b1_bunk_bed_builder_153  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(SCRIPT_DIR, "..", ".."))
@@ -1143,10 +1145,10 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor")
+    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk")
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor") and len(manifest) < 120:
+    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk") and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1299,7 +1301,15 @@ def main():
         print("[PilotBldg] Rendering b1_corridor tiles & catalog cutouts (9 sprites)...", flush=True)
         manifest.update(b1_corridor_builder_153.render_b1_corridor_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor")
+    if only_mode in ("b1_rooms", "b1_rooms_bunk"):
+        print("[PilotBldg] Rendering b1_rooms cutaway rooms & concrete floor tiles (9 sprites)...", flush=True)
+        manifest.update(b1_rooms_builder_153.render_b1_rooms_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("b1_bunk_bed", "b1_rooms_bunk"):
+        print("[PilotBldg] Rendering b1_bunk_bed catalog & 4-dir in-game sprites (5 sprites)...", flush=True)
+        manifest.update(b1_bunk_bed_builder_153.render_b1_bunk_bed_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk")
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         print("[PilotBldg] Rendering wall Lv.2 (16 masks)...", flush=True)
         manifest.update(wall_builder_153.render_wall_level_masks(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
@@ -1401,6 +1411,8 @@ def main():
         manifest.update(b1_door_builder_153.render_b1_doors_and_walls(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
         manifest.update(b1_dig_builder_153.render_b1_dig_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
         manifest.update(b1_corridor_builder_153.render_b1_corridor_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+        manifest.update(b1_rooms_builder_153.render_b1_rooms_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+        manifest.update(b1_bunk_bed_builder_153.render_b1_bunk_bed_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
     js_out = (
         "window.ZS = window.ZS || {};\n"

@@ -151,6 +151,14 @@ ZS.MiniatureBg = (function () {
       }
       return;
     }
+    let mb = /^(b1_[a-z0-9_]+)_d[0-3]$/.exec(key);
+    if (mb) {
+      for (let d = 0; d < 4; d++) {
+        const k = mb[1] + '_d' + d;
+        if (bldgRecs[k]) ensureRec(bldgRecs[k]);
+      }
+      return;
+    }
     let m = /^(.+)_d[0-7]$/.exec(key);
     if (m) {
       const pfx = m[1];
@@ -222,7 +230,8 @@ ZS.MiniatureBg = (function () {
         'b1_tile_bedrock', 'b1_tile_dug_dirt',
         'b1_tile_corridor_perm_y', 'b1_tile_corridor_perm_x',
         'b1_tile_corridor_conn_y', 'b1_tile_corridor_conn_x',
-        'b1_tile_corridor_disc_y', 'b1_tile_corridor_disc_x'
+        'b1_tile_corridor_disc_y', 'b1_tile_corridor_disc_x',
+        'b1_tile_room_floor_a', 'b1_tile_room_floor_b'
       ].forEach((k) => {
         if (bldgRecs[k]) ensureRec(bldgRecs[k]);
       });
@@ -306,7 +315,9 @@ ZS.MiniatureBg = (function () {
       'b1_tile_corridor_conn_y',
       'b1_tile_corridor_conn_x',
       'b1_tile_corridor_disc_y',
-      'b1_tile_corridor_disc_x'
+      'b1_tile_corridor_disc_x',
+      'b1_tile_room_floor_a',
+      'b1_tile_room_floor_b'
     ];
     let mask = 0;
     for (let i = 0; i < keys.length; i++) {
@@ -547,6 +558,9 @@ ZS.MiniatureBg = (function () {
       }
     }
     if (!isBuildingsEnabled() || !BLDG_MANIFEST) return '';
+    if (itemId.startsWith('b1_') && BLDG_MANIFEST[itemId] && BLDG_MANIFEST[itemId].src) {
+      return BLDG_MANIFEST[itemId].src;
+    }
     const wallMask = (itemId === 'barricade_wall' || itemId === 'tactical_gate') ? 10 : 0;
     const previewAim = (itemId === 'rifle_bunker' || itemId === 'shotgun_post' || itemId === 'sniper_tower' || itemId === 'vulcan_turret' || itemId === 'missile_pod' || itemId === 'led_floodlight') ? 0 : 0.785;
     const key = getStructureSpriteKey({ id: itemId, level: tierOpt || 1, aimAngle: previewAim, isPreview: true }, null, wallMask, 0, 0, 0);
@@ -710,6 +724,20 @@ ZS.MiniatureBg = (function () {
       ? ('b1_tile_corridor_perm_' + axis)
       : ('b1_tile_corridor_' + (isCorrConn ? 'conn_' : 'disc_') + axis);
     return drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, 0);
+  }
+
+  function tryDrawB1RoomFloorTile(ctx, tx, ty, zScale) {
+    preload();
+    if (!isBuildingsEnabled()) return false;
+    const key = ((tx + ty) & 1) === 0 ? 'b1_tile_room_floor_a' : 'b1_tile_room_floor_b';
+    return drawTileSprite(ctx, bldgRecs, key, tx, ty, zScale, 0);
+  }
+
+  function tryDrawB1Gadget(ctx, gadgetId, rot, tx, ty, zScale, zOff) {
+    preload();
+    if (!isBuildingsEnabled() || !gadgetId) return false;
+    const d = (((rot || 0) | 0) % 4 + 4) % 4;
+    return drawTileSprite(ctx, bldgRecs, `${gadgetId}_d${d}`, tx, ty, zScale, zOff || 0);
   }
 
   const WALK_CYCLE = [0, 1, 2, 1];
@@ -941,6 +969,8 @@ ZS.MiniatureBg = (function () {
     tryDrawB1DugDirtTile,
     tryDrawB1RockTile,
     tryDrawB1CorridorTile,
+    tryDrawB1RoomFloorTile,
+    tryDrawB1Gadget,
     tryDrawMountedUnit,
     tryDrawZombie,
     tryDrawDyingZombie,

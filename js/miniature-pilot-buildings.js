@@ -3016,5 +3016,103 @@ ZS.MINIATURE_PILOT_BUILDINGS = {
     "logH": 102,
     "originX": 66,
     "originY": 60
+  },
+  "b1_room_quarters": {
+    "src": "assets/miniature/pilot153/buildings/b1_room_quarters.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_room_lounge": {
+    "src": "assets/miniature/pilot153/buildings/b1_room_lounge.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_room_research_lab": {
+    "src": "assets/miniature/pilot153/buildings/b1_room_research_lab.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_room_supply_depot": {
+    "src": "assets/miniature/pilot153/buildings/b1_room_supply_depot.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_room_power_vault": {
+    "src": "assets/miniature/pilot153/buildings/b1_room_power_vault.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_room_hydroponics": {
+    "src": "assets/miniature/pilot153/buildings/b1_room_hydroponics.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_room_armory": {
+    "src": "assets/miniature/pilot153/buildings/b1_room_armory.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_tile_room_floor_a": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_room_floor_a.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_tile_room_floor_b": {
+    "src": "assets/miniature/pilot153/buildings/b1_tile_room_floor_b.webp",
+    "logW": 132,
+    "logH": 106,
+    "originX": 66,
+    "originY": 63
+  },
+  "b1_bunk_bed": {
+    "src": "assets/miniature/pilot153/buildings/b1_bunk_bed.webp",
+    "logW": 136,
+    "logH": 114,
+    "originX": 68,
+    "originY": 70
+  },
+  "b1_bunk_bed_d0": {
+    "src": "assets/miniature/pilot153/buildings/b1_bunk_bed_d0.webp",
+    "logW": 136,
+    "logH": 114,
+    "originX": 68,
+    "originY": 70
+  },
+  "b1_bunk_bed_d1": {
+    "src": "assets/miniature/pilot153/buildings/b1_bunk_bed_d1.webp",
+    "logW": 136,
+    "logH": 114,
+    "originX": 68,
+    "originY": 70
+  },
+  "b1_bunk_bed_d2": {
+    "src": "assets/miniature/pilot153/buildings/b1_bunk_bed_d2.webp",
+    "logW": 136,
+    "logH": 114,
+    "originX": 68,
+    "originY": 70
+  },
+  "b1_bunk_bed_d3": {
+    "src": "assets/miniature/pilot153/buildings/b1_bunk_bed_d3.webp",
+    "logW": 136,
+    "logH": 114,
+    "originX": 68,
+    "originY": 70
   }
 };
