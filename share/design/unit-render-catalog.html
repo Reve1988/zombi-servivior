@@ -1,0 +1,2891 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OUTPOST ZERO — 유닛 · 시설 4x 렌더링 도감</title>
+  <style>
+    :root {
+      --bg-page: #0a0f18;
+      --bg-panel: #121a27;
+      --bg-card: #162030;
+      --bg-stage-sil: #dce3ec;
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --border-gold: rgba(255, 201, 74, 0.52);
+      --border-power: rgba(94, 242, 255, 0.62);
+      --border-danger: rgba(255, 77, 109, 0.55);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --gold: #ffc94a;
+      --power: #5ef2ff;
+      --danger: #ff4d6d;
+      --green: #4ade80;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 18% 0%, #172336 0%, var(--bg-page) 58%);
+      color: var(--text-main);
+      font-family: 'Pretendard', 'Malgun Gothic', 'Segoe UI', sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .catalog-header {
+      padding: 20px 28px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: linear-gradient(180deg, rgba(22, 32, 48, 0.94) 0%, rgba(12, 18, 28, 0.96) 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #273449 0%, #141c29 100%);
+      border: 1px solid var(--border-gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--gold);
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .title-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .header-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 36, 0.9);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .metric-pill strong {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .metric-pill.ok strong {
+      color: var(--green);
+    }
+
+    .controls-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(12, 18, 28, 0.96);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tab-group, .btn-seg {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #182334;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover {
+      background: #213047;
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+
+    .ctrl-btn.active {
+      background: rgba(255, 201, 74, 0.16);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .search-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      height: 34px;
+      width: 220px;
+      padding: 0 12px 0 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #101826;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-gold);
+    }
+
+    .dir-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #182334;
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .catalog-main {
+      padding: 22px 28px 60px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    .section-block {
+      margin-bottom: 34px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .section-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--card-min-w, 284px), 1fr));
+      gap: 16px;
+    }
+
+    .unit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .unit-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-gold);
+    }
+
+    .unit-card.is-powered {
+      border-color: rgba(94, 242, 255, 0.34);
+    }
+
+    .unit-card.is-powered:hover {
+      border-color: var(--border-power);
+    }
+
+    .unit-card.is-enemy:hover {
+      border-color: var(--border-danger);
+    }
+
+    .stage-box {
+      position: relative;
+      height: var(--stage-h, 236px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stage-box.theme-ground,
+    .modal-preview-stage.theme-ground,
+    .sheet-cell-stage.theme-ground {
+      background: radial-gradient(circle at 50% 62%, #595348 0%, #3d3932 62%, #292622 100%);
+    }
+
+    .stage-box.theme-night,
+    .modal-preview-stage.theme-night,
+    .sheet-cell-stage.theme-night {
+      background: radial-gradient(circle at 50% 55%, #16233d 0%, #0a1222 70%, #050811 100%);
+    }
+
+    .stage-box.theme-sil,
+    .modal-preview-stage.theme-sil,
+    .sheet-cell-stage.theme-sil {
+      background: var(--bg-stage-sil);
+    }
+
+    .stage-box.theme-checker,
+    .modal-preview-stage.theme-checker,
+    .sheet-cell-stage.theme-checker {
+      background-color: #1c2430;
+      background-image:
+        linear-gradient(45deg, #252f3f 25%, transparent 25%),
+        linear-gradient(-45deg, #252f3f 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #252f3f 75%),
+        linear-gradient(-45deg, transparent 75%, #252f3f 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    .sprite-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .unit-sprite {
+      background-repeat: no-repeat;
+      background-size: 800% 300%;
+      image-rendering: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .bldg-sprite {
+      display: block;
+      object-fit: contain;
+      image-rendering: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .wall-underlay-sprite {
+      position: absolute;
+      display: block;
+      object-fit: contain;
+      image-rendering: auto;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sil-mode .unit-sprite,
+    .sil-mode .bldg-sprite,
+    .sil-mode .wall-underlay-sprite {
+      filter: brightness(0.06) contrast(1.25);
+    }
+
+    .tile-guide-svg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    .tile-guide-hidden .tile-guide-svg {
+      display: none;
+    }
+
+    .ground-load-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(16, 23, 35, 0.92);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ground-load-btn:hover {
+      background: rgba(255, 201, 74, 0.2);
+    }
+
+    .stage-corner-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 3;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(10, 15, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    .stage-power-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(6, 22, 30, 0.88);
+      border: 1px solid rgba(94, 242, 255, 0.58);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--power);
+      pointer-events: none;
+    }
+
+    .stage-res-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 3;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(10, 15, 24, 0.78);
+      font-size: 12px;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    .card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .card-id {
+      font-size: 12px;
+      font-family: ui-monospace, Consolas, monospace;
+      color: var(--text-muted);
+    }
+
+    .variant-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .v-pill {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: #101723;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .v-pill:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #ffffff;
+    }
+
+    .v-pill.active {
+      background: rgba(255, 201, 74, 0.18);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .stat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stat-chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(10, 15, 24, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .stat-chip.danger {
+      border-color: rgba(255, 77, 109, 0.36);
+      color: #fda4af;
+    }
+
+    .stat-chip.heal {
+      border-color: rgba(74, 222, 128, 0.34);
+      color: #86efac;
+    }
+
+    .stat-chip.power {
+      border-color: rgba(94, 242, 255, 0.42);
+      color: var(--power);
+    }
+
+    .card-stage-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      min-height: 18px;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .open-sheet-btn {
+      margin-top: auto;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 201, 74, 0.34);
+      background: rgba(255, 201, 74, 0.08);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .open-sheet-btn:hover {
+      background: rgba(255, 201, 74, 0.18);
+      border-color: var(--border-gold);
+      color: #ffffff;
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      border: 1px dashed var(--border-soft);
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Showcase Panels (Tab: sheets) */
+    .sheet-showcase-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px 18px 18px;
+      margin-bottom: 18px;
+    }
+
+    .sheet-showcase-panel.is-powered {
+      border-color: rgba(94, 242, 255, 0.36);
+    }
+
+    .showcase-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .showcase-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .showcase-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .showcase-title-row h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .showcase-power-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(6, 22, 30, 0.88);
+      border: 1px solid rgba(94, 242, 255, 0.58);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--power);
+    }
+
+    .showcase-modal-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(255, 201, 74, 0.14);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .showcase-modal-btn:hover {
+      background: rgba(255, 201, 74, 0.26);
+      color: #ffffff;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(var(--showcase-min-w, 250px), 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    /* Detail Sheet Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 14, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: min(1640px, 96vw);
+      max-height: 94vh;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #162030;
+    }
+
+    .modal-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .modal-title-group h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #101723;
+      color: var(--text-main);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close:hover {
+      border-color: var(--border-danger);
+      color: var(--danger);
+    }
+
+    .modal-body {
+      padding: 16px 20px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-hero {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .modal-hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .modal-preview-stage {
+      height: 210px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .modal-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .sheet-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .sheet-ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--sheet-min-w, 270px), 1fr));
+      gap: 14px;
+    }
+
+    .sheet-grid.sheet-grid-fit {
+      grid-template-columns: repeat(auto-fit, minmax(var(--sheet-min-w, 270px), 1fr));
+    }
+
+    .sheet-cell {
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #101723;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+
+    .sheet-cell:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-1px);
+    }
+
+    .sheet-cell.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(255, 201, 74, 0.38);
+    }
+
+    .sheet-cell-stage {
+      height: var(--sheet-stage-h, 280px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .sheet-cell-foot {
+      padding: 8px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+      background: #101723;
+    }
+
+    .sheet-cell-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-cell-sub {
+      font-size: 12px;
+      font-family: ui-monospace, Consolas, monospace;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <header class="catalog-header">
+    <div class="title-wrap">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7"></polygon>
+          <polyline points="3 7 12 12 21 7"></polyline>
+          <line x1="12" y1="22" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div>
+        <h1>OUTPOST ZERO — 유닛 · 시설 렌더링 도감</h1>
+        <p class="title-sub">사전 렌더링 4x Blender WebP + 지하(B1) 4x 캔버스 렌더 통합 뷰어 (지연 생성 · 즉시 열람)</p>
+      </div>
+    </div>
+
+    <div class="header-metrics">
+      <div class="metric-pill ok">
+        <span>렌더링 방식:</span>
+        <strong>WebP + CSS · B1 4x 캔버스</strong>
+      </div>
+      <div class="metric-pill">
+        <span>기준 배율:</span>
+        <strong>4x Supersampled</strong>
+      </div>
+      <div class="metric-pill">
+        <span>표시 항목:</span>
+        <strong id="val-visible-count">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-bar" aria-label="렌더링 필터 및 뷰어 제어">
+    <div class="controls-row">
+      <div id="tab-group" class="tab-group"></div>
+
+      <div class="ctrl-group">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="search-input" class="search-input" type="search" placeholder="전체 이름 또는 ID 검색..." aria-label="전체 이름 또는 ID 검색" />
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="ctrl-group">
+        <span class="ctrl-label">배율</span>
+        <div id="zoom-group" class="btn-seg">
+          <button class="ctrl-btn" type="button" data-zoom="1.0">1.0x 기본</button>
+          <button class="ctrl-btn active" type="button" data-zoom="1.6">1.6x 확대</button>
+          <button class="ctrl-btn" type="button" data-zoom="2.5">2.5x 최대확대</button>
+          <button class="ctrl-btn" type="button" data-zoom="4.0">4.0x 원본</button>
+        </div>
+
+        <span class="ctrl-label" style="margin-left:8px;">방위</span>
+        <select id="dir-select" class="dir-select" aria-label="방위 선택">
+          <option value="auto">자동 회전 (8방위)</option>
+          <option value="0">0번 방위 (0° 우하)</option>
+          <option value="1">1번 방위 (45° 정면)</option>
+          <option value="2">2번 방위 (90° 좌하)</option>
+          <option value="3">3번 방위 (135° 좌측)</option>
+          <option value="4">4번 방위 (180° 좌상)</option>
+          <option value="5">5번 방위 (225° 후면)</option>
+          <option value="6">6번 방위 (270° 우상)</option>
+          <option value="7">7번 방위 (315° 우측)</option>
+        </select>
+
+        <button id="btn-anim" class="ctrl-btn active" type="button" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          <span id="lbl-anim">재생 중</span>
+        </button>
+
+        <button id="btn-grid" class="ctrl-btn active" type="button" aria-pressed="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 4 22 12 12 20 2 12"></polygon></svg>
+          <span>타일 격자</span>
+        </button>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">배경</span>
+        <div id="theme-group" class="btn-seg">
+          <button class="ctrl-btn active" type="button" data-theme="ground">디오라마 지면</button>
+          <button class="ctrl-btn" type="button" data-theme="night">야간 전술암</button>
+          <button class="ctrl-btn" type="button" data-theme="sil">실루엣 검정</button>
+          <button class="ctrl-btn" type="button" data-theme="checker">투명 체커</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="catalog-main" class="catalog-main"></main>
+
+  <div id="detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="modal-title">상세 시트</h3>
+          <span id="modal-id" class="card-id"></span>
+        </div>
+        <button id="btn-close-modal" class="modal-close" type="button" aria-label="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Pure Static Data, Manifests & B1 Subterranean Voxel Renderer -->
+  <script src="../../js/data.js"></script>
+  <script src="../../js/miniature-pilot-buildings.js"></script>
+  <script src="../../js/miniature-pilot-units.js"></script>
+  <script src="../../js/miniature-pilot-terrain.js"></script>
+  <script src="../../js/iso.js"></script>
+  <script src="../../js/renderer-core.js"></script>
+  <script src="../../js/renderer-underground.js"></script>
+
+  <script>
+    (function () {
+      const ASSET_PREFIX = '../../';
+      const DATA = ZS.DATA;
+      const BLDGS = ZS.MINIATURE_PILOT_BUILDINGS || {};
+      const TERRAIN = ZS.MINIATURE_PILOT_TERRAIN || {};
+      const UNITS = ZS.MINIATURE_PILOT_UNITS || {};
+      const B1_DYNAMIC_META = new Map();
+
+      function isB1DynamicKey(skey) {
+        return typeof skey === 'string' && (skey.startsWith('b1g_') || skey.startsWith('b1s_'));
+      }
+
+      function getB1DynamicMeta(skey) {
+        if (!isB1DynamicKey(skey)) return null;
+        if (B1_DYNAMIC_META.has(skey)) return B1_DYNAMIC_META.get(skey);
+        const R = ZS._Renderer;
+        if (!R || !R.renderB1CatalogSprite || !R.getB1CatalogSpriteDims) return null;
+        const dims = R.getB1CatalogSpriteDims(skey);
+        const meta = {
+          isB1Dynamic: true,
+          skey,
+          logW: dims.logW,
+          logH: dims.logH,
+          scale: dims.scale || 4,
+          get src() {
+            return R.renderB1CatalogSprite(skey);
+          }
+        };
+        B1_DYNAMIC_META.set(skey, meta);
+        return meta;
+      }
+
+      function getAnySpriteMeta(skey) {
+        if (!skey) return null;
+        return BLDGS[skey] || TERRAIN[skey] || getB1DynamicMeta(skey) || null;
+      }
+
+      function formatSpriteRes(meta, withSuffix = true) {
+        if (!meta) return '';
+        const sc = meta.scale || 4;
+        return `${meta.logW * sc}×${meta.logH * sc}${withSuffix ? ` (${sc}x)` : ''}`;
+      }
+
+      function resolveSpriteSrc(meta) {
+        if (!meta) return '';
+        const s = meta.src;
+        if (!s) return '';
+        return s.startsWith('data:') ? s : (ASSET_PREFIX + s);
+      }
+
+      const ui = {
+        tab: 'unit',
+        search: '',
+        zoom: 1.6,
+        dir: 'auto',
+        anim: true,
+        showGrid: true,
+        theme: 'ground',
+        variants: {},
+        mountMode: {},
+        groundLoaded: false,
+        modalEntry: null,
+        sheetScale: 'large',
+        wallFilter: 'rep',
+        windFilter: 'stages',
+        turretFilter: 'stages',
+        modalSelected: null
+      };
+
+      const WALK_CYCLE = [0, 1, 2, 1];
+      const DIR_NAMES = ['0° 우하', '45° 하', '90° 좌하', '135° 좌', '180° 좌상', '225° 상', '270° 우상', '315° 우'];
+      const CARDINAL_DIR_NAMES = ['0° 우하', '90° 좌하', '180° 좌상', '270° 우상'];
+
+      const ZOOM_LAYOUT = {
+        1.0: { cardMinW: 250, stageH: 188, boxMaxW: 230, boxMaxH: 188, showcaseH: 220, showcaseMinW: 210 },
+        1.6: { cardMinW: 284, stageH: 236, boxMaxW: 268, boxMaxH: 236, showcaseH: 290, showcaseMinW: 248 },
+        2.5: { cardMinW: 380, stageH: 340, boxMaxW: 360, boxMaxH: 340, showcaseH: 380, showcaseMinW: 330 },
+        4.0: { cardMinW: 580, stageH: 540, boxMaxW: 0,   boxMaxH: 0,   showcaseH: 560, showcaseMinW: 480 }
+      };
+
+      const STAGE_LABELS = {
+        hq_lv1: 'Lv.1 야전지휘소',
+        hq_lv2: 'Lv.2 전술지휘소',
+        hq_lv3: 'Lv.3 작전본부',
+        hq_lv4: 'Lv.4 사령부',
+        hq_lv5: 'Lv.5 총사령부',
+        solar_lv1: 'Lv.1 소형 태양광 발전기',
+        solar_array: 'Lv.2 중형 태양광 발전기',
+        solar_lv3: 'Lv.3 대형 태양광 발전기',
+        wind_f0: 'Lv.1 소형 풍력 발전기 · F0',
+        wind_f1: 'Lv.1 소형 풍력 발전기 · F1',
+        wind_f2: 'Lv.1 소형 풍력 발전기 · F2',
+        wind_f3: 'Lv.1 소형 풍력 발전기 · F3',
+        wind_lv2_f0: 'Lv.2 중형 풍력 발전기 · F0',
+        wind_lv2_f1: 'Lv.2 중형 풍력 발전기 · F1',
+        wind_lv2_f2: 'Lv.2 중형 풍력 발전기 · F2',
+        wind_lv2_f3: 'Lv.2 중형 풍력 발전기 · F3',
+        wind_lv3_f0: 'Lv.3 대형 풍력 발전기 · F0',
+        wind_lv3_f1: 'Lv.3 대형 풍력 발전기 · F1',
+        wind_lv3_f2: 'Lv.3 대형 풍력 발전기 · F2',
+        wind_lv3_f3: 'Lv.3 대형 풍력 발전기 · F3',
+        battery_lv1: 'Lv.1 야전축전지',
+        battery_bank: 'Lv.2 군용축전지',
+        battery_lv3: 'Lv.3 전력저장소',
+        field_tent: 'Lv.1 야전텐트',
+        field_tent_lv2: 'Lv.2 임시막사',
+        field_tent_lv3: 'Lv.3 군용막사',
+        field_tent_lv4: 'Lv.4 통합막사',
+        supply_workshop: 'Lv.1 임시보급소',
+        supply_workshop_lv2: 'Lv.2 야전보급소',
+        supply_workshop_lv3: 'Lv.3 군수보급소',
+        supply_workshop_lv4: 'Lv.4 통합보급소',
+        research_lab: 'Lv.1 간이연구소',
+        research_lab_lv2: 'Lv.2 야전연구소',
+        research_lab_lv3: 'Lv.3 군사연구소',
+        research_lab_lv4: 'Lv.4 첨단국방연구소',
+        repair_bay: 'Lv.1 간이수리소',
+        repair_bay_lv2: 'Lv.2 전술수리소',
+        repair_bay_lv3: 'Lv.3 무인정비소',
+        led_floodlight: 'Lv.1 전술 탐조등',
+        led_floodlight_lv2: 'Lv.2 고출력 전술 탐조등',
+        led_floodlight_lv3: 'Lv.3 초고휘도 전술 탐조등',
+        razor_pad: 'Lv.1 간이 스파이크 트랩',
+        razor_pad_lv2: 'Lv.2 강철 스파이크 트랩',
+        razor_pad_lv3: 'Lv.3 고전압 강철 스파이크 트랩',
+        gate_lv1_ew: 'Lv.1 간이 게이트 (EW)',
+        gate_ew: 'Lv.2 헤스코 전술 게이트 (EW)',
+        gate_lv3_ew: 'Lv.3 강철 콘크리트 게이트 (EW)',
+        gate_lv1_ns: 'Lv.1 간이 게이트 (NS)',
+        gate_ns: 'Lv.2 헤스코 전술 게이트 (NS)',
+        gate_lv3_ns: 'Lv.3 강철 콘크리트 게이트 (NS)',
+        ramp_e: '경사로 (E · 동향 오르막)',
+        ramp_w: '경사로 (W · 서향 오르막)',
+        ramp_s: '경사로 (S · 남향 오르막)',
+        ramp_n: '경사로 (N · 북향 오르막)',
+        ramp_wire_e: '철조망 경사로 (E · 동향 오르막)',
+        ramp_wire_w: '철조망 경사로 (W · 서향 오르막)',
+        ramp_wire_s: '철조망 경사로 (S · 남향 오르막)',
+        ramp_wire_n: '철조망 경사로 (N · 북향 오르막)',
+        ramp_gate_e: '게이트 경사로 (E · 동향 오르막)',
+        ramp_gate_w: '게이트 경사로 (W · 서향 오르막)',
+        ramp_gate_s: '게이트 경사로 (S · 남향 오르막)',
+        ramp_gate_n: '게이트 경사로 (N · 북향 오르막)',
+        b1s_board_initial: '전체 지하 층 · 초기 원형 (23×23)',
+        b1s_board_showcase: '전체 지하 층 · 7대 구역 전개 예시 (23×23)',
+        b1_elevator: '지하 승강기 코어 · Blender 4x 미니어처',
+        b1s_elevator: '지하 B1 승강기 코어 · B1 캔버스 폴백',
+        b1_dig_rock_t1: '1단계 연암 블록 · Blender 4x (Dig AP 1)',
+        b1_dig_rock_t2: '2단계 중경암 블록 · Blender 4x (Dig AP 2)',
+        b1_dig_rock_t3: '3단계 철광 경암 블록 · Blender 4x (Dig AP 3)',
+        b1_dig_bedrock: '외곽 불굴 암반 · Blender 4x (Bedrock)',
+        b1_dig_dug_dirt: '굴착 토사 바닥 · Blender 4x (미구획)',
+        b1s_rock_t1: '1단계 연암 블록 (Dig AP 1)',
+        b1s_rock_t2: '2단계 중경암 블록 (Dig AP 2)',
+        b1s_rock_t3: '3단계 철광 경암 블록 (Dig AP 3)',
+        b1s_bedrock: '외곽 불굴 암반 (Bedrock)',
+        b1s_dug_dirt: '굴착 토사 바닥 (미구획)',
+        b1_door_x: '방폭문 · 가로 경계 (X축 · Blender 4x)',
+        b1_door_y: '방폭문 · 세로 경계 (Y축 · Blender 4x)',
+        b1_wall_x: '콘크리트 격벽 · 가로 경계 (X축 · Blender 4x)',
+        b1_wall_y: '콘크리트 격벽 · 세로 경계 (Y축 · Blender 4x)',
+        b1_corridor_perm: '영구 직결 복도 · Blender 4x (승강기 주변 3×3)',
+        b1_corridor_conn: '연결된 전술 복도 · Blender 4x (스틸 그레이팅)',
+        b1_corridor_disc: '미연결 복도 · Blender 4x (대기 주의)',
+        b1_room_quarters: '생활관 전용 구역 · Blender 4x (Quarters)',
+        b1_room_lounge: '휴게실 전용 구역 · Blender 4x (Lounge)',
+        b1_room_research_lab: '연구실 전용 구역 · Blender 4x (Research Lab)',
+        b1_room_supply_depot: '보급 창고 전용 구역 · Blender 4x (Supply Depot)',
+        b1_room_power_vault: '지하 축전실 전용 구역 · Blender 4x (Power Vault)',
+        b1_room_hydroponics: '수경재배실 전용 구역 · Blender 4x (Hydroponics)',
+        b1_room_armory: '병기 공방 전용 구역 · Blender 4x (Armory)',
+        b1_bunk_bed: '생활관 이층 침대 · 구획 디오라마 슬래브',
+        b1_locker: '개인 관물대 · 구획 디오라마 슬래브',
+        b1_shower_booth: '샤워/세면 부스 · 구획 디오라마 슬래브',
+        b1_air_purifier: '공기청정기 · 구획 디오라마 슬래브',
+        vending_machine: '스마트 음료 자판기 · 구획 디오라마 슬래브',
+        arcade_neon: '네온 아케이드 스테이션 · 구획 디오라마 슬래브',
+        b1_coffee_bar: '에스프레소 커피 바 · 구획 디오라마 슬래브',
+        b1_media_screen: '전술 미디어 스크린 · 구획 디오라마 슬래브',
+        b1_research_desk: '전술 연구 데스크 · 구획 디오라마 슬래브',
+        b1_server_rack: '데이터 서버 랙 · 구획 디오라마 슬래브',
+        b1_specimen_bench: '표본 분석대 · 구획 디오라마 슬래브',
+        b1_holo_table: '홀로 전술 테이블 · 구획 디오라마 슬래브',
+        b1_ess_rack: '지하 ESS 배터리 랙 · 구획 디오라마 슬래브',
+        b1_power_panel: '배전 제어반 · 구획 디오라마 슬래브',
+        b1_backup_gen: '비상 보조 발전기 · 구획 디오라마 슬래브',
+        b1_ceiling_led: '지하 전술 스탠드 조명 · 구획 디오라마 슬래브',
+        b1_pallet_rack: '자재 파렛트 랙 · 구획 디오라마 슬래브',
+        b1_logistics_term: '물류 단말기 · 구획 디오라마 슬래브',
+        b1_ammo_press: '탄약 프레스 라인 · 구획 디오라마 슬래브',
+        b1_rocket_rig: '로켓 탄두 조립대 · 구획 디오라마 슬래브',
+        b1_hydro_bed: '수경 식량 베드 · 구획 디오라마 슬래브',
+        b1_grow_led: '생장 LED 랙 · 구획 디오라마 슬래브',
+        b1_nutrient_tank: '양액 순환 탱크 · 구획 디오라마 슬래브',
+        b1_cold_storage: '저온 식량 저장고 · 구획 디오라마 슬래브',
+        b1_powder_bench: '정밀 장약 작업대 · 구획 디오라마 슬래브',
+        b1_armor_welder: '장갑 용접 벤치 · 구획 디오라마 슬래브',
+        b1_drone_station: '드론 정비 스테이션 · 구획 디오라마 슬래브',
+        b1s_door_x: '방폭문 · 가로 경계 (X축)',
+        b1s_door_y: '방폭문 · 세로 경계 (Y축)',
+        b1s_wall_x: '콘크리트 격벽 · 가로 경계 (X축)',
+        b1s_wall_y: '콘크리트 격벽 · 세로 경계 (Y축)',
+        b1s_corr_perm: '영구 직결 복도 (승강기 주변 3×3)',
+        b1s_corr_conn: '연결된 전술 복도 (스틸 그레이팅)',
+        b1s_corr_disc: '미연결 복도 (대기 주의)',
+        b1s_room_quarters: '생활관 전용 구역 (Quarters)',
+        b1s_room_lounge: '휴게실 전용 구역 (Lounge)',
+        b1s_room_research_lab: '연구실 전용 구역 (Research Lab)',
+        b1s_room_supply_depot: '보급 창고 전용 구역 (Supply Depot)',
+        b1s_room_power_vault: '지하 축전실 전용 구역 (Power Vault)',
+        b1s_room_hydroponics: '수경재배실 전용 구역 (Hydroponics)',
+        b1s_room_armory: '병기 공방 전용 구역 (Armory)'
+      };
+
+      const WALL_MASK_HINTS = {
+        15: '십자 연결 (m15)',
+        10: '가로 직선 (m10)',
+        5: '세로 직선 (m5)',
+        0: '단독 기둥 (m0)'
+      };
+
+      const COMBAT_STAGE_PREFIXES = {
+        rifle: 'Lv.1 야전벙커',
+        rifle_lv2: 'Lv.2 전술벙커',
+        rifle_lv3: 'Lv.3 강화벙커',
+        shotgun: 'Lv.1 간이초소',
+        shotgun_lv2: 'Lv.2 경계초소',
+        shotgun_lv3: 'Lv.3 요새초소',
+        sniper: 'Lv.1 간이 저격 감시탑',
+        sniper_lv2: 'Lv.2 저격 감시탑',
+        sniper_lv3: 'Lv.3 정밀 저격 감시탑',
+        vulcan: 'Lv.1 기본자동포탑',
+        vulcan_lv2: 'Lv.2 장갑자동포탑',
+        vulcan_lv3: 'Lv.3 레이더자동포탑',
+        missile: 'Lv.1 경량로켓포대',
+        missile_lv2: 'Lv.2 전술로켓포대',
+        missile_lv3: 'Lv.3 다연장로켓포대'
+      };
+      const FLOOD_STAGE_PREFIXES = {
+        led_floodlight: 'Lv.1 전술 탐조등',
+        led_floodlight_lv2: 'Lv.2 고출력 전술 탐조등',
+        led_floodlight_lv3: 'Lv.3 초고휘도 전술 탐조등'
+      };
+
+      function getStageLabel(key) {
+        if (STAGE_LABELS[key]) return STAGE_LABELS[key];
+        const cm = /^(rifle|rifle_lv2|rifle_lv3|shotgun|shotgun_lv2|shotgun_lv3|sniper|sniper_lv2|sniper_lv3|vulcan|vulcan_lv2|vulcan_lv3|missile|missile_lv2|missile_lv3)(?:_(hesco|conc))?_d([0-7])$/.exec(key);
+        if (cm) {
+          const dIdx = Number(cm[3]);
+          const mLabel = cm[2] === 'hesco' ? ' · 헤스코 장착' : cm[2] === 'conc' ? ' · 콘크리트 장착' : '';
+          return `${COMBAT_STAGE_PREFIXES[cm[1]]}${mLabel} · d${dIdx} (${DIR_NAMES[dIdx]})`;
+        }
+        const fm = /^(led_floodlight|led_floodlight_lv2|led_floodlight_lv3)(?:_(hesco|conc))?_d([0-3])$/.exec(key);
+        if (fm) {
+          const dIdx = Number(fm[3]);
+          const mLabel = fm[2] === 'hesco' ? ' · 헤스코 장착' : fm[2] === 'conc' ? ' · 콘크리트 장착' : '';
+          return `${FLOOD_STAGE_PREFIXES[fm[1]]}${mLabel} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
+        }
+        const m = /^(wall_lv1|wall_lv3|wall)_m(\d+)$/.exec(key);
+        if (m) {
+          const lv = m[1] === 'wall_lv1' ? 'Lv.1 철조망' : m[1] === 'wall_lv3' ? 'Lv.3 강철 콘크리트 방벽' : 'Lv.2 헤스코 방벽';
+          const mask = Number(m[2]);
+          const hint = WALL_MASK_HINTS[mask];
+          return hint ? `${lv} · ${hint}` : `${lv} · m${mask}`;
+        }
+        const fm2 = /^floor_asphalt_m(\d+)$/.exec(key);
+        if (fm2) {
+          const mask = Number(fm2[1]);
+          const hint = WALL_MASK_HINTS[mask];
+          return hint ? `전술 아스팔트 · ${hint}` : `전술 아스팔트 · m${mask}`;
+        }
+        if (key === 'floor_steel_deck') return '스틸 체커 데크';
+        if (key === 'floor_lounge_tile') return '모던 테라스 타일';
+        if (key === 'floor_hazard_mat') return '전술 해저드 패드';
+        const bm = /^b1g_(.+)_d([0-3])$/.exec(key);
+        if (bm) {
+          const dIdx = Number(bm[2]);
+          const bItem = DATA.ITEMS && DATA.ITEMS[bm[1]];
+          const bName = bItem ? bItem.name : bm[1];
+          return `${bName} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
+        }
+        const bmBl = /^(?:(b1_(?!dig_|door_|wall_|corridor_|room_|tile_|edge_).+)|(vending_machine|arcade_neon))_d([0-3])$/.exec(key);
+        if (bmBl) {
+          const itemKey = bmBl[1] || bmBl[2];
+          const dIdx = Number(bmBl[3]);
+          const bItem = DATA.ITEMS && DATA.ITEMS[itemKey];
+          const bName = bItem ? bItem.name : itemKey;
+          return `${bName} · Blender 4x · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
+        }
+        return key;
+      }
+
+      const SECTIONS = [
+        { id: 'unit', title: '유닛', note: '7종 · 감염체 8방위 × 3프레임 4x 스프라이트 시트 (클릭 시 24포즈 시트)' },
+        { id: 'combat', title: '전투', note: '5종 · 벙커·초소·감시탑·자동포탑·로켓포대 (Lv.1~3 · 8방위 회전)' },
+        { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
+        { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
+        { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
+        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (전 항목 Blender 4x 완비 + B1 캔버스)' },
+        { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
+      ];
+
+      function normalizeVariants(list) {
+        if (!list) return null;
+        return list.map((v) => ({
+          id: v.id || v.key,
+          label: v.label,
+          fullLabel: v.fullLabel || getStageLabel(v.key),
+          key: v.key,
+          rotPrefix: v.rotPrefix || '',
+          note: v.note || ''
+        }));
+      }
+
+      function buildEntries() {
+        const list = [];
+
+        // 1. Units (7)
+        const zOrder = ['walker', 'runner', 'brute', 'spitter', 'leaper', 'shocker', 'boss'];
+        const zNotes = {
+          walker: '표준 보행 감염체 · 정면 돌진형 팔 뻗기 실루엣',
+          runner: '고속 돌격형 · 전방 숙임 + 팔 뒤젖힘 포즈',
+          brute: '중장갑 저거너트 · 두꺼운 방탄 어깨판 및 높은 체력',
+          spitter: '산성 원거리 포격 · 등부 형광 산성 주머니(#C8F542)',
+          leaper: '4족 도약 암살형 · 낮게 웅크린 스파이크 등뼈 + 도약',
+          shocker: 'EMP 방전 특수형 · 배면 이중 테슬라 코일 로드(#B26BFF)',
+          boss: '알파 타이탄 보스 · 뿔/균열 발광 + 돌진 충격파'
+        };
+        zOrder.forEach((id) => {
+          const zDef = DATA.ZOMBIES[id];
+          const uMeta = UNITS[id];
+          if (!zDef || !uMeta) return;
+          list.push({
+            key: `unit:${id}`,
+            id,
+            section: 'unit',
+            kind: 'infected',
+            name: zDef.name,
+            requiresPower: false,
+            isEnemy: true,
+            uMeta,
+            zDef,
+            desc: zNotes[id] || '',
+            badges: [
+              { text: `HP ${zDef.hp}`, cls: 'danger' },
+              { text: `속도 ${zDef.speed}`, cls: '' },
+              { text: `크기 ${zDef.scale}x`, cls: '' }
+            ]
+          });
+        });
+
+        // 2. Defense & Combat Units (8)
+        const combatCatalogOverrides = {
+          rifle_bunker: {
+            name: '벙커',
+            defaultVariant: 'rifle_lv1',
+            variants: [
+              { id: 'rifle_lv1', label: 'Lv.1 야전벙커', fullLabel: 'Lv.1 야전벙커', key: 'rifle_d0', rotPrefix: 'rifle' },
+              { id: 'rifle_lv2', label: 'Lv.2 전술벙커', fullLabel: 'Lv.2 전술벙커', key: 'rifle_lv2_d0', rotPrefix: 'rifle_lv2' },
+              { id: 'rifle_lv3', label: 'Lv.3 강화벙커', fullLabel: 'Lv.3 강화벙커', key: 'rifle_lv3_d0', rotPrefix: 'rifle_lv3' }
+            ]
+          },
+          shotgun_post: {
+            name: '초소',
+            defaultVariant: 'shotgun_lv1',
+            variants: [
+              { id: 'shotgun_lv1', label: 'Lv.1 간이초소', fullLabel: 'Lv.1 간이초소', key: 'shotgun_d0', rotPrefix: 'shotgun' },
+              { id: 'shotgun_lv2', label: 'Lv.2 경계초소', fullLabel: 'Lv.2 경계초소', key: 'shotgun_lv2_d0', rotPrefix: 'shotgun_lv2' },
+              { id: 'shotgun_lv3', label: 'Lv.3 요새초소', fullLabel: 'Lv.3 요새초소', key: 'shotgun_lv3_d0', rotPrefix: 'shotgun_lv3' }
+            ]
+          },
+          sniper_tower: {
+            name: '감시탑',
+            defaultVariant: 'sniper_lv1',
+            variants: [
+              { id: 'sniper_lv1', label: 'Lv.1 간이 저격 감시탑', fullLabel: 'Lv.1 간이 저격 감시탑', key: 'sniper_d0', rotPrefix: 'sniper' },
+              { id: 'sniper_lv2', label: 'Lv.2 저격 감시탑', fullLabel: 'Lv.2 저격 감시탑', key: 'sniper_lv2_d0', rotPrefix: 'sniper_lv2' },
+              { id: 'sniper_lv3', label: 'Lv.3 정밀 저격 감시탑', fullLabel: 'Lv.3 정밀 저격 감시탑', key: 'sniper_lv3_d0', rotPrefix: 'sniper_lv3' }
+            ]
+          },
+          vulcan_turret: {
+            name: '자동포탑',
+            desc: 'Lv.1 기본자동포탑 → Lv.2 장갑자동포탑 → Lv.3 레이더자동포탑까지 3단계 진화. 전력과 탄환을 소모하는 8방위 무인 포탑.',
+            defaultVariant: 'vulcan_lv1',
+            variants: [
+              { id: 'vulcan_lv1', label: 'Lv.1 기본자동포탑', fullLabel: 'Lv.1 기본자동포탑', key: 'vulcan_d0', rotPrefix: 'vulcan' },
+              { id: 'vulcan_lv2', label: 'Lv.2 장갑자동포탑', fullLabel: 'Lv.2 장갑자동포탑', key: 'vulcan_lv2_d0', rotPrefix: 'vulcan_lv2' },
+              { id: 'vulcan_lv3', label: 'Lv.3 레이더자동포탑', fullLabel: 'Lv.3 레이더자동포탑', key: 'vulcan_lv3_d0', rotPrefix: 'vulcan_lv3' }
+            ]
+          },
+          missile_pod: {
+            name: '로켓포대',
+            desc: 'Lv.1 경량로켓포대 → Lv.2 전술로켓포대 → Lv.3 다연장로켓포대까지 3단계 진화. 전력과 로켓 탄두를 소모하는 8방위 광역 화력 포대.',
+            defaultVariant: 'missile_lv1',
+            variants: [
+              { id: 'missile_lv1', label: 'Lv.1 경량로켓포대', fullLabel: 'Lv.1 경량로켓포대', key: 'missile_d0', rotPrefix: 'missile' },
+              { id: 'missile_lv2', label: 'Lv.2 전술로켓포대', fullLabel: 'Lv.2 전술로켓포대', key: 'missile_lv2_d0', rotPrefix: 'missile_lv2' },
+              { id: 'missile_lv3', label: 'Lv.3 다연장로켓포대', fullLabel: 'Lv.3 다연장로켓포대', key: 'missile_lv3_d0', rotPrefix: 'missile_lv3' }
+            ]
+          },
+          razor_pad: {
+            name: '스파이크 트랩',
+            desc: 'Lv.1 간이 스파이크 트랩 → Lv.2 강철 스파이크 트랩 → Lv.3 고전압 강철 스파이크 트랩까지 3단계 진화. 통과하는 감염체에 지속 피해와 감속을 가하는 지면 함정.',
+            rotatable: false,
+            defaultVariant: 'razor_lv1',
+            variants: [
+              { id: 'razor_lv1', label: 'Lv.1 간이 스파이크 트랩', fullLabel: 'Lv.1 간이 스파이크 트랩', key: 'razor_pad' },
+              { id: 'razor_lv2', label: 'Lv.2 강철 스파이크 트랩', fullLabel: 'Lv.2 강철 스파이크 트랩', key: 'razor_pad_lv2' },
+              { id: 'razor_lv3', label: 'Lv.3 고전압 강철 스파이크 트랩', fullLabel: 'Lv.3 고전압 강철 스파이크 트랩', key: 'razor_pad_lv3' }
+            ]
+          },
+          barricade_wall: {
+            name: '방벽',
+            desc: 'Lv.1 철조망 → Lv.2 헤스코 방벽 → Lv.3 강철 콘크리트 방벽까지 3단계 진화 × 16-마스크 인접 자동 연결.',
+            rotatable: false,
+            defaultVariant: 'wall_m15',
+            variants: [
+              { id: 'wall_lv1_m15', label: 'Lv.1 철조망', fullLabel: 'Lv.1 철조망 · 십자 연결 (m15)', key: 'wall_lv1_m15' },
+              { id: 'wall_m15', label: 'Lv.2 헤스코 방벽', fullLabel: 'Lv.2 헤스코 방벽 · 십자 연결 (m15)', key: 'wall_m15' },
+              { id: 'wall_lv3_m15', label: 'Lv.3 강철 콘크리트 방벽', fullLabel: 'Lv.3 강철 콘크리트 방벽 · 십자 연결 (m15)', key: 'wall_lv3_m15' },
+              { id: 'wall_m10', label: 'Lv.2 직선(m10)', fullLabel: 'Lv.2 헤스코 방벽 · 가로 직선 (m10)', key: 'wall_m10' },
+              { id: 'wall_m0', label: 'Lv.2 기둥(m0)', fullLabel: 'Lv.2 헤스코 방벽 · 단독 기둥 (m0)', key: 'wall_m0' }
+            ]
+          },
+          tactical_gate: {
+            name: '게이트',
+            desc: 'Lv.1 간이 게이트 → Lv.2 헤스코 전술 게이트 → Lv.3 강철 콘크리트 게이트까지 3단계 진화 × 가로(EW)·세로(NS) 2방향.',
+            rotatable: false,
+            defaultVariant: 'gate_ew',
+            variants: [
+              { id: 'gate_lv1_ew', label: 'Lv.1 간이 게이트', fullLabel: 'Lv.1 간이 게이트 (EW)', key: 'gate_lv1_ew' },
+              { id: 'gate_ew', label: 'Lv.2 헤스코 전술 게이트', fullLabel: 'Lv.2 헤스코 전술 게이트 (EW)', key: 'gate_ew' },
+              { id: 'gate_lv3_ew', label: 'Lv.3 강철 콘크리트 게이트', fullLabel: 'Lv.3 강철 콘크리트 게이트 (EW)', key: 'gate_lv3_ew' },
+              { id: 'gate_lv1_ns', label: 'Lv.1 세로(NS)', fullLabel: 'Lv.1 간이 게이트 (NS)', key: 'gate_lv1_ns' },
+              { id: 'gate_ns', label: 'Lv.2 세로(NS)', fullLabel: 'Lv.2 헤스코 전술 게이트 (NS)', key: 'gate_ns' },
+              { id: 'gate_lv3_ns', label: 'Lv.3 세로(NS)', fullLabel: 'Lv.3 강철 콘크리트 게이트 (NS)', key: 'gate_lv3_ns' }
+            ]
+          }
+        };
+        const COMBAT_DEF_IDS = new Set(['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod']);
+        const defIds = ['rifle_bunker', 'shotgun_post', 'sniper_tower', 'vulcan_turret', 'missile_pod', 'barricade_wall', 'tactical_gate', 'razor_pad'];
+        defIds.forEach((id) => {
+          const item = DATA.ITEMS[id];
+          if (!item) return;
+          const ov = combatCatalogOverrides[id];
+          let variants = ov ? ov.variants : null;
+          let rotatable = false;
+          if (ov) {
+            ui.variants[`bldg:${id}`] = ov.defaultVariant;
+            rotatable = ov.rotatable !== false;
+          }
+          const badges = [{ text: `HP ${item.maxHp}`, cls: 'heal' }];
+          if (item.damage) badges.push({ text: `공격 ${item.damage}`, cls: '' });
+          if (item.range) badges.push({ text: `사거리 ${item.range}`, cls: '' });
+          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
+          list.push({
+            key: `bldg:${id}`,
+            id,
+            section: COMBAT_DEF_IDS.has(id) ? 'combat' : 'defense',
+            kind: 'bldg',
+            name: (ov && ov.name) || item.name,
+            requiresPower: !!item.requiresPower,
+            rotatable,
+            wallMountable: !!item.canMountOnWall,
+            prefix: id.split('_')[0],
+            variants: normalizeVariants(variants),
+            defaultVariantId: ui.variants[`bldg:${id}`] || null,
+            defaultSpriteKey: id === 'razor_pad' ? id : (rotatable ? `${id.split('_')[0]}_d1` : 'wall_m15'),
+            desc: (ov && ov.desc) || item.desc || '',
+            badges
+          });
+        });
+
+        // 3. Base (8) & Power (4)
+        const hqVariants = normalizeVariants([
+          { id: 'hq_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전지휘소', key: 'hq_lv1' },
+          { id: 'hq_lv2', label: 'Lv.2', fullLabel: 'Lv.2 전술지휘소', key: 'hq_lv2' },
+          { id: 'hq_lv3', label: 'Lv.3', fullLabel: 'Lv.3 작전본부', key: 'hq_lv3' },
+          { id: 'hq_lv4', label: 'Lv.4', fullLabel: 'Lv.4 사령부', key: 'hq_lv4' },
+          { id: 'hq_lv5', label: 'Lv.5', fullLabel: 'Lv.5 총사령부', key: 'hq_lv5' }
+        ]);
+        ui.variants['bldg:command_hq'] = 'hq_lv3';
+        list.push({
+          key: 'bldg:command_hq',
+          id: 'command_hq',
+          section: 'base',
+          kind: 'bldg',
+          name: '지휘본부',
+          requiresPower: false,
+          variants: hqVariants,
+          defaultVariantId: 'hq_lv3',
+          defaultSpriteKey: 'hq_lv3',
+          desc: 'Lv.1 야전지휘소 → Lv.2 전술지휘소 → Lv.3 작전본부 → Lv.4 사령부 → Lv.5 총사령부까지 5단계 외형 진화.',
+          badges: [{ text: '5단계 진화', cls: '' }, { text: '최대 HP 4600', cls: 'heal' }]
+        });
+
+        const infraDefs = [
+          {
+            id: 'solar_array',
+            section: 'power',
+            overrideName: '태양광발전기',
+            overrideDesc: 'Lv.1 소형 태양광 발전기 → Lv.2 중형 태양광 발전기 → Lv.3 대형 태양광 발전기까지 3단계 외형 진화.',
+            variants: [
+              { id: 'solar_lv1', label: 'Lv.1', fullLabel: 'Lv.1 소형 태양광 발전기', key: 'solar_lv1' },
+              { id: 'solar_array', label: 'Lv.2', fullLabel: 'Lv.2 중형 태양광 발전기', key: 'solar_array' },
+              { id: 'solar_lv3', label: 'Lv.3', fullLabel: 'Lv.3 대형 태양광 발전기', key: 'solar_lv3' }
+            ],
+            defId: 'solar_array',
+            defKey: 'solar_array'
+          },
+          {
+            id: 'wind_turbine',
+            section: 'power',
+            overrideName: '풍력발전기',
+            overrideDesc: 'Lv.1 소형 풍력 발전기 → Lv.2 중형 풍력 발전기 → Lv.3 대형 풍력 발전기까지 3단계 진화 (로터 4프레임 회전).',
+            animatedRotor: true,
+            variants: [
+              { id: 'wind_lv1', label: 'Lv.1', fullLabel: 'Lv.1 소형 풍력 발전기', key: 'wind_f0' },
+              { id: 'wind_lv2', label: 'Lv.2', fullLabel: 'Lv.2 중형 풍력 발전기', key: 'wind_lv2_f0' },
+              { id: 'wind_lv3', label: 'Lv.3', fullLabel: 'Lv.3 대형 풍력 발전기', key: 'wind_lv3_f0' }
+            ],
+            defId: 'wind_lv3',
+            defKey: 'wind_lv3_f0'
+          },
+          {
+            id: 'battery_bank',
+            section: 'power',
+            overrideName: '배터리저장소',
+            overrideDesc: 'Lv.1 야전축전지 → Lv.2 군용축전지 → Lv.3 전력저장소까지 3단계 진화.',
+            variants: [
+              { id: 'battery_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전축전지', key: 'battery_lv1' },
+              { id: 'battery_bank', label: 'Lv.2', fullLabel: 'Lv.2 군용축전지', key: 'battery_bank' },
+              { id: 'battery_lv3', label: 'Lv.3', fullLabel: 'Lv.3 전력저장소', key: 'battery_lv3' }
+            ],
+            defId: 'battery_bank',
+            defKey: 'battery_bank'
+          },
+          {
+            id: 'field_tent',
+            section: 'base',
+            overrideName: '막사',
+            overrideDesc: 'Lv.1 야전텐트 → Lv.2 임시막사 → Lv.3 군용막사 → Lv.4 통합막사까지 4단계 진화.',
+            variants: [
+              { id: 'tent_lv1', label: 'Lv.1', fullLabel: 'Lv.1 야전텐트', key: 'field_tent' },
+              { id: 'tent_lv2', label: 'Lv.2', fullLabel: 'Lv.2 임시막사', key: 'field_tent_lv2' },
+              { id: 'tent_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군용막사', key: 'field_tent_lv3' },
+              { id: 'tent_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합막사', key: 'field_tent_lv4' }
+            ],
+            defId: 'tent_lv1',
+            defKey: 'field_tent'
+          },
+          {
+            id: 'supply_workshop',
+            section: 'base',
+            overrideName: '보급소',
+            overrideDesc: 'Lv.1 임시보급소 → Lv.2 야전보급소 → Lv.3 군수보급소 → Lv.4 통합보급소까지 4단계 진화.',
+            variants: [
+              { id: 'supply_lv1', label: 'Lv.1', fullLabel: 'Lv.1 임시보급소', key: 'supply_workshop' },
+              { id: 'supply_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전보급소', key: 'supply_workshop_lv2' },
+              { id: 'supply_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군수보급소', key: 'supply_workshop_lv3' },
+              { id: 'supply_lv4', label: 'Lv.4', fullLabel: 'Lv.4 통합보급소', key: 'supply_workshop_lv4' }
+            ],
+            defId: 'supply_lv1',
+            defKey: 'supply_workshop'
+          },
+          {
+            id: 'research_lab',
+            section: 'base',
+            overrideName: '연구소',
+            overrideDesc: 'Lv.1 간이연구소 → Lv.2 야전연구소 → Lv.3 군사연구소 → Lv.4 첨단국방연구소까지 4단계 진화.',
+            variants: [
+              { id: 'lab_lv1', label: 'Lv.1', fullLabel: 'Lv.1 간이연구소', key: 'research_lab' },
+              { id: 'lab_lv2', label: 'Lv.2', fullLabel: 'Lv.2 야전연구소', key: 'research_lab_lv2' },
+              { id: 'lab_lv3', label: 'Lv.3', fullLabel: 'Lv.3 군사연구소', key: 'research_lab_lv3' },
+              { id: 'lab_lv4', label: 'Lv.4', fullLabel: 'Lv.4 첨단국방연구소', key: 'research_lab_lv4' }
+            ],
+            defId: 'lab_lv1',
+            defKey: 'research_lab'
+          },
+          {
+            id: 'repair_bay',
+            section: 'base',
+            overrideName: '수리소',
+            overrideDesc: 'Lv.1 간이수리소 → Lv.2 전술수리소 → Lv.3 무인정비소까지 3단계 진화.',
+            variants: [
+              { id: 'repair_lv1', label: 'Lv.1', fullLabel: 'Lv.1 간이수리소', key: 'repair_bay' },
+              { id: 'repair_lv2', label: 'Lv.2', fullLabel: 'Lv.2 전술수리소', key: 'repair_bay_lv2' },
+              { id: 'repair_lv3', label: 'Lv.3', fullLabel: 'Lv.3 무인정비소', key: 'repair_bay_lv3' }
+            ],
+            defId: 'repair_lv1',
+            defKey: 'repair_bay'
+          },
+          {
+            id: 'led_floodlight',
+            section: 'power',
+            overrideName: '탐조등',
+            overrideDesc: 'Lv.1 전술 탐조등 → Lv.2 고출력 전술 탐조등 → Lv.3 초고휘도 전술 탐조등까지 3단계 진화 × 4방향 회전(0°/90°/180°/270°).',
+            rotatable: true,
+            wallMountable: true,
+            dirCount: 4,
+            prefix: 'led_floodlight',
+            variants: [
+              { id: 'flood_lv1', label: 'Lv.1', fullLabel: 'Lv.1 전술 탐조등', rotPrefix: 'led_floodlight', key: 'led_floodlight_d0' },
+              { id: 'flood_lv2', label: 'Lv.2', fullLabel: 'Lv.2 고출력 전술 탐조등', rotPrefix: 'led_floodlight_lv2', key: 'led_floodlight_lv2_d0' },
+              { id: 'flood_lv3', label: 'Lv.3', fullLabel: 'Lv.3 초고휘도 전술 탐조등', rotPrefix: 'led_floodlight_lv3', key: 'led_floodlight_lv3_d0' }
+            ],
+            defId: 'flood_lv1',
+            defKey: 'led_floodlight_d0'
+          },
+          { id: 'urban_planter', section: 'base', overrideName: '공원', defKey: 'urban_planter' },
+          { id: 'boss_trophy', section: 'base', overrideName: '기념비', defKey: 'boss_trophy' },
+          { id: 'lounge_set', section: 'base', overrideName: '광장', defKey: 'lounge_set' }
+        ];
+
+        infraDefs.forEach((cfg) => {
+          const item = DATA.ITEMS[cfg.id];
+          if (!item) return;
+          const normVars = normalizeVariants(cfg.variants);
+          const defVarId = cfg.defId || cfg.defKey;
+          if (normVars) ui.variants[`bldg:${cfg.id}`] = defVarId;
+          const badges = [];
+          if (item.maxHp) badges.push({ text: `HP ${item.maxHp}`, cls: 'heal' });
+          if (item.powerCap) badges.push({ text: `전력용량 +${item.powerCap}`, cls: '' });
+          if (item.cozy) badges.push({ text: `안락함 +${item.cozy}`, cls: '' });
+          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
+          list.push({
+            key: `bldg:${cfg.id}`,
+            id: cfg.id,
+            section: cfg.section || 'base',
+            kind: 'bldg',
+            name: cfg.overrideName || item.name,
+            requiresPower: !!item.requiresPower,
+            animatedRotor: !!cfg.animatedRotor,
+            rotatable: !!cfg.rotatable,
+            wallMountable: !!cfg.wallMountable || !!item.canMountOnWall,
+            dirCount: cfg.dirCount || 8,
+            prefix: cfg.prefix || '',
+            variants: normVars,
+            defaultVariantId: normVars ? defVarId : null,
+            defaultSpriteKey: cfg.defKey,
+            desc: cfg.overrideDesc || item.desc || '',
+            badges
+          });
+        });
+
+        // 3b. Underground (B1 Full Board 1 + Structural Tiles 5 + Facilities 27 = 33)
+        const b1StructEntries = [
+          {
+            key: 'b1:underground_board',
+            id: 'b1_layer_board',
+            name: '전체 지하 층',
+            defaultVariantId: 'b1s_board_initial',
+            defaultSpriteKey: 'b1s_board_initial',
+            badgeCorner: 'B1 전체 보드',
+            variants: [
+              { id: 'b1s_board_initial', label: '초기 원형 (23×23)', fullLabel: '전체 지하 층 · 초기 원형 (23×23)', key: 'b1s_board_initial' },
+              { id: 'b1s_board_showcase', label: '7대 구역 전개', fullLabel: '전체 지하 층 · 7대 구역 전개 예시 (23×23)', key: 'b1s_board_showcase' }
+            ],
+            desc: '23×23 지하 B1 전체 지층 단면 보드 (3단 지하 암반 슬래브 · 외곽 불굴 암반 · 1~3단계 암반 · 중앙 승강기 코어 및 7대 전용 구역 전개 비교).',
+            badges: [{ text: '23×23 B1 보드', cls: '' }, { text: '3224×1736 (2x)', cls: '' }]
+          },
+          {
+            key: 'b1:elevator',
+            id: 'b1_elevator',
+            name: '지하 승강기 코어',
+            defaultVariantId: 'b1_elev_blender',
+            defaultSpriteKey: 'b1_elevator',
+            badgeCorner: 'Blender 4x · B1 코어',
+            variants: [
+              { id: 'b1_elev_blender', label: 'Blender 4x', fullLabel: '지하 승강기 코어 · Blender 4x 미니어처', key: 'b1_elevator' },
+              { id: 'b1_elev_canvas', label: 'B1 캔버스', fullLabel: '지하 승강기 코어 · B1 캔버스 폴백', key: 'b1s_elevator' }
+            ],
+            desc: '지하 B1 중앙(11,11) 수직 화물 승강기 코어. 강철 I-빔 갠트리·코일 윈치 드럼·4가닥 호이스트 케이블·3D 체커 데크·케이지 앰버 비콘 조형.',
+            badges: [{ text: '중앙 코어 (11,11)', cls: '' }, { text: '상시 가동', cls: 'heal' }]
+          },
+          {
+            key: 'b1:rock',
+            id: 'b1_dig',
+            name: '지하 암반 · 지층 블록',
+            defaultVariantId: 'b1_dig_rock_t1',
+            defaultSpriteKey: 'b1_dig_rock_t1',
+            badgeCorner: 'Blender 4x · B1 지층',
+            variants: [
+              { id: 'b1_dig_rock_t1', label: '1단계 연암', fullLabel: '1단계 연암 블록 · Blender 4x (Dig AP 1)', key: 'b1_dig_rock_t1' },
+              { id: 'b1_dig_rock_t2', label: '2단계 중경암', fullLabel: '2단계 중경암 블록 · Blender 4x (Dig AP 2)', key: 'b1_dig_rock_t2' },
+              { id: 'b1_dig_rock_t3', label: '3단계 경암', fullLabel: '3단계 철광 경암 블록 · Blender 4x (Dig AP 3)', key: 'b1_dig_rock_t3' },
+              { id: 'b1_dig_bedrock', label: '불굴 암반', fullLabel: '외곽 불굴 암반 · Blender 4x (Bedrock)', key: 'b1_dig_bedrock' },
+              { id: 'b1_dig_dug_dirt', label: '굴착 토사', fullLabel: '굴착 토사 바닥 · Blender 4x (미구획)', key: 'b1_dig_dug_dirt' }
+            ],
+            desc: '지하 B1 굴착 단계별 암반(1~3단계)·외곽 불굴 암반·굴착 직후 토사 바닥. 굴착 깊이에 따라 소요 굴착력(Dig AP)이 증가합니다.',
+            badges: [{ text: '5종 변형', cls: '' }, { text: '굴착력 1~3 AP', cls: '' }]
+          },
+          {
+            key: 'b1:door',
+            id: 'b1_door',
+            name: '콘크리트 격벽 · 방폭문',
+            defaultVariantId: 'b1_door_x',
+            defaultSpriteKey: 'b1_door_x',
+            badgeCorner: 'Blender 4x · B1 격벽',
+            variants: [
+              { id: 'b1_door_x', label: '방폭문(X)', fullLabel: '방폭문 · 가로 경계 (X축 · Blender 4x)', key: 'b1_door_x' },
+              { id: 'b1_door_y', label: '방폭문(Y)', fullLabel: '방폭문 · 세로 경계 (Y축 · Blender 4x)', key: 'b1_door_y' },
+              { id: 'b1_wall_x', label: '격벽(X)', fullLabel: '콘크리트 격벽 · 가로 경계 (X축 · Blender 4x)', key: 'b1_wall_x' },
+              { id: 'b1_wall_y', label: '격벽(Y)', fullLabel: '콘크리트 격벽 · 세로 경계 (Y축 · Blender 4x)', key: 'b1_wall_y' }
+            ],
+            desc: '지하 전용 구역과 복도 경계에 자동 생성되는 프리캐스트 콘크리트 격벽(Form-tie 4홀)과 리벳 강철 이중 방폭문 (단차 맞물림 문짝 · 해저드 상인방 · 케이지 앰버 비콘 · X/Y축).',
+            badges: [{ text: 'X·Y 경계 4종', cls: '' }, { text: '통로 연결', cls: '' }]
+          },
+          {
+            key: 'b1:corridor',
+            id: 'b1_zone_corridor',
+            name: '전술 복도 타일',
+            defaultVariantId: 'b1_corridor_perm',
+            defaultSpriteKey: 'b1_corridor_perm',
+            badgeCorner: 'Blender 4x · B1 복도',
+            variants: [
+              { id: 'b1_corridor_perm', label: '영구 복도', fullLabel: '영구 직결 복도 · Blender 4x (승강기 주변 3×3)', key: 'b1_corridor_perm' },
+              { id: 'b1_corridor_conn', label: '연결 복도', fullLabel: '연결된 전술 복도 · Blender 4x (스틸 그레이팅)', key: 'b1_corridor_conn' },
+              { id: 'b1_corridor_disc', label: '미연결 복도', fullLabel: '미연결 복도 · Blender 4x (대기 주의)', key: 'b1_corridor_disc' }
+            ],
+            desc: '승강기 코어와 지하 구역을 연결하는 강철 그레이팅 바닥 복도 타일 (연결 상태별 앰버/주의 테두리).',
+            badges: [{ text: '3종 상태', cls: '' }, { text: '동선 연결', cls: '' }]
+          },
+          {
+            key: 'b1:rooms',
+            id: 'b1_rooms',
+            name: '지하 전용 구역 (7종)',
+            defaultVariantId: 'b1_room_quarters',
+            defaultSpriteKey: 'b1_room_quarters',
+            badgeCorner: 'Blender 4x · B1 구역',
+            variants: [
+              { id: 'b1_room_quarters', label: '생활관', fullLabel: '생활관 전용 구역 · Blender 4x (Quarters)', key: 'b1_room_quarters' },
+              { id: 'b1_room_lounge', label: '휴게실', fullLabel: '휴게실 전용 구역 · Blender 4x (Lounge)', key: 'b1_room_lounge' },
+              { id: 'b1_room_research_lab', label: '연구실', fullLabel: '연구실 전용 구역 · Blender 4x (Research Lab)', key: 'b1_room_research_lab' },
+              { id: 'b1_room_supply_depot', label: '보급 창고', fullLabel: '보급 창고 전용 구역 · Blender 4x (Supply Depot)', key: 'b1_room_supply_depot' },
+              { id: 'b1_room_power_vault', label: '축전실', fullLabel: '지하 축전실 전용 구역 · Blender 4x (Power Vault)', key: 'b1_room_power_vault' },
+              { id: 'b1_room_hydroponics', label: '수경재배실', fullLabel: '수경재배실 전용 구역 · Blender 4x (Hydroponics)', key: 'b1_room_hydroponics' },
+              { id: 'b1_room_armory', label: '병기 공방', fullLabel: '병기 공방 전용 구역 · Blender 4x (Armory)', key: 'b1_room_armory' }
+            ],
+            desc: '프리캐스트 콘크리트 바닥판과 구역별 역할 식별 라인·볼트 체결 내벽 클래딩으로 구분되는 지하 B1 7대 전용 구역 타일.',
+            badges: [{ text: '7대 전용 구역', cls: '' }, { text: '역할 트림', cls: '' }]
+          }
+        ];
+
+        b1StructEntries.forEach((cfg) => {
+          const normVars = normalizeVariants(cfg.variants);
+          if (normVars) ui.variants[cfg.key] = cfg.defaultVariantId;
+          list.push({
+            key: cfg.key,
+            id: cfg.id,
+            section: 'underground',
+            kind: 'b1_struct',
+            name: cfg.name,
+            requiresPower: false,
+            rotatable: false,
+            badgeCorner: cfg.badgeCorner,
+            variants: normVars,
+            defaultVariantId: cfg.defaultVariantId || null,
+            defaultSpriteKey: cfg.defaultSpriteKey,
+            desc: cfg.desc,
+            badges: cfg.badges
+          });
+        });
+
+        const b1Order = [
+          // 생활관 (quarters)
+          'b1_bunk_bed', 'b1_locker', 'b1_shower_booth', 'b1_air_purifier',
+          // 휴게실 (lounge)
+          'vending_machine', 'arcade_neon', 'b1_coffee_bar', 'b1_media_screen',
+          // 연구실 (research_lab)
+          'b1_research_desk', 'b1_server_rack', 'b1_specimen_bench', 'b1_holo_table',
+          // 지하 축전실 & 지하 공용 (power_vault / shared)
+          'b1_ess_rack', 'b1_power_panel', 'b1_backup_gen', 'b1_ceiling_led',
+          // 보급 창고 (supply_depot)
+          'b1_pallet_rack', 'b1_logistics_term', 'b1_ammo_press', 'b1_rocket_rig',
+          // 수경재배실 (hydroponics)
+          'b1_hydro_bed', 'b1_grow_led', 'b1_nutrient_tank', 'b1_cold_storage',
+          // 병기 공방 (armory)
+          'b1_powder_bench', 'b1_armor_welder', 'b1_drone_station'
+        ];
+
+        const B1_ROOMS = DATA.B1_ROOMS || {};
+        b1Order.forEach((id) => {
+          const item = DATA.ITEMS[id];
+          if (!item || item.domain !== 'underground') return;
+          const hasBlender4Dir = !!BLDGS[`${id}_d0`];
+          const hasBlender = hasBlender4Dir || !!BLDGS[id];
+          const rDef = item.requiredRole ? B1_ROOMS[item.requiredRole] : null;
+          const roleText = rDef ? `${rDef.name} 전용` : '지하 공용';
+          const badges = [{ text: roleText, cls: '' }];
+          if (item.powerCap) badges.push({ text: `전력용량 +${item.powerCap}`, cls: '' });
+          if (item.cozy) badges.push({ text: `안락함 +${item.cozy}`, cls: '' });
+          if (item.requiresPower) badges.push({ text: '전력 필요', cls: 'power' });
+
+          if (hasBlender) {
+            const varList = [];
+            if (hasBlender4Dir) {
+              varList.push({ id: `${id}_blender_4dir`, label: 'Blender 4x (4방위)', fullLabel: `${item.name} · Blender 4x 미니어처 (4방위)`, key: `${id}_d0`, rotPrefix: id });
+              if (BLDGS[id]) {
+                varList.push({ id: `${id}_blender_diorama`, label: '디오라마 슬래브', fullLabel: `${item.name} · 구획 디오라마 슬래브`, key: id, rotPrefix: '' });
+              }
+            } else {
+              varList.push({ id: `${id}_blender`, label: 'Blender 4x', fullLabel: `${item.name} · Blender 4x 미니어처`, key: id, rotPrefix: '' });
+            }
+            varList.push({ id: `${id}_b1canvas`, label: 'B1 캔버스 (4방위)', fullLabel: `${item.name} · 인게임 B1 캔버스`, key: `b1g_${id}_d0`, rotPrefix: `b1g_${id}` });
+            const vars = normalizeVariants(varList);
+            const defVarId = vars[0].id;
+            ui.variants[`bldg:${id}`] = defVarId;
+            list.push({
+              key: `bldg:${id}`,
+              id,
+              section: 'underground',
+              kind: 'bldg',
+              name: item.name,
+              requiresPower: !!item.requiresPower,
+              rotatable: true,
+              dirCount: 4,
+              badgeCorner: hasBlender4Dir ? 'Blender 4x · 4방위' : undefined,
+              prefix: '',
+              variants: vars,
+              defaultVariantId: defVarId,
+              defaultSpriteKey: vars[0].key,
+              desc: item.desc || '',
+              badges
+            });
+          } else {
+            list.push({
+              key: `bldg:${id}`,
+              id,
+              section: 'underground',
+              kind: 'b1_gadget',
+              name: item.name,
+              requiresPower: !!item.requiresPower,
+              rotatable: true,
+              dirCount: 4,
+              badgeCorner: 'B1 4방위',
+              prefix: `b1g_${id}`,
+              variants: null,
+              defaultVariantId: null,
+              defaultSpriteKey: `b1g_${id}_d0`,
+              desc: item.desc || '',
+              badges
+            });
+          }
+        });
+
+        // 4. Modular Terrain (39)
+        list.push({
+          key: 'terrain:ground_board',
+          id: 'ground',
+          section: 'terrain',
+          kind: 'ground_board',
+          name: '전체 보드 지면',
+          requiresPower: false,
+          src: 'assets/miniature/pilot153/ground.webp',
+          desc: '26×26 전장 전체 4x 프리렌더 지면 베이스 (7264×3832 WebP). 클릭 시 지연 로드됩니다.',
+          badges: [{ text: '7264×3832', cls: '' }, { text: '4x Ground', cls: '' }]
+        });
+
+        [
+          {
+            id: 'floor_asphalt',
+            name: '전술 아스팔트',
+            spriteKey: 'floor_asphalt_m10',
+            desc: '프리캐스트 콘크리트 연석·차선이 인접 타일에 맞춰 자동 연결되는 아스팔트 바닥재 (16-마스크 · 클릭 시 전체 시트).',
+            badges: [{ text: '16-마스크', cls: '' }, { text: '논리 84×56', cls: '' }]
+          },
+          {
+            id: 'floor_steel_deck',
+            name: '스틸 체커 데크',
+            spriteKey: 'floor_steel_deck',
+            desc: '볼트 체결 강철 체크 플레이트·황동 앵커·콘크리트 하부 받침 바닥재 (논리 84×56 · 원본 4x).',
+            badges: [{ text: '논리 84×56', cls: '' }]
+          },
+          {
+            id: 'floor_lounge_tile',
+            name: '모던 테라스 타일',
+            spriteKey: 'floor_lounge_tile',
+            desc: '세그먼트 석재 연석·트래버틴 판석·세다 목재 데크로 조형된 테라스 바닥재 (논리 84×56 · 원본 4x).',
+            badges: [{ text: '논리 84×56', cls: '' }]
+          },
+          {
+            id: 'floor_hazard_mat',
+            name: '전술 해저드 패드',
+            spriteKey: 'floor_hazard_mat',
+            desc: '오커 사선 해저드 모서리·리브드 고무 반동흡수 매트 바닥재 (논리 84×56 · 원본 4x).',
+            badges: [{ text: '논리 84×56', cls: '' }]
+          }
+        ].forEach((fl) => {
+          const fMeta = TERRAIN[fl.spriteKey];
+          if (!fMeta) return;
+          list.push({
+            key: `terrain:${fl.id}`,
+            id: fl.id,
+            section: 'terrain',
+            kind: 'terrain',
+            name: fl.name,
+            requiresPower: false,
+            tMeta: fMeta,
+            defaultSpriteKey: fl.spriteKey,
+            desc: fl.desc,
+            badges: fl.badges
+          });
+        });
+
+        Object.keys(TERRAIN).forEach((tKey) => {
+          if (tKey.startsWith('floor_')) return;
+          const meta = TERRAIN[tKey];
+          const isWireRamp = tKey.startsWith('ramp_wire_');
+          const isGateRamp = tKey.startsWith('ramp_gate_');
+          const isPlainRamp = !isWireRamp && !isGateRamp && tKey.startsWith('ramp_');
+          const label =
+            tKey.startsWith('plateau_') ? `고지대 모듈 (${tKey.replace('plateau_', '')})` :
+            isWireRamp ? `철조망 경사로 (${tKey.replace('ramp_wire_', '').toUpperCase()})` :
+            isGateRamp ? `게이트 경사로 (${tKey.replace('ramp_gate_', '').toUpperCase()})` :
+            isPlainRamp ? `경사로 (${tKey.replace('ramp_', '').toUpperCase()})` :
+            tKey.startsWith('obs_low_') ? `저층 장애물 (${tKey.replace('obs_low_', '')})` :
+            `고층 장애물 (${tKey.replace('obs_tall_', '')})`;
+          const badges = [{ text: `논리 ${meta.logW}×${meta.logH}`, cls: '' }];
+          if (isWireRamp) badges.push({ text: '철조망 설치', cls: '' });
+          if (isGateRamp) badges.push({ text: '간이 게이트 설치', cls: '' });
+          list.push({
+            key: `terrain:${tKey}`,
+            id: tKey,
+            section: 'terrain',
+            kind: 'terrain',
+            name: label,
+            requiresPower: false,
+            tMeta: meta,
+            defaultSpriteKey: tKey,
+            desc: isWireRamp
+              ? `Lv.1 철조망이 설치된 경사로 지형 타일 · 논리 ${meta.logW}×${meta.logH} (원본 4x)`
+              : isGateRamp
+              ? `Lv.1 간이 게이트가 설치된 경사로 지형 타일 · 논리 ${meta.logW}×${meta.logH} (원본 4x)`
+              : `절차적 지형 타일 스프라이트 · 논리 ${meta.logW}×${meta.logH} (원본 4x)`,
+            badges
+          });
+        });
+
+        return list;
+      }
+
+      const ENTRIES = buildEntries();
+      const ENTRY_MAP = new Map(ENTRIES.map((e) => [e.key, e]));
+
+      function renderTabs() {
+        const counts = {};
+        SECTIONS.forEach((s) => { counts[s.id] = 0; });
+        ENTRIES.forEach((e) => {
+          counts[e.section] += 1;
+        });
+
+        document.getElementById('tab-group').innerHTML = SECTIONS
+          .map((t) => `<button class="ctrl-btn ${ui.tab === t.id ? 'active' : ''}" type="button" data-tab="${t.id}">${t.title} (${counts[t.id]})</button>`)
+          .join('');
+      }
+
+      function resolveDirIndex(tickStep, entry) {
+        const count = (entry && entry.dirCount) || 8;
+        if (ui.dir !== 'auto') {
+          const d8 = Number(ui.dir) & 7;
+          return count === 4 ? (Math.floor(d8 / 2) & 3) : d8;
+        }
+        return Math.floor(tickStep / 3) % count;
+      }
+
+      function resolveFrameIndex(tickStep) {
+        if (!ui.anim) return 1;
+        return WALK_CYCLE[tickStep % 4];
+      }
+
+      function resolveRotorFrame(tickStep) {
+        if (!ui.anim) return 0;
+        return tickStep % 4;
+      }
+
+      function getSelectedVariant(entry) {
+        if (!entry || !entry.variants || entry.variants.length === 0) return null;
+        const vid = ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
+        return entry.variants.find((v) => v.id === vid || v.key === vid) || entry.variants[0];
+      }
+
+      function getActiveSpriteKey(entry, tickStep) {
+        if (entry.kind === 'terrain') return entry.defaultSpriteKey || entry.id;
+        const selV = getSelectedVariant(entry);
+        if (entry.animatedRotor) {
+          const baseKey = selV ? selV.key : entry.defaultSpriteKey;
+          const prefix = baseKey.startsWith('wind_lv3') ? 'wind_lv3_f' : baseKey.startsWith('wind_lv2') ? 'wind_lv2_f' : 'wind_f';
+          return prefix + resolveRotorFrame(tickStep);
+        }
+        if (entry.rotatable) {
+          const rPrefix = selV ? (selV.rotPrefix || '') : (entry.prefix || '');
+          if (!rPrefix) return selV ? selV.key : entry.defaultSpriteKey;
+          const mMode = entry.wallMountable ? (ui.mountMode[entry.key] || 'ground') : 'ground';
+          const mTok = (mMode === 'hesco' || mMode === 'conc') ? `_${mMode}` : '';
+          const candidate = `${rPrefix}${mTok}_d${resolveDirIndex(tickStep, entry)}`;
+          if (getAnySpriteMeta(candidate)) return candidate;
+          return `${rPrefix}_d${resolveDirIndex(tickStep, entry)}`;
+        }
+        return selV ? selV.key : entry.defaultSpriteKey;
+      }
+
+      function renderMountedOrGroundAnchorHtml(skey, meta, sc, idAttr, entryKeyAttr, altText) {
+        const isHesco = skey.includes('_hesco_');
+        const isConc = skey.includes('_conc_');
+        let wallUnderlayHtml = '';
+        if (isHesco || isConc) {
+          const wallKey = isConc ? 'wall_lv3_m5' : 'wall_m5';
+          const wMeta = getAnySpriteMeta(wallKey);
+          if (wMeta) {
+            wallUnderlayHtml = `<img class="wall-underlay-sprite" src="${resolveSpriteSrc(wMeta)}" alt="" style="left:${(8 * sc).toFixed(1)}px;top:${(34 * sc).toFixed(1)}px;width:${Math.round(wMeta.logW * sc)}px;height:${Math.round(wMeta.logH * sc)}px;" />`;
+          }
+        }
+        const szW = Math.round(meta.logW * sc);
+        const szH = Math.round(meta.logH * sc);
+        const loadAttr = meta.isB1Dynamic ? 'eager' : 'lazy';
+        return `
+          <div class="sprite-anchor">
+            ${(!isHesco && !isConc && meta.logW <= 260) ? isoGuideHtml(sc) : ''}
+            ${wallUnderlayHtml}
+            <img ${idAttr ? `id="${idAttr}"` : ''} class="bldg-sprite" ${entryKeyAttr ? `data-bldg-entry="${entryKeyAttr}"` : ''} loading="${loadAttr}" decoding="async" src="${resolveSpriteSrc(meta)}" alt="${altText}" style="width:${szW}px;height:${szH}px;" />
+          </div>
+        `;
+      }
+
+      function matchesSearch(entry, q) {
+        if (!q) return true;
+        if (entry.name.toLowerCase().includes(q) || entry.id.toLowerCase().includes(q) || (entry.desc || '').toLowerCase().includes(q)) {
+          return true;
+        }
+        return (entry.variants || []).some((v) => v.fullLabel.toLowerCase().includes(q) || v.label.toLowerCase().includes(q));
+      }
+
+      function getZoomLayout(zoom) {
+        return ZOOM_LAYOUT[zoom] || ZOOM_LAYOUT[1.6];
+      }
+
+      function fitBoxSpriteSize(logW, logH, desiredScale, maxBoxW, maxBoxH) {
+        const fitW = maxBoxW > 0 ? (maxBoxW * 0.92) / logW : desiredScale;
+        const fitH = maxBoxH > 0 ? (maxBoxH * 0.90) / logH : desiredScale;
+        const sc = Math.min(desiredScale, fitW, fitH);
+        return {
+          w: Math.max(1, Math.round(logW * sc)),
+          h: Math.max(1, Math.round(logH * sc)),
+          sc
+        };
+      }
+
+      function isoGuideHtml(sc) {
+        const gw = Math.round(68 * sc);
+        const gh = Math.round(34 * sc);
+        return `<svg class="tile-guide-svg" width="${gw}" height="${gh}" viewBox="0 0 68 34" aria-hidden="true"><polygon points="34,1 67,17 34,33 1,17" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.2" stroke-dasharray="4 3"></polygon></svg>`;
+      }
+
+      function unitBgPos(dir, frame) {
+        return `${((dir / 7) * 100).toFixed(4)}% ${((frame / 2) * 100).toFixed(4)}%`;
+      }
+
+      function getCardSheetButtonLabel(entry) {
+        if (entry.kind === 'infected') return '24포즈 시트 크게 보기';
+        if (entry.rotatable && entry.variants) return `단계 · 회전 시트 보기 (${entry.variants.length}종 · ${entry.dirCount || 8}방위)`;
+        if (entry.rotatable) return (entry.dirCount || 8) === 4 ? '4방위 회전 시트 보기 (4종)' : '8방위 회전 시트 보기';
+        if (entry.id === 'barricade_wall') return '단계 · 마스크 시트 크게 보기 (48종)';
+        if (entry.id === 'wind_turbine') return '단계 · 변형 시트 크게 보기 (3종 · 로터 12프레임)';
+        if (entry.id === 'tactical_gate') return '단계 · 방향 시트 크게 보기 (6종)';
+        if (entry.kind === 'terrain' && entry.id === 'floor_asphalt') return '전술 아스팔트 16-마스크 보기 (16종)';
+        if (entry.kind === 'terrain' && entry.id.startsWith('ramp_wire_')) return '철조망 경사로 4방향 보기 (4종)';
+        if (entry.kind === 'terrain' && entry.id.startsWith('ramp_')) return '경사로 4방향 보기 (4종)';
+        if (entry.variants) return `단계 · 변형 시트 크게 보기 (${entry.variants.length}종)`;
+        return '';
+      }
+
+      function createCardElement(entry, tickStep) {
+        const card = document.createElement('article');
+        card.className = 'unit-card' + (entry.requiresPower ? ' is-powered' : '') + (entry.isEnemy ? ' is-enemy' : '');
+        card.dataset.key = entry.key;
+        const lay = getZoomLayout(ui.zoom);
+
+        const powerBadgeHtml = entry.requiresPower
+          ? `<span class="stage-power-badge"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>전력</span></span>`
+          : '';
+        const kindLabel =
+          entry.badgeCorner ? entry.badgeCorner :
+          entry.kind === 'infected' ? '감염체' :
+          entry.kind === 'terrain' || entry.kind === 'ground_board' ? '지형' :
+          (entry.rotatable ? `${entry.dirCount || 8}방위 회전` : 'Blender 4x');
+
+        let stageHtml = '';
+        let resText = '';
+
+        if (entry.kind === 'infected') {
+          const u = entry.uMeta;
+          const sz = fitBoxSpriteSize(u.logW, u.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
+          const dir = resolveDirIndex(tickStep);
+          const frame = resolveFrameIndex(tickStep);
+          stageHtml = `
+            <div class="sprite-anchor">
+              ${isoGuideHtml(sz.sc)}
+              <div class="unit-sprite" data-unit-entry="${entry.key}" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + u.src}');background-position:${unitBgPos(dir, frame)};"></div>
+            </div>
+          `;
+          resText = `셀 ${u.cellW}×${u.cellH} (4x)`;
+        } else if (entry.kind === 'ground_board') {
+          stageHtml = ui.groundLoaded
+            ? `<img class="bldg-sprite" src="${ASSET_PREFIX + entry.src}" alt="${entry.name}" style="max-width:92%;max-height:88%;" />`
+            : `<button class="ground-load-btn" type="button" data-load-ground="1">전체 지면 원본 보기 (7264×3832)</button>`;
+          resText = '7264×3832 (4x)';
+        } else {
+          const skey = getActiveSpriteKey(entry, tickStep);
+          const meta = getAnySpriteMeta(skey);
+          const fitW = lay.boxMaxW || (meta.logW > 600 ? 540 : 0);
+          const fitH = lay.boxMaxH || (meta.logW > 600 ? 500 : 0);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, fitW, fitH);
+          stageHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, '', entry.key, entry.name);
+          resText = formatSpriteRes(meta, true);
+        }
+
+        const selV = getSelectedVariant(entry);
+        const mountBarHtml = entry.wallMountable
+          ? `<div class="variant-bar" aria-label="배치 형태 선택">${[
+              { id: 'ground', label: '지상' },
+              { id: 'hesco', label: '헤스코 방벽' },
+              { id: 'conc', label: '콘크리트 방벽' }
+            ]
+              .map((m) => `<button class="v-pill ${(ui.mountMode[entry.key] || 'ground') === m.id ? 'active' : ''}" type="button" data-mount-entry="${entry.key}" data-mount-mode="${m.id}">${m.label}</button>`)
+              .join('')}</div>`
+          : '';
+        const variantHtml = entry.variants
+          ? `<div class="variant-bar">${entry.variants
+              .map((v) => `<button class="v-pill ${selV && selV.id === v.id ? 'active' : ''}" type="button" data-entry="${entry.key}" data-vid="${v.id}">${v.label}</button>`)
+              .join('')}</div>${mountBarHtml}`
+          : mountBarHtml;
+
+        const stageLineHtml = selV
+          ? `<div class="card-stage-line" data-stage-line="${entry.key}">${selV.fullLabel}${selV.note ? ' · ' + selV.note : ''}</div>`
+          : '';
+
+        const chipsHtml = (entry.badges || [])
+          .map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`)
+          .join('');
+
+        const sheetBtnLabel = getCardSheetButtonLabel(entry);
+        const sheetBtnHtml = sheetBtnLabel
+          ? `<button class="open-sheet-btn" type="button" data-open-modal="${entry.key}"><span>${sheetBtnLabel}</span></button>`
+          : '';
+
+        card.innerHTML = `
+          <div class="stage-box theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+            ${stageHtml}
+            <span class="stage-corner-badge">${kindLabel}</span>
+            ${powerBadgeHtml}
+            <span class="stage-res-badge">${resText}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3 class="card-name">${entry.name}</h3>
+              <span class="card-id">${entry.id}</span>
+            </div>
+            ${variantHtml}
+            ${stageLineHtml}
+            <div class="stat-chips">${chipsHtml}</div>
+            <p class="card-desc">${entry.desc || ''}</p>
+            ${sheetBtnHtml}
+          </div>
+        `;
+        return card;
+      }
+
+      let animStep = 0;
+
+      function syncCatalogGridVars() {
+        const lay = getZoomLayout(ui.zoom);
+        const main = document.getElementById('catalog-main');
+        if (!main) return;
+        main.style.setProperty('--card-min-w', `${lay.cardMinW}px`);
+        main.style.setProperty('--stage-h', `${lay.stageH}px`);
+      }
+
+      function renderCatalog() {
+        syncCatalogGridVars();
+        const q = ui.search.trim().toLowerCase();
+        const main = document.getElementById('catalog-main');
+        main.innerHTML = '';
+
+        const filtered = ENTRIES.filter((e) => {
+          if (!q && e.section !== ui.tab) return false;
+          return matchesSearch(e, q);
+        });
+
+        document.getElementById('val-visible-count').textContent = String(filtered.length);
+
+        if (filtered.length === 0) {
+          main.innerHTML = `<div class="empty-state">검색 조건에 해당하는 유닛 또는 시설이 없습니다.</div>`;
+          return;
+        }
+
+        SECTIONS.forEach((sec) => {
+          const items = filtered.filter((e) => e.section === sec.id);
+          if (items.length === 0) return;
+
+          const secEl = document.createElement('section');
+          secEl.className = 'section-block';
+          secEl.innerHTML = `
+            <div class="section-head">
+              <h2><span>${sec.title}</span><span class="section-count">${items.length}종</span></h2>
+              <span class="section-note">${sec.note}</span>
+            </div>
+          `;
+          const grid = document.createElement('div');
+          grid.className = 'card-grid';
+          items.forEach((entry) => grid.appendChild(createCardElement(entry, animStep)));
+          secEl.appendChild(grid);
+          main.appendChild(secEl);
+        });
+      }
+
+      function applyCardZoomAndTheme() {
+        syncCatalogGridVars();
+        const lay = getZoomLayout(ui.zoom);
+
+        document.querySelectorAll('.stage-box, .modal-preview-stage, .sheet-cell-stage').forEach((box) => {
+          box.classList.remove('theme-ground', 'theme-night', 'theme-sil', 'theme-checker', 'sil-mode', 'tile-guide-hidden');
+          box.classList.add('theme-' + ui.theme);
+          if (ui.theme === 'sil') box.classList.add('sil-mode');
+          if (!ui.showGrid) box.classList.add('tile-guide-hidden');
+        });
+
+        if (ui.tab === 'sheets') {
+          renderCatalog();
+          if (ui.modalEntry) renderModalBody();
+          return;
+        }
+
+        document.querySelectorAll('[data-unit-entry]').forEach((el) => {
+          const entry = ENTRY_MAP.get(el.dataset.unitEntry);
+          if (!entry) return;
+          const sz = fitBoxSpriteSize(entry.uMeta.logW, entry.uMeta.logH, ui.zoom, lay.boxMaxW, lay.boxMaxH);
+          el.style.width = `${sz.w}px`;
+          el.style.height = `${sz.h}px`;
+          const guide = el.parentElement && el.parentElement.querySelector('.tile-guide-svg');
+          if (guide) {
+            guide.setAttribute('width', String(Math.round(68 * sz.sc)));
+            guide.setAttribute('height', String(Math.round(34 * sz.sc)));
+          }
+        });
+
+        document.querySelectorAll('[data-bldg-entry]').forEach((img) => {
+          const entry = ENTRY_MAP.get(img.dataset.bldgEntry);
+          if (!entry) return;
+          const skey = getActiveSpriteKey(entry, animStep);
+          const meta = getAnySpriteMeta(skey);
+          if (!meta) return;
+          const fitW = lay.boxMaxW || (meta.logW > 600 ? 540 : 0);
+          const fitH = lay.boxMaxH || (meta.logW > 600 ? 500 : 0);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, fitW, fitH);
+          img.style.width = `${sz.w}px`;
+          img.style.height = `${sz.h}px`;
+          const guide = img.parentElement && img.parentElement.querySelector('.tile-guide-svg');
+          if (guide) {
+            guide.setAttribute('width', String(Math.round(68 * sz.sc)));
+            guide.setAttribute('height', String(Math.round(34 * sz.sc)));
+          }
+        });
+
+        if (ui.modalEntry) renderModalBody();
+      }
+
+      function getSheetCellLayout(count, scaleMode, maxLogW, maxLogH, nativeScale = 4) {
+        if (scaleMode === 'native4x') {
+          const scNat = nativeScale || 4;
+          const natW = maxLogW * scNat;
+          const natH = maxLogH * scNat;
+          return {
+            minW: Math.max(300, natW + 32),
+            stageH: natH + 28,
+            desiredScale: scNat,
+            maxBoxW: 0,
+            maxBoxH: 0,
+            useFit: count <= 4
+          };
+        }
+        if (scaleMode === 'xlarge') {
+          if (count <= 6) {
+            return { minW: 430, stageH: 420, desiredScale: 3.2, maxBoxW: 490, maxBoxH: 420, useFit: true };
+          }
+          return { minW: 310, stageH: 320, desiredScale: 3.2, maxBoxW: 340, maxBoxH: 320, useFit: false };
+        }
+        // default 'large'
+        if (count <= 3) {
+          return { minW: 380, stageH: 340, desiredScale: 2.8, maxBoxW: 460, maxBoxH: 340, useFit: true };
+        }
+        if (count <= 6) {
+          return { minW: 270, stageH: 310, desiredScale: 2.5, maxBoxW: 290, maxBoxH: 310, useFit: true };
+        }
+        if (count <= 12) {
+          return { minW: 290, stageH: 260, desiredScale: 2.4, maxBoxW: 330, maxBoxH: 260, useFit: false };
+        }
+        return { minW: 220, stageH: 220, desiredScale: 2.5, maxBoxW: 230, maxBoxH: 220, useFit: false };
+      }
+
+      function buildCssUnitCell(uMeta, dir, frame, label, sub, cellLay, selId, isSelected) {
+        const sz = fitBoxSpriteSize(uMeta.logW, uMeta.logH, cellLay.desiredScale, cellLay.maxBoxW, cellLay.maxBoxH);
+        return `
+          <div class="sheet-cell ${isSelected ? 'active' : ''}" data-unit-pose="${dir}:${frame}" data-sel-id="${selId}">
+            <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+              <div class="sprite-anchor">
+                ${isoGuideHtml(sz.sc)}
+                <div class="unit-sprite" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + uMeta.src}');background-position:${unitBgPos(dir, frame)};"></div>
+              </div>
+            </div>
+            <div class="sheet-cell-foot">
+              <div class="sheet-cell-label">${label}</div>
+              <div class="sheet-cell-sub">${sub}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildImgCell(meta, spriteKey, selId, label, subNote, cellLay, isSelected) {
+        const sz = fitBoxSpriteSize(meta.logW, meta.logH, cellLay.desiredScale, cellLay.maxBoxW, cellLay.maxBoxH);
+        const noteText = subNote ? ` · ${subNote}` : '';
+        return `
+          <div class="sheet-cell ${isSelected ? 'active' : ''}" data-sprite-key="${spriteKey}" data-sel-id="${selId}">
+            <div class="sheet-cell-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+              ${renderMountedOrGroundAnchorHtml(spriteKey, meta, sz.sc, '', '', label)}
+            </div>
+            <div class="sheet-cell-foot">
+              <div class="sheet-cell-label">${label}</div>
+              <div class="sheet-cell-sub">${spriteKey} · ${formatSpriteRes(meta, false)}px${noteText}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function getModalWallKeys(filter) {
+        if (filter === 'rep') {
+          const tiers = ['wall_lv1_m', 'wall_m', 'wall_lv3_m'];
+          const masks = [15, 10, 5, 0];
+          const out = [];
+          tiers.forEach((p) => masks.forEach((m) => { if (BLDGS[p + m]) out.push(p + m); }));
+          return out;
+        }
+        const tierList =
+          filter === 'lv1' ? ['wall_lv1_m'] :
+          filter === 'lv2' ? ['wall_m'] :
+          filter === 'lv3' ? ['wall_lv3_m'] :
+          ['wall_lv1_m', 'wall_m', 'wall_lv3_m'];
+        const out = [];
+        tierList.forEach((p) => {
+          for (let m = 0; m < 16; m++) {
+            if (BLDGS[p + m]) out.push(p + m);
+          }
+        });
+        return out;
+      }
+
+      function renderModalBody() {
+        const entry = ui.modalEntry;
+        if (!entry) return;
+        const body = document.getElementById('modal-body');
+
+        let previewHtml = '';
+        let heroTag = '2.50x 프리뷰';
+        if (entry.kind === 'infected') {
+          const u = entry.uMeta;
+          const sz = fitBoxSpriteSize(u.logW, u.logH, 2.5, 280, 210);
+          let dir = resolveDirIndex(animStep);
+          let frame = resolveFrameIndex(animStep);
+          if (ui.modalSelected && ui.modalSelected.includes(':')) {
+            const parts = ui.modalSelected.split(':');
+            dir = Number(parts[0]) & 7;
+            frame = Number(parts[1]) % 3;
+            heroTag = `F${frame} · ${DIR_NAMES[dir]}`;
+          }
+          previewHtml = `
+            <div class="sprite-anchor">
+              ${isoGuideHtml(sz.sc)}
+              <div id="modal-hero-unit" class="unit-sprite" style="width:${sz.w}px;height:${sz.h}px;background-image:url('${ASSET_PREFIX + u.src}');background-position:${unitBgPos(dir, frame)};"></div>
+            </div>
+          `;
+        } else if (entry.kind === 'ground_board') {
+          previewHtml = `<img class="bldg-sprite" src="${ASSET_PREFIX + entry.src}" alt="${entry.name}" style="max-width:96%;max-height:96%;" />`;
+          heroTag = '7264×3832';
+        } else {
+          const matchedVar = (entry.variants || []).find((v) => v.id === ui.modalSelected) || (ui.modalSelected ? null : getSelectedVariant(entry));
+          let skey = matchedVar ? matchedVar.key : ((ui.modalSelected && getAnySpriteMeta(ui.modalSelected)) ? ui.modalSelected : getActiveSpriteKey(entry, animStep));
+          if (entry.rotatable && matchedVar && matchedVar.rotPrefix) {
+            const mTok = (entry.wallMountable && (ui.turretFilter === 'hesco' || ui.turretFilter === 'conc')) ? `_${ui.turretFilter}` : '';
+            const cand = `${matchedVar.rotPrefix}${mTok}_d${resolveDirIndex(animStep, entry)}`;
+            skey = getAnySpriteMeta(cand) ? cand : `${matchedVar.rotPrefix}_d${resolveDirIndex(animStep, entry)}`;
+          }
+          const meta = getAnySpriteMeta(skey);
+          const sz = fitBoxSpriteSize(meta.logW, meta.logH, 2.5, 280, 210);
+          if (skey.includes('_hesco_') || skey.includes('_conc_')) {
+            heroTag = `${getStageLabel(skey)} (${formatSpriteRes(meta, false)})`;
+          } else if (matchedVar) {
+            heroTag = `${matchedVar.fullLabel} (${formatSpriteRes(meta, false)})`;
+          } else if (getAnySpriteMeta(skey)) {
+            heroTag = `${getStageLabel(skey)} (${formatSpriteRes(meta, false)})`;
+          }
+          previewHtml = renderMountedOrGroundAnchorHtml(skey, meta, sz.sc, 'modal-hero-img', '', entry.name);
+        }
+
+        const chips = (entry.badges || []).map((b) => `<span class="stat-chip ${b.cls || ''}">${b.text}</span>`).join('');
+        let extraHtml = '';
+        if (entry.kind === 'infected') {
+          const u = entry.uMeta;
+          extraHtml = `
+            <span class="stat-chip">공격력 ${entry.zDef.damage}</span>
+            <span class="stat-chip">공격속도 ${entry.zDef.attackRate}/s</span>
+            <span class="stat-chip">아틀라스 ${u.cols * u.cellW}×${u.rows * u.cellH}</span>
+          `;
+        }
+
+        const scaleBtnsHtml = `
+          <div class="btn-seg" role="group" aria-label="시트 크기 조절">
+            <button class="ctrl-btn ${ui.sheetScale === 'large' ? 'active' : ''}" type="button" data-sheet-scale="large">크게 보기</button>
+            <button class="ctrl-btn ${ui.sheetScale === 'xlarge' ? 'active' : ''}" type="button" data-sheet-scale="xlarge">특대 비교 (3.2x)</button>
+            <button class="ctrl-btn ${ui.sheetScale === 'native4x' ? 'active' : ''}" type="button" data-sheet-scale="native4x">4x 원본 (1:1 픽셀)</button>
+          </div>
+        `;
+
+        let sheetHtml = '';
+        if (entry.kind === 'infected') {
+          const u = entry.uMeta;
+          const cellLay = getSheetCellLayout(24, ui.sheetScale, u.logW, u.logH);
+          const cells = [];
+          for (let f = 0; f < 3; f++) {
+            for (let d = 0; d < 8; d++) {
+              const selId = `${d}:${f}`;
+              cells.push(buildCssUnitCell(
+                u, d, f,
+                `F${f} · ${DIR_NAMES[d]}`,
+                `${u.cellW}×${u.cellH}px (4x)`,
+                cellLay,
+                selId,
+                ui.modalSelected === selId
+              ));
+            }
+          }
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">8방위 × 3프레임 전체 포즈 시트 (24포즈 · 셀 ${u.cellW}×${u.cellH}px)</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.rotatable && entry.variants) {
+          const filter = ui.turretFilter;
+          const isStages = filter !== 'dirs';
+          const mountTok = (filter === 'hesco' || filter === 'conc') ? `_${filter}` : '';
+          const dirCount = entry.dirCount || 8;
+          const curVid = (entry.variants.some((v) => v.id === ui.modalSelected) ? ui.modalSelected : null)
+            || ui.variants[entry.key] || entry.defaultVariantId;
+          const activeVar = entry.variants.find((v) => v.id === curVid) || entry.variants[0];
+          const rotPrefix = (activeVar && activeVar.rotPrefix) || entry.prefix;
+          const dirIdx = resolveDirIndex(animStep, entry);
+          let items = [];
+          if (isStages) {
+            items = entry.variants.map((it) => {
+              const rp = it.rotPrefix || '';
+              const skey = rp ? `${rp}${mountTok}_d${dirIdx}` : it.key;
+              const mLbl = (rp && filter === 'hesco') ? ' · 헤스코 장착' : (rp && filter === 'conc') ? ' · 콘크리트 장착' : '';
+              return { meta: getAnySpriteMeta(skey) || getAnySpriteMeta(it.key), skey, selId: (rp && mountTok) ? skey : it.id, label: `${it.fullLabel}${mLbl}`, note: it.note };
+            }).filter((o) => o.meta);
+          } else if (dirCount === 4) {
+            for (const v of entry.variants) {
+              const vp = v.rotPrefix || '';
+              if (!vp) {
+                const mSingle = getAnySpriteMeta(v.key);
+                if (mSingle) items.push({ meta: mSingle, skey: v.key, selId: v.id, label: v.fullLabel, note: v.note || '' });
+              } else {
+                for (let d = 0; d < 4; d++) {
+                  const k = `${vp}_d${d}`;
+                  const mRot = getAnySpriteMeta(k);
+                  if (mRot) items.push({ meta: mRot, skey: k, selId: k, label: `${v.fullLabel} · d${d} (${CARDINAL_DIR_NAMES[d]})`, note: '' });
+                }
+              }
+            }
+          } else {
+            for (let d = 0; d < 8; d++) {
+              const k = `${rotPrefix}_d${d}`;
+              const mRot = getAnySpriteMeta(k);
+              if (mRot) items.push({ meta: mRot, skey: k, selId: k, label: `d${d} (${DIR_NAMES[d]})`, note: '' });
+            }
+          }
+          const maxLogW = Math.max(...items.map((o) => o.meta.logW));
+          const maxLogH = Math.max(...items.map((o) => o.meta.logH));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = isStages
+            ? (mountTok ? (ui.modalSelected || (items[0] && items[0].skey)) : curVid)
+            : ((ui.modalSelected && getAnySpriteMeta(ui.modalSelected)) ? ui.modalSelected : (rotPrefix ? `${rotPrefix}_d${dirIdx}` : curVid));
+          const cells = items.map((o) => buildImgCell(o.meta, o.skey, o.selId, o.label, o.note, cellLay, activeSel === o.selId));
+          const expected4DirCount = entry.variants.reduce((acc, v) => acc + (v.rotPrefix ? 4 : 1), 0);
+          const dirsBtnLabel = dirCount === 4 ? `4방위 전체 (${expected4DirCount}종)` : '8방위 회전 (8종)';
+          const sheetHeaderTitle =
+            filter === 'hesco' ? `${entry.name} 헤스코 방벽 장착 (${entry.variants.length}종 · d${dirIdx})` :
+            filter === 'conc' ? `${entry.name} 콘크리트 방벽 장착 (${entry.variants.length}종 · d${dirIdx})` :
+            isStages ? `${entry.name} 단계 비교 (${entry.variants.length}종 · d${dirIdx})` :
+            (dirCount === 4 ? `${entry.name} 4방위 전체 시트 (${items.length}종)` : `${entry.name} 8방위 전체 회전 시트 (d0 ~ d7)`);
+          const mountFilterBtnsHtml = entry.wallMountable
+            ? `<button class="ctrl-btn ${filter === 'hesco' ? 'active' : ''}" type="button" data-turret-filter="hesco">헤스코 장착 (3종)</button>
+               <button class="ctrl-btn ${filter === 'conc' ? 'active' : ''}" type="button" data-turret-filter="conc">콘크리트 장착 (3종)</button>`
+            : '';
+          const turretFilterBtnsHtml = `
+            <div class="btn-seg" role="group" aria-label="회전 유닛 시트 보기">
+              <button class="ctrl-btn ${filter === 'stages' || !filter ? 'active' : ''}" type="button" data-turret-filter="stages">단계 비교 (${entry.variants.length}종)</button>
+              ${mountFilterBtnsHtml}
+              <button class="ctrl-btn ${filter === 'dirs' ? 'active' : ''}" type="button" data-turret-filter="dirs">${dirsBtnLabel}</button>
+            </div>
+          `;
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">${sheetHeaderTitle}</h4>
+              <div class="sheet-ctrl-group">${turretFilterBtnsHtml}${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.rotatable) {
+          const dCount = entry.dirCount || 8;
+          const dirLabels = dCount === 4 ? CARDINAL_DIR_NAMES : DIR_NAMES;
+          const keys = [];
+          for (let d = 0; d < dCount; d++) {
+            const k = `${entry.prefix}_d${d}`;
+            if (getAnySpriteMeta(k)) keys.push({ key: k, label: `d${d} (${dirLabels[d]})` });
+          }
+          const maxLogW = Math.max(...keys.map((o) => getAnySpriteMeta(o.key).logW));
+          const maxLogH = Math.max(...keys.map((o) => getAnySpriteMeta(o.key).logH));
+          const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || `${entry.prefix}_d${resolveDirIndex(animStep, entry)}`;
+          const cells = keys.map((o) => buildImgCell(getAnySpriteMeta(o.key), o.key, o.key, o.label, '', cellLay, activeSel === o.key));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">${dCount}방위 전체 회전 시트 (d0 ~ d${dCount - 1})</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.id === 'barricade_wall') {
+          const keys = getModalWallKeys(ui.wallFilter);
+          const maxLogW = Math.max(...keys.map((k) => BLDGS[k].logW));
+          const maxLogH = Math.max(...keys.map((k) => BLDGS[k].logH));
+          const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultSpriteKey;
+          const cells = keys.map((k) => buildImgCell(BLDGS[k], k, k, getStageLabel(k), '', cellLay, activeSel === k));
+          const filterBtnsHtml = `
+            <div class="btn-seg" role="group" aria-label="방벽 마스크 필터">
+              <button class="ctrl-btn ${ui.wallFilter === 'rep' ? 'active' : ''}" type="button" data-wall-filter="rep">대표 단계 비교 (12종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv1' ? 'active' : ''}" type="button" data-wall-filter="lv1">Lv.1 철조망 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv2' ? 'active' : ''}" type="button" data-wall-filter="lv2">Lv.2 헤스코 방벽 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'lv3' ? 'active' : ''}" type="button" data-wall-filter="lv3">Lv.3 강철 콘크리트 방벽 (16종)</button>
+              <button class="ctrl-btn ${ui.wallFilter === 'all' ? 'active' : ''}" type="button" data-wall-filter="all">전체 마스크 (48종)</button>
+            </div>
+          `;
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">진화 단계별 연결 마스크 (${keys.length}종)</h4>
+              <div class="sheet-ctrl-group">${filterBtnsHtml}${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.id === 'wind_turbine') {
+          const isStages = ui.windFilter !== 'frames';
+          const items = (isStages
+            ? entry.variants
+            : ['wind_f0', 'wind_f1', 'wind_f2', 'wind_f3', 'wind_lv2_f0', 'wind_lv2_f1', 'wind_lv2_f2', 'wind_lv2_f3', 'wind_lv3_f0', 'wind_lv3_f1', 'wind_lv3_f2', 'wind_lv3_f3']
+                .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }))
+          ).filter((it) => BLDGS[it.key]);
+          const maxLogW = Math.max(...items.map((it) => BLDGS[it.key].logW));
+          const maxLogH = Math.max(...items.map((it) => BLDGS[it.key].logH));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
+          const cells = items.map((it) => buildImgCell(BLDGS[it.key], it.key, it.id, it.fullLabel, it.note, cellLay, activeSel === it.id));
+          const windFilterBtnsHtml = `
+            <div class="btn-seg" role="group" aria-label="풍력발전기 시트 보기">
+              <button class="ctrl-btn ${isStages ? 'active' : ''}" type="button" data-wind-filter="stages">단계 비교 (3종)</button>
+              <button class="ctrl-btn ${!isStages ? 'active' : ''}" type="button" data-wind-filter="frames">로터 프레임 (12종)</button>
+            </div>
+          `;
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">${isStages ? '풍력발전기 단계 시트 (3종)' : '풍력발전기 로터 회전 시트 (12종)'}</h4>
+              <div class="sheet-ctrl-group">${windFilterBtnsHtml}${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.kind === 'terrain' && entry.id === 'floor_asphalt') {
+          const keys = [];
+          for (let m = 0; m < 16; m++) {
+            const k = `floor_asphalt_m${m}`;
+            if (TERRAIN[k]) keys.push(k);
+          }
+          const maxLogW = Math.max(...keys.map((k) => TERRAIN[k].logW));
+          const maxLogH = Math.max(...keys.map((k) => TERRAIN[k].logH));
+          const cellLay = getSheetCellLayout(keys.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || entry.defaultSpriteKey;
+          const cells = keys.map((k) => buildImgCell(TERRAIN[k], k, k, getStageLabel(k), '', cellLay, activeSel === k));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">전술 아스팔트 16-마스크 연결 시트 (m0 ~ m15)</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.kind === 'terrain' && (entry.id.startsWith('ramp_wire_') || entry.id.startsWith('ramp_gate_') || entry.id.startsWith('ramp_'))) {
+          const isWire = entry.id.startsWith('ramp_wire_');
+          const isGate = entry.id.startsWith('ramp_gate_');
+          const keys = isWire
+            ? ['ramp_wire_e', 'ramp_wire_w', 'ramp_wire_s', 'ramp_wire_n']
+            : isGate
+            ? ['ramp_gate_e', 'ramp_gate_w', 'ramp_gate_s', 'ramp_gate_n']
+            : ['ramp_e', 'ramp_w', 'ramp_s', 'ramp_n'];
+          const items = keys.filter((k) => TERRAIN[k]).map((k) => ({ id: k, key: k, fullLabel: getStageLabel(k) }));
+          const maxLogW = Math.max(...items.map((it) => TERRAIN[it.key].logW));
+          const maxLogH = Math.max(...items.map((it) => TERRAIN[it.key].logH));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH);
+          const activeSel = ui.modalSelected || entry.id;
+          const cells = items.map((it) => buildImgCell(TERRAIN[it.key], it.key, it.id, it.fullLabel, '', cellLay, activeSel === it.id));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">${isWire ? '철조망 경사로 4방향 전체 시트 (4종)' : isGate ? '게이트 경사로 4방향 전체 시트 (4종)' : '경사로 4방향 전체 시트 (4종)'}</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        } else if (entry.variants) {
+          const items = (entry.id === 'tactical_gate'
+            ? ['gate_lv1_ew', 'gate_ew', 'gate_lv3_ew', 'gate_lv1_ns', 'gate_ns', 'gate_lv3_ns']
+                .map((k) => ({ id: k, fullLabel: getStageLabel(k), key: k, note: '' }))
+            : entry.variants
+          ).filter((it) => getAnySpriteMeta(it.key));
+          const maxLogW = Math.max(...items.map((it) => getAnySpriteMeta(it.key).logW));
+          const maxLogH = Math.max(...items.map((it) => getAnySpriteMeta(it.key).logH));
+          const natSc = Math.max(...items.map((it) => getAnySpriteMeta(it.key).scale || 4));
+          const cellLay = getSheetCellLayout(items.length, ui.sheetScale, maxLogW, maxLogH, natSc);
+          const activeSel = ui.modalSelected || ui.variants[entry.key] || entry.defaultVariantId || entry.defaultSpriteKey;
+          const cells = items.map((it) => buildImgCell(getAnySpriteMeta(it.key), it.key, it.id, it.fullLabel, it.note, cellLay, activeSel === it.id));
+          sheetHtml = `
+            <div class="sheet-toolbar">
+              <h4 class="sheet-title">단계 · 변형 전체 시트 (${cells.length}종)</h4>
+              <div class="sheet-ctrl-group">${scaleBtnsHtml}</div>
+            </div>
+            <div class="sheet-grid ${cellLay.useFit ? 'sheet-grid-fit' : ''}" style="--sheet-min-w:${cellLay.minW}px;--sheet-stage-h:${cellLay.stageH}px;">${cells.join('')}</div>
+          `;
+        }
+
+        body.innerHTML = `
+          <div class="modal-hero">
+            <div class="modal-preview-stage theme-${ui.theme} ${ui.theme === 'sil' ? 'sil-mode' : ''} ${ui.showGrid ? '' : 'tile-guide-hidden'}">
+              ${previewHtml}
+              <span class="stage-res-badge">${heroTag}</span>
+            </div>
+            <div class="modal-meta">
+              <div class="stat-chips">${chips}</div>
+              <p class="modal-desc">${entry.desc || ''}</p>
+              <div class="stat-chips">${extraHtml}</div>
+            </div>
+          </div>
+          <div id="modal-sheet-wrap">${sheetHtml}</div>
+        `;
+      }
+
+      function openDetailModal(entry, initialSelection) {
+        ui.modalEntry = entry;
+        ui.modalSelected = initialSelection || null;
+        document.getElementById('modal-title').textContent = entry.name;
+        document.getElementById('modal-id').textContent = entry.id;
+        renderModalBody();
+        document.getElementById('detail-modal').classList.add('open');
+      }
+
+      function closeDetailModal() {
+        ui.modalEntry = null;
+        ui.modalSelected = null;
+        document.getElementById('detail-modal').classList.remove('open');
+        const mb = document.getElementById('modal-body');
+        if (mb) mb.innerHTML = '';
+        const ms = document.getElementById('modal-sheet-wrap');
+        if (ms) ms.innerHTML = '';
+      }
+
+      function updateAnimatedSprites() {
+        if (document.hidden) return;
+        const dir = resolveDirIndex(animStep);
+        const frame = resolveFrameIndex(animStep);
+        const pos = unitBgPos(dir, frame);
+
+        document.querySelectorAll('[data-unit-entry]').forEach((el) => {
+          if (el.style.backgroundPosition !== pos) el.style.backgroundPosition = pos;
+        });
+
+        document.querySelectorAll('[data-bldg-entry]').forEach((img) => {
+          const entry = ENTRY_MAP.get(img.dataset.bldgEntry);
+          if (!entry || (!entry.rotatable && !entry.animatedRotor)) return;
+          const skey = getActiveSpriteKey(entry, animStep);
+          const meta = getAnySpriteMeta(skey);
+          if (!meta) return;
+          const target = resolveSpriteSrc(meta);
+          if (img.getAttribute('src') !== target) img.setAttribute('src', target);
+        });
+
+        if (ui.modalEntry && !ui.modalSelected) {
+          const heroUnit = document.getElementById('modal-hero-unit');
+          if (heroUnit) heroUnit.style.backgroundPosition = pos;
+          const heroImg = document.getElementById('modal-hero-img');
+          if (heroImg && (ui.modalEntry.rotatable || ui.modalEntry.animatedRotor)) {
+            const meta = getAnySpriteMeta(getActiveSpriteKey(ui.modalEntry, animStep));
+            const target = resolveSpriteSrc(meta);
+            if (target && heroImg.getAttribute('src') !== target) {
+              heroImg.setAttribute('src', target);
+            }
+          }
+        }
+      }
+
+      // Lightweight 220ms tick (~4.5Hz): zero CPU load when paused & fixed dir
+      setInterval(() => {
+        if (!ui.anim && ui.dir !== 'auto') return;
+        animStep += 1;
+        updateAnimatedSprites();
+      }, 220);
+
+      // Events
+      document.getElementById('tab-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        ui.tab = btn.dataset.tab;
+        renderTabs();
+        renderCatalog();
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        ui.search = e.target.value || '';
+        renderCatalog();
+      });
+
+      document.getElementById('zoom-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-zoom]');
+        if (!btn) return;
+        ui.zoom = Number(btn.dataset.zoom) || 1.6;
+        document.querySelectorAll('#zoom-group .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        applyCardZoomAndTheme();
+      });
+
+      document.getElementById('dir-select').addEventListener('change', (e) => {
+        ui.dir = e.target.value;
+        updateAnimatedSprites();
+      });
+
+      document.getElementById('btn-anim').addEventListener('click', (e) => {
+        ui.anim = !ui.anim;
+        const btn = e.currentTarget;
+        btn.classList.toggle('active', ui.anim);
+        btn.setAttribute('aria-pressed', ui.anim ? 'true' : 'false');
+        document.getElementById('lbl-anim').textContent = ui.anim ? '재생 중' : '일시정지';
+        updateAnimatedSprites();
+      });
+
+      document.getElementById('btn-grid').addEventListener('click', (e) => {
+        ui.showGrid = !ui.showGrid;
+        const btn = e.currentTarget;
+        btn.classList.toggle('active', ui.showGrid);
+        btn.setAttribute('aria-pressed', ui.showGrid ? 'true' : 'false');
+        applyCardZoomAndTheme();
+      });
+
+      document.getElementById('theme-group').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme]');
+        if (!btn) return;
+        ui.theme = btn.dataset.theme;
+        document.querySelectorAll('#theme-group .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        applyCardZoomAndTheme();
+      });
+
+      document.getElementById('catalog-main').addEventListener('click', (e) => {
+        const loadBtn = e.target.closest('[data-load-ground]');
+        if (loadBtn) {
+          e.stopPropagation();
+          ui.groundLoaded = true;
+          renderCatalog();
+          return;
+        }
+        const openBtn = e.target.closest('[data-open-modal]');
+        if (openBtn) {
+          e.stopPropagation();
+          const entry = ENTRY_MAP.get(openBtn.dataset.openModal);
+          if (entry) openDetailModal(entry);
+          return;
+        }
+        const mBtn = e.target.closest('[data-mount-entry]');
+        if (mBtn) {
+          e.stopPropagation();
+          const mKey = mBtn.dataset.mountEntry;
+          ui.mountMode[mKey] = mBtn.dataset.mountMode || 'ground';
+          renderCatalog();
+          return;
+        }
+        const vBtn = e.target.closest('.v-pill');
+        if (vBtn) {
+          e.stopPropagation();
+          const entryKey = vBtn.dataset.entry;
+          const vid = vBtn.dataset.vid;
+          ui.variants[entryKey] = vid;
+          const bar = vBtn.closest('.variant-bar');
+          if (bar) bar.querySelectorAll('.v-pill').forEach((b) => b.classList.toggle('active', b === vBtn));
+          const card = vBtn.closest('.unit-card');
+          const entry = ENTRY_MAP.get(entryKey);
+          if (card && entry) {
+            const selV = getSelectedVariant(entry);
+            const stageLine = card.querySelector(`[data-stage-line="${entryKey}"]`);
+            if (stageLine && selV) {
+              stageLine.textContent = selV.fullLabel + (selV.note ? ` · ${selV.note}` : '');
+            }
+            const lay = getZoomLayout(ui.zoom);
+            const img = card.querySelector('[data-bldg-entry]');
+            const meta = getAnySpriteMeta(getActiveSpriteKey(entry, animStep));
+            if (img && meta) {
+              const fitW = lay.boxMaxW || (meta.logW > 600 ? 540 : 0);
+              const fitH = lay.boxMaxH || (meta.logW > 600 ? 500 : 0);
+              const sz = fitBoxSpriteSize(meta.logW, meta.logH, ui.zoom, fitW, fitH);
+              img.setAttribute('src', resolveSpriteSrc(meta));
+              img.style.width = `${sz.w}px`;
+              img.style.height = `${sz.h}px`;
+              const guide = img.parentElement && img.parentElement.querySelector('.tile-guide-svg');
+              if (guide) {
+                guide.setAttribute('width', String(Math.round(68 * sz.sc)));
+                guide.setAttribute('height', String(Math.round(34 * sz.sc)));
+              }
+              const resBadge = card.querySelector('.stage-res-badge');
+              if (resBadge) resBadge.textContent = formatSpriteRes(meta, true);
+            }
+          }
+          return;
+        }
+        const card = e.target.closest('.unit-card');
+        if (card && ENTRY_MAP.has(card.dataset.key)) {
+          openDetailModal(ENTRY_MAP.get(card.dataset.key));
+        }
+      });
+
+      document.getElementById('modal-body').addEventListener('click', (e) => {
+        const scaleBtn = e.target.closest('[data-sheet-scale]');
+        if (scaleBtn) {
+          ui.sheetScale = scaleBtn.dataset.sheetScale;
+          renderModalBody();
+          return;
+        }
+        const wfBtn = e.target.closest('[data-wall-filter]');
+        if (wfBtn) {
+          ui.wallFilter = wfBtn.dataset.wallFilter;
+          renderModalBody();
+          return;
+        }
+        const wndBtn = e.target.closest('[data-wind-filter]');
+        if (wndBtn) {
+          ui.windFilter = wndBtn.dataset.windFilter;
+          renderModalBody();
+          return;
+        }
+        const trtBtn = e.target.closest('[data-turret-filter]');
+        if (trtBtn) {
+          ui.turretFilter = trtBtn.dataset.turretFilter;
+          ui.modalSelected = null;
+          renderModalBody();
+          return;
+        }
+        const cell = e.target.closest('.sheet-cell');
+        if (cell && ui.modalEntry) {
+          ui.modalSelected = cell.dataset.selId || null;
+          if (ui.modalSelected && ui.modalEntry.variants) {
+            const hasVariant = ui.modalEntry.variants.some((v) => v.id === ui.modalSelected);
+            if (hasVariant) {
+              ui.variants[ui.modalEntry.key] = ui.modalSelected;
+              renderCatalog();
+            }
+          }
+          renderModalBody();
+        }
+      });
+
+      document.getElementById('btn-close-modal').addEventListener('click', closeDetailModal);
+      document.getElementById('detail-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'detail-modal') closeDetailModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDetailModal();
+      });
+
+      renderTabs();
+      renderCatalog();
+    })();
+  </script>
+</body>
+</html>

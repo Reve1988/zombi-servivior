@@ -3,12 +3,6 @@ window.ZS = window.ZS || {};
 (function () {
   const R = ZS._Renderer;
   const TAU = Math.PI * 2;
-  const ZOMBIE_STAMP_SCALE = 2.5;
-  const ZOMBIE_STAMP_MAX = 640;
-  const zombieStampCache = new Map();
-  R.zombieStampCache = zombieStampCache;
-  if (typeof R.zombieStampBakes !== 'number') R.zombieStampBakes = 0;
-  if (typeof R.zombieStampHits !== 'number') R.zombieStampHits = 0;
 
   function getZombieStrideFreq(type, zDef) {
     return type === 'runner'
@@ -22,15 +16,6 @@ window.ZS = window.ZS || {};
       : zDef && zDef.isBoss
       ? 4.8
       : 7.8;
-  }
-
-  function canUseZombieStamp(z, zDef, opts, zScale) {
-    if (!z) return false;
-    if (opts && opts.isGhost) return false;
-    if ((z.hitFlash || 0) > 0.001) return false;
-    if (z.leapState) return false;
-    if (zDef && zDef.isBoss && z.chargeState) return false;
-    return true;
   }
 
   function getQuantizedZombieParams(z, zDef, timeSec) {
@@ -136,7 +121,12 @@ window.ZS = window.ZS || {};
   }
 
   function getQuantizedZombiePoseMetrics(z, zDef, timeSec, zScale) {
-    const quant = canUseZombieStamp(z, zDef, null, zScale) ? getQuantizedZombieParams(z, zDef, timeSec) : null;
+    const canQuant =
+      z &&
+      !((z.hitFlash || 0) > 0.001) &&
+      !z.leapState &&
+      !(zDef && zDef.isBoss && z.chargeState);
+    const quant = canQuant ? getQuantizedZombieParams(z, zDef, timeSec) : null;
     const pose = getZombiePoseMetrics(z, zDef, timeSec, quant);
     if (quant) pose._quant = quant;
     return pose;
@@ -148,7 +138,6 @@ window.ZS = window.ZS || {};
   const _occTop = { x: 0, y: 0 };
   const _occBot = { x: 0, y: 0 };
   const _zBasePos = { x: 0, y: 0 };
-  const _zCoreShadowPos = { x: 0, y: 0 };
 
   function getZombieEyePositions(z, zDef, timeSec, zScale, prePose) {
     const Iso = ZS.Iso;
@@ -251,379 +240,16 @@ window.ZS = window.ZS || {};
     }
   }
 
-  function drawZombieCore(ctx, z, zDef, m, timeSec, zScale, isNightLit, isGhost, isSil, P) {
-    const Iso = ZS.Iso;
-    const { sc, type, stride, legZ, bodyBaseZ, fx, fy, px, py } = m;
-
-    // Crisp ground contact shadow (faint when airborne mid-leap)
-    if (!isGhost) {
-      const shadowPos = Iso.projectTo(z.x, z.y, 1, _zCoreShadowPos);
-      const shadowScale = z.leapState && z.leapState.phase === 'air' ? 0.55 : 1.0;
-      const shadowRx = (type === 'brute' ? 11.4 : type === 'runner' ? 10.2 : 9.6) * sc * shadowScale * zScale;
-      const shadowRy = (type === 'brute' ? 5.8 : 5.0) * sc * shadowScale * zScale;
-      ctx.fillStyle = z.leapState && z.leapState.phase === 'air' ? 'rgba(8, 10, 16, 0.25)' : 'rgba(8, 10, 16, 0.52)';
-      ctx.beginPath();
-      ctx.ellipse(shadowPos.x, shadowPos.y, shadowRx, shadowRy, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    Iso.setEntityFlash(z.hitFlash || 0);
-
-    const parts = [];
-    const darkStroke = 'rgba(27, 36, 48, 0.42)';
-    const legStep = stride * 0.055 * sc;
-
-    if (type === 'runner') {
-      const legW = 0.12 * sc;
-      R.pushOrientedPart(parts, z.x - fx * (0.10 * sc - legStep) - px * 0.09 * sc, z.y - fy * (0.10 * sc - legStep) - py * 0.09 * sc, legZ, legW, legW, 4.8 * sc, {
-        base: '#4a1220'
-      });
-      R.pushOrientedPart(parts, z.x - fx * (0.10 * sc + legStep) + px * 0.09 * sc, z.y - fy * (0.10 * sc + legStep) + py * 0.09 * sc, legZ, legW, legW, 4.8 * sc, {
-        base: '#4a1220'
-      });
-      R.pushOrientedPart(parts, z.x - fx * 0.09 * sc, z.y - fy * 0.09 * sc, bodyBaseZ + 4.4 * sc, 0.28 * sc, 0.28 * sc, 6.8 * sc, {
-        base: zDef.coatColor,
-        stroke: darkStroke
-      });
-      R.pushOrientedPart(parts, z.x + fx * 0.10 * sc, z.y + fy * 0.10 * sc, bodyBaseZ + 6.4 * sc, 0.30 * sc, 0.30 * sc, 6.8 * sc, {
-        base: zDef.coatColor,
-        stroke: darkStroke
-      });
-      if (zDef.accentColor) {
-        R.pushOrientedPart(parts, z.x + fx * 0.09 * sc, z.y + fy * 0.09 * sc, bodyBaseZ + 8.4 * sc, 0.32 * sc, 0.32 * sc, 3.0 * sc, {
-          base: zDef.accentColor
-        });
-      }
-      const armW = 0.11 * sc;
-      R.pushOrientedPart(parts, z.x - fx * 0.16 * sc - px * 0.18 * sc, z.y - fy * 0.16 * sc - py * 0.18 * sc, bodyBaseZ + 5.8 * sc, armW, armW, 4.8 * sc, {
-        base: zDef.skinColor
-      });
-      R.pushOrientedPart(parts, z.x - fx * 0.16 * sc + px * 0.18 * sc, z.y - fy * 0.16 * sc + py * 0.18 * sc, bodyBaseZ + 5.8 * sc, armW, armW, 4.8 * sc, {
-        base: zDef.skinColor
-      });
-      R.pushOrientedPart(parts, z.x + fx * m.headFwd, z.y + fy * m.headFwd, m.headZ, m.headW, m.headW, m.headH, {
-        base: zDef.skinColor,
-        stroke: darkStroke
-      });
-    } else if (type === 'brute') {
-      const legW = 0.13 * sc;
-      R.pushOrientedPart(parts, z.x + fx * legStep - px * 0.10 * sc, z.y + fy * legStep - py * 0.10 * sc, legZ, legW, legW, 4.5 * sc, {
-        base: '#240b19'
-      });
-      R.pushOrientedPart(parts, z.x - fx * legStep + px * 0.10 * sc, z.y - fy * legStep + py * 0.10 * sc, legZ, legW, legW, 4.5 * sc, {
-        base: '#240b19'
-      });
-      R.pushOrientedPart(parts, z.x, z.y, bodyBaseZ + 3.6 * sc, 0.34 * sc, 0.34 * sc, 8.4 * sc, {
-        base: zDef.coatColor,
-        stroke: darkStroke
-      });
-      const armorCol = zDef.armorColor || '#C97A9E';
-      R.pushOrientedPart(parts, z.x + fx * 0.15 * sc, z.y + fy * 0.15 * sc, bodyBaseZ + 4.2 * sc, 0.24 * sc, 0.24 * sc, 7.4 * sc, {
-        base: armorCol,
-        stroke: darkStroke
-      });
-      for (const side of [-1, 1]) {
-        R.pushOrientedPart(parts, z.x + px * side * 0.22 * sc, z.y + py * side * 0.22 * sc, bodyBaseZ + 7.2 * sc, 0.18 * sc, 0.18 * sc, 5.4 * sc, {
-          base: armorCol,
-          stroke: darkStroke
-        });
-        R.pushOrientedPart(parts, z.x + fx * 0.07 * sc + px * side * 0.23 * sc, z.y + fy * 0.07 * sc + py * side * 0.23 * sc, bodyBaseZ + 2.8 * sc, 0.14 * sc, 0.14 * sc, 4.8 * sc, {
-          base: zDef.skinColor,
-          stroke: darkStroke
-        });
-      }
-      R.pushOrientedPart(parts, z.x + fx * m.headFwd, z.y + fy * m.headFwd, m.headZ, m.headW, m.headW, m.headH, {
-        base: zDef.skinColor,
-        stroke: darkStroke
-      });
-      R.pushOrientedPart(parts, z.x + fx * (m.headFwd + 0.01 * sc), z.y + fy * (m.headFwd + 0.01 * sc), m.headZ + m.headH * 0.68, m.headW * 1.06, m.headW * 1.06, 2.2 * sc, {
-        base: armorCol,
-        stroke: darkStroke
-      });
-    } else if (type === 'spitter') {
-      // SPITTER: Leaning torso + dorsal globular acid sac (#6E8A1E day + 3 #C8F542 spots / #C8F542 emissive night) + low forward head
-      const legW = 0.11 * sc;
-      R.pushOrientedPart(parts, z.x + fx * legStep - px * 0.08 * sc, z.y + fy * legStep - py * 0.08 * sc, legZ, legW, legW, 3.8 * sc, {
-        base: zDef.legColor || '#3A1636'
-      });
-      R.pushOrientedPart(parts, z.x - fx * legStep + px * 0.08 * sc, z.y - fy * legStep + py * 0.08 * sc, legZ, legW, legW, 3.8 * sc, {
-        base: zDef.legColor || '#3A1636'
-      });
-      R.pushOrientedPart(parts, z.x + fx * 0.06 * sc, z.y + fy * 0.06 * sc, bodyBaseZ + 3.6 * sc, 0.28 * sc, 0.28 * sc, 7.0 * sc, {
-        base: zDef.coatColor || '#4F2147',
-        stroke: darkStroke
-      });
-      const sacCol = isNightLit ? (zDef.accentColor || '#C8F542') : (zDef.accentDimColor || '#6E8A1E');
-      R.pushOrientedBlob(parts, z.x - fx * 0.15 * sc, z.y - fy * 0.15 * sc, bodyBaseZ + 2.6 * sc, 0.16 * sc, 8.5 * sc, sacCol, {
-        emissive: isNightLit,
-        acidSpots: !isNightLit,
-        spotColor: zDef.accentColor || '#C8F542',
-        n: 12,
-        slices: 5
-      });
-      for (const side of [-1, 1]) {
-        R.pushOrientedPart(parts, z.x + fx * 0.14 * sc + px * side * 0.15 * sc, z.y + fy * 0.14 * sc + py * side * 0.15 * sc, bodyBaseZ + 4.8 * sc, 0.10 * sc, 0.10 * sc, 4.2 * sc, {
-          base: zDef.skinColor,
-          stroke: darkStroke
-        });
-      }
-      R.pushOrientedPart(parts, z.x + fx * m.headFwd, z.y + fy * m.headFwd, m.headZ, m.headW, m.headW, m.headH, {
-        base: zDef.skinColor,
-        stroke: darkStroke
-      });
-    } else if (type === 'leaper') {
-      // LEAPER: Reverse-jointed hind legs + low 2-piece horizontal torso + 3 dorsal bone spines + long reaching arms + claws
-      const legCol = zDef.legColor || '#4A1522';
-      const boneCol = zDef.accentColor || '#F4EBDD';
-      for (const side of [-1, 1]) {
-        const sStep = side * legStep;
-        R.pushOrientedPart(parts, z.x - fx * (0.13 * sc - sStep * 0.5) + px * side * 0.09 * sc, z.y - fy * (0.13 * sc - sStep * 0.5) + py * side * 0.09 * sc, legZ + 2.4 * sc, 0.10 * sc, 0.10 * sc, 3.8 * sc, {
-          base: legCol
-        });
-        R.pushOrientedPart(parts, z.x - fx * (0.03 * sc - sStep) + px * side * 0.09 * sc, z.y - fy * (0.03 * sc - sStep) + py * side * 0.09 * sc, legZ, 0.09 * sc, 0.09 * sc, 3.0 * sc, {
-          base: legCol
-        });
-        R.pushOrientedPart(parts, z.x + fx * (0.04 * sc + sStep) + px * side * 0.09 * sc, z.y + fy * (0.04 * sc + sStep) + py * side * 0.09 * sc, Math.max(0.4, legZ - 0.3), 0.12 * sc, 0.12 * sc, 1.0 * sc, {
-          base: boneCol
-        });
-      }
-      R.pushOrientedPart(parts, z.x - fx * 0.06 * sc, z.y - fy * 0.06 * sc, bodyBaseZ + 5.4 * sc, 0.26 * sc, 0.26 * sc, 4.6 * sc, {
-        base: zDef.coatColor,
-        stroke: darkStroke
-      });
-      R.pushOrientedPart(parts, z.x + fx * 0.12 * sc, z.y + fy * 0.12 * sc, bodyBaseZ + 6.0 * sc, 0.26 * sc, 0.26 * sc, 4.6 * sc, {
-        base: zDef.coatColor,
-        stroke: darkStroke
-      });
-      const spines = [[-0.10, 10.0, 2.4], [0.02, 10.6, 2.6], [0.14, 10.6, 2.2]];
-      for (let k = 0; k < spines.length; k++) {
-        R.pushOrientedPart(parts, z.x + fx * spines[k][0] * sc, z.y + fy * spines[k][0] * sc, bodyBaseZ + spines[k][1] * sc, 0.06 * sc, 0.06 * sc, spines[k][2] * sc, {
-          base: boneCol,
-          stroke: darkStroke
-        });
-      }
-      for (const side of [-1, 1]) {
-        R.pushOrientedPart(parts, z.x + fx * 0.25 * sc + px * side * 0.16 * sc, z.y + fy * 0.25 * sc + py * side * 0.16 * sc, bodyBaseZ + 5.0 * sc, 0.09 * sc, 0.09 * sc, 4.8 * sc, {
-          base: zDef.skinColor,
-          stroke: darkStroke
-        });
-        R.pushOrientedPart(parts, z.x + fx * 0.40 * sc + px * side * 0.16 * sc, z.y + fy * 0.40 * sc + py * side * 0.16 * sc, bodyBaseZ + 0.2 * sc, 0.09 * sc, 0.09 * sc, 5.2 * sc, {
-          base: zDef.skinColor,
-          stroke: darkStroke
-        });
-        R.pushOrientedPart(parts, z.x + fx * 0.48 * sc + px * side * 0.16 * sc, z.y + fy * 0.48 * sc + py * side * 0.16 * sc, Math.max(0.3, legZ - 0.4), 0.11 * sc, 0.11 * sc, 1.2 * sc, {
-          base: boneCol
-        });
-      }
-      R.pushOrientedPart(parts, z.x + fx * m.headFwd, z.y + fy * m.headFwd, m.headZ, m.headW, m.headW, m.headH, {
-        base: zDef.skinColor,
-        stroke: darkStroke
-      });
-    } else if (type === 'shocker') {
-      // SHOCKER: Armored torso + dorsal battery pack + 3 vertical EMP rods + glowing #B26BFF coil tips
-      const legW = 0.13 * sc;
-      R.pushOrientedPart(parts, z.x + fx * legStep - px * 0.10 * sc, z.y + fy * legStep - py * 0.10 * sc, legZ, legW, legW, 4.6 * sc, {
-        base: zDef.legColor || '#1E1236'
-      });
-      R.pushOrientedPart(parts, z.x - fx * legStep + px * 0.10 * sc, z.y - fy * legStep + py * 0.10 * sc, legZ, legW, legW, 4.6 * sc, {
-        base: zDef.legColor || '#1E1236'
-      });
-      R.pushOrientedPart(parts, z.x, z.y, bodyBaseZ + 4.6 * sc, 0.34 * sc, 0.34 * sc, 9.0 * sc, {
-        base: zDef.coatColor || '#2E1B4F',
-        stroke: darkStroke
-      });
-      R.pushOrientedPart(parts, z.x - fx * 0.21 * sc, z.y - fy * 0.21 * sc, bodyBaseZ + 6.0 * sc, 0.20 * sc, 0.20 * sc, 7.0 * sc, {
-        base: zDef.packColor || '#3B2A5E',
-        stroke: darkStroke
-      });
-      const rods = [[-0.09, 13.0], [0, 15.5], [0.09, 13.0]];
-      for (let k = 0; k < rods.length; k++) {
-        const oy = rods[k][0] * sc;
-        const rh = rods[k][1] * sc;
-        const rx = z.x - fx * 0.26 * sc + px * oy;
-        const ry = z.y - fy * 0.26 * sc + py * oy;
-        R.pushOrientedPart(parts, rx, ry, bodyBaseZ + 8.0 * sc, 0.05 * sc, 0.05 * sc, rh, {
-          base: zDef.rodColor || '#6B5A8E',
-          stroke: darkStroke
-        });
-        R.pushOrientedPart(parts, rx, ry, bodyBaseZ + 8.0 * sc + rh, 0.085 * sc, 0.085 * sc, 2.2 * sc, {
-          base: zDef.accentColor || '#B26BFF',
-          emissive: true
-        });
-      }
-      for (const side of [-1, 1]) {
-        R.pushOrientedPart(parts, z.x + fx * 0.04 * sc + px * side * 0.23 * sc, z.y + fy * 0.04 * sc + py * side * 0.23 * sc, bodyBaseZ + 6.0 * sc, 0.14 * sc, 0.14 * sc, 6.0 * sc, {
-          base: zDef.coatColor || '#2E1B4F',
-          stroke: darkStroke
-        });
-        R.pushOrientedPart(parts, z.x + fx * 0.08 * sc + px * side * 0.23 * sc, z.y + fy * 0.08 * sc + py * side * 0.23 * sc, bodyBaseZ + 2.4 * sc, 0.13 * sc, 0.13 * sc, 3.6 * sc, {
-          base: zDef.skinColor,
-          stroke: darkStroke
-        });
-      }
-      R.pushOrientedPart(parts, z.x + fx * m.headFwd, z.y + fy * m.headFwd, m.headZ, m.headW, m.headW, m.headH, {
-        base: zDef.skinColor,
-        stroke: darkStroke
-      });
-    } else if (zDef.isBoss) {
-      const legW = 0.13 * sc;
-      R.pushOrientedPart(parts, z.x + fx * legStep - px * 0.10 * sc, z.y + fy * legStep - py * 0.10 * sc, legZ, legW, legW, 4.8 * sc, {
-        base: '#330936'
-      });
-      R.pushOrientedPart(parts, z.x - fx * legStep + px * 0.10 * sc, z.y - fy * legStep + py * 0.10 * sc, legZ, legW, legW, 4.8 * sc, {
-        base: '#330936'
-      });
-      R.pushOrientedPart(parts, z.x, z.y, bodyBaseZ + 3.8 * sc, 0.33 * sc, 0.33 * sc, 8.6 * sc, {
-        base: zDef.coatColor,
-        stroke: darkStroke
-      });
-      const crackCol = zDef.accentColor || '#E040FB';
-      R.pushOrientedPart(parts, z.x + fx * 0.09 * sc, z.y + fy * 0.09 * sc, bodyBaseZ + 5.4 * sc, 0.26 * sc, 0.26 * sc, 4.4 * sc, {
-        base: crackCol,
-        emissive: true
-      });
-      R.pushOrientedPart(parts, z.x - fx * 0.12 * sc, z.y - fy * 0.12 * sc, bodyBaseZ + 7.6 * sc, 0.14 * sc, 0.14 * sc, 5.2 * sc, {
-        base: crackCol,
-        emissive: true
-      });
-      for (const side of [-1, 1]) {
-        R.pushOrientedPart(parts, z.x + px * side * 0.21 * sc, z.y + py * side * 0.21 * sc, bodyBaseZ + 8.0 * sc, 0.16 * sc, 0.16 * sc, 5.0 * sc, {
-          base: zDef.coatColor,
-          stroke: darkStroke
-        });
-        R.pushOrientedPart(parts, z.x + fx * 0.14 * sc + px * side * 0.21 * sc, z.y + fy * 0.14 * sc + py * side * 0.21 * sc, bodyBaseZ + 4.2 * sc, 0.14 * sc, 0.14 * sc, 5.0 * sc, {
-          base: zDef.skinColor,
-          stroke: darkStroke
-        });
-      }
-      R.pushOrientedPart(parts, z.x + fx * m.headFwd, z.y + fy * m.headFwd, m.headZ, m.headW, m.headW, m.headH, {
-        base: zDef.skinColor,
-        stroke: darkStroke
-      });
-      for (const side of [-1, 1]) {
-        R.pushOrientedPart(parts, z.x + fx * 0.04 * sc + px * side * 0.16 * sc, z.y + fy * 0.04 * sc + py * side * 0.16 * sc, m.headZ + m.headH * 0.72, 0.10 * sc, 0.10 * sc, 3.8 * sc, {
-          base: '#2b0938',
-          stroke: darkStroke
-        });
-        R.pushOrientedPart(parts, z.x + fx * 0.10 * sc + px * side * 0.21 * sc, z.y + fy * 0.10 * sc + py * side * 0.21 * sc, m.headZ + m.headH * 0.72 + 3.0 * sc, 0.085 * sc, 0.085 * sc, 4.4 * sc, {
-          base: crackCol,
-          emissive: true
-        });
-      }
-    } else {
-      const legW = 0.11 * sc;
-      R.pushOrientedPart(parts, z.x + fx * legStep - px * 0.075 * sc, z.y + fy * legStep - py * 0.075 * sc, legZ, legW, legW, 4.4 * sc, {
-        base: '#431226'
-      });
-      R.pushOrientedPart(parts, z.x - fx * legStep + px * 0.075 * sc, z.y - fy * legStep + py * 0.075 * sc, legZ, legW, legW, 4.4 * sc, {
-        base: '#431226'
-      });
-      R.pushOrientedPart(parts, z.x, z.y, bodyBaseZ + 4.2 * sc, 0.29 * sc, 0.29 * sc, 9.0 * sc, {
-        base: zDef.coatColor,
-        stroke: darkStroke
-      });
-      for (const side of [-1, 1]) {
-        R.pushOrientedPart(parts, z.x + fx * 0.16 * sc + px * side * 0.16 * sc, z.y + fy * 0.16 * sc + py * side * 0.16 * sc, bodyBaseZ + 8.6 * sc, 0.115 * sc, 0.115 * sc, 3.4 * sc, {
-          base: zDef.coatColor
-        });
-        R.pushOrientedPart(parts, z.x + fx * 0.30 * sc + px * side * 0.16 * sc, z.y + fy * 0.30 * sc + py * side * 0.16 * sc, bodyBaseZ + 8.8 * sc, 0.115 * sc, 0.115 * sc, 3.2 * sc, {
-          base: zDef.skinColor,
-          stroke: darkStroke
-        });
-      }
-      R.pushOrientedPart(parts, z.x + fx * m.headFwd, z.y + fy * m.headFwd, m.headZ, m.headW, m.headW, m.headH, {
-        base: zDef.skinColor,
-        stroke: darkStroke
-      });
-    }
-
-    R.flushOrientedParts(ctx, parts, zScale);
-
-    // Spitter acid chin droplet (#C8F542)
-    if (type === 'spitter' && !isSil && !isGhost) {
-      const drip = Iso.gridToScreen(z.x + fx * (m.headFwd + 0.10 * sc), z.y + fy * (m.headFwd + 0.10 * sc), m.headZ - 0.5 * sc);
-      R.drawIsoDot(ctx, { x: drip.x, y: drip.y + 3 * zScale }, 1.1, P.mutantAcid || '#C8F542', true, zScale);
-    }
-
-    // Boss glowing chest crack lines on screen space for unmistakable mutant fissure detail
-    if (zDef.isBoss && !(z.hitFlash > 0)) {
-      const c1 = Iso.gridToScreen(z.x + fx * 0.18 * sc - px * 0.06 * sc, z.y + fy * 0.18 * sc - py * 0.06 * sc, bodyBaseZ + 9.8 * sc);
-      const c2 = Iso.gridToScreen(z.x + fx * 0.20 * sc + px * 0.02 * sc, z.y + fy * 0.20 * sc + py * 0.02 * sc, bodyBaseZ + 7.2 * sc);
-      const c3 = Iso.gridToScreen(z.x + fx * 0.18 * sc - px * 0.04 * sc, z.y + fy * 0.18 * sc - py * 0.04 * sc, bodyBaseZ + 4.8 * sc);
-      ctx.strokeStyle = '#FF94FF';
-      ctx.lineWidth = Math.max(1.2, 1.6 * zScale);
-      ctx.beginPath();
-      ctx.moveTo(c1.x, c1.y);
-      ctx.lineTo(c2.x, c2.y);
-      ctx.lineTo(c3.x, c3.y);
-      ctx.stroke();
-    }
-
-    Iso.setEntityFlash(0);
-
-    // Depth-sorted daytime/lit eyes (naturally occluded by foreground 3D structures)
-    if (!isGhost) {
-      const eyes = z._frameEyes || getZombieEyePositions(z, zDef, timeSec, zScale, m);
-      drawZombieEyePinpoints(ctx, eyes, zDef, zScale, P);
-    }
-  }
-
-  function ensureZombieStamp(key, stampType, zDef, quant, tintBucket, isNightLit, isSil, P) {
-    const hit = zombieStampCache.get(key);
-    if (hit) {
-      zombieStampCache.delete(key);
-      zombieStampCache.set(key, hit);
-      R.zombieStampHits += 1;
-      return hit;
-    }
-
-    const isBoss = !!(zDef && zDef.isBoss);
-    const logicalW = isBoss ? 128 : 92;
-    const anchorX = isBoss ? 64 : 46;
-    const anchorY = isBoss ? 78 : 56;
-    const logicalH = isBoss ? 104 : 76;
-
-    const fakeZ = {
-      type: stampType,
-      x: 0,
-      y: 0,
-      facingAngle: quant.qAng,
-      seed: 0,
-      hitFlash: 0,
-      leapState: null,
-      chargeState: null,
-      _frameEyes: null
-    };
-    const bakePose = getZombiePoseMetrics(fakeZ, zDef, 0, quant);
-
-    const stamp = R.bakeSpriteStamp(logicalW, logicalH, ZOMBIE_STAMP_SCALE, anchorX, anchorY, tintBucket, isSil, (sctx) => {
-      drawZombieCore(sctx, fakeZ, zDef, bakePose, 0, 1.0, isNightLit, false, isSil, P);
-    });
-
-    if (zombieStampCache.size >= ZOMBIE_STAMP_MAX) {
-      const oldestKey = zombieStampCache.keys().next().value;
-      if (oldestKey !== undefined) zombieStampCache.delete(oldestKey);
-    }
-    zombieStampCache.set(key, stamp);
-    R.zombieStampBakes += 1;
-    return stamp;
-  }
-
   function drawZombie(ctx, z, timeSec, zScale, state, opts) {
     const Iso = ZS.Iso;
     const P = ZS.DATA.PALETTE;
     const zDef = ZS.DATA.ZOMBIES[z.type] || ZS.DATA.ZOMBIES.walker;
     const isGhost = !!(opts && opts.isGhost);
     const isSil = !!window.ZS_SILHOUETTE_MODE;
-    const isNightLit = !!(state && state.nightAlpha > 0.35);
 
-    const useStamp = canUseZombieStamp(z, zDef, opts, zScale);
-    const quant = useStamp
-      ? ((z._framePose && z._framePose._quant) || getQuantizedZombieParams(z, zDef, timeSec))
-      : null;
     const m = !isGhost && z._framePose
       ? z._framePose
-      : getZombiePoseMetrics(z, zDef, timeSec, quant);
+      : getZombiePoseMetrics(z, zDef, timeSec);
     const { sc } = m;
 
     const basePos = Iso.projectTo(z.x, z.y, 1, _zBasePos);
@@ -726,14 +352,14 @@ window.ZS = window.ZS || {};
       R.drawIsoCircle(ctx, z.x, z.y, 0.30 * sc, P.zombieBossCrack || '#E040FB', null, [3, 2], 1.5 * zScale);
     }
 
-    if (useStamp) {
-      const tintBucket = R.getTintBucket(state, isSil);
-      const stampType = zDef.id || z.type || 'walker';
-      const key = `${stampType}|d${quant.dirIdx}|s${quant.strideBucket}|t${tintBucket}|nl${isNightLit ? 1 : 0}`;
-      const stamp = ensureZombieStamp(key, stampType, zDef, quant, tintBucket, isNightLit, isSil, P);
-      R.blitSpriteStamp(ctx, stamp, z.x, z.y, zScale, isSil);
+    if (!isSil && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawZombie &&
+        ZS.MiniatureBg.tryDrawZombie(ctx, z, zDef, timeSec, zScale, state, opts)) {
+      // Drawn via pre-rendered Blender miniature sprite sheet
     } else {
-      drawZombieCore(ctx, z, zDef, m, timeSec, zScale, isNightLit, isGhost, isSil, P);
+      ctx.fillStyle = isSil ? 'rgba(15, 23, 42, 0.28)' : 'rgba(8, 12, 18, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(basePos.x, basePos.y, 9 * sc * zScale, 4.8 * sc * zScale, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     if (!isGhost) {
@@ -1173,57 +799,22 @@ window.ZS = window.ZS || {};
   }
 
   function drawDyingZombie(ctx, dz, zScale) {
+    if (!window.ZS_SILHOUETTE_MODE && ZS.MiniatureBg && ZS.MiniatureBg.tryDrawDyingZombie &&
+        ZS.MiniatureBg.tryDrawDyingZombie(ctx, dz, zScale)) {
+      return;
+    }
     const Iso = ZS.Iso;
     const t = Math.max(0, Math.min(1, dz.timer / (dz.duration || 0.32)));
     const ease = t * t;
     const sc = dz.scale || 1.0;
-    const fallAngle = (dz.facingAngle || 0) + (dz.fallDir || 1) * 1.15;
-    const fx = Math.cos(fallAngle);
-    const fy = Math.sin(fallAngle);
-
     const alpha = Math.max(0, 1 - Math.max(0, (t - 0.58) / 0.42));
+    const shadowP = Iso.gridToScreen(dz.x, dz.y, 1);
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    const shadowP = Iso.gridToScreen(dz.x + fx * ease * 0.20 * sc, dz.y + fy * ease * 0.20 * sc, 1);
     ctx.fillStyle = 'rgba(8, 10, 16, 0.38)';
     ctx.beginPath();
     ctx.ellipse(shadowP.x, shadowP.y, (9 + ease * 5) * sc * zScale, (4.8 + ease * 2.2) * sc * zScale, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    // Brief initial white flash on first 18% of death fall
-    Iso.setEntityFlash(t < 0.18 ? 1.0 : 0);
-
-    const torsoX = dz.x + fx * ease * 0.16 * sc;
-    const torsoY = dz.y + fy * ease * 0.16 * sc;
-    const torsoZ = 1 + (1 - ease) * 4.2 * sc;
-    const torsoW = (0.28 + ease * 0.08) * sc;
-    const torsoH = Math.max(2.6 * sc, (8.2 - ease * 5.2) * sc);
-
-    const headX = dz.x + fx * (0.06 + ease * 0.36) * sc;
-    const headY = dz.y + fy * (0.06 + ease * 0.36) * sc;
-    const headZ = 1 + (1 - ease) * 12.2 * sc;
-    const headW = 0.28 * sc;
-    const headH = Math.max(3.2 * sc, (8.6 - ease * 4.2) * sc);
-
-    const parts = [];
-    R.pushOrientedPart(parts, torsoX, torsoY, torsoZ, torsoW, torsoW, torsoH, {
-      base: dz.coatColor,
-      stroke: 'rgba(27, 36, 48, 0.38)'
-    });
-    if (dz.accentColor) {
-      R.pushOrientedPart(parts, torsoX + fx * 0.05 * sc, torsoY + fy * 0.05 * sc, torsoZ + torsoH * 0.35, torsoW * 0.92, torsoW * 0.92, torsoH * 0.45, {
-        base: dz.accentColor,
-        emissive: !!dz.isBoss
-      });
-    }
-    R.pushOrientedPart(parts, headX, headY, headZ, headW, headW, headH, {
-      base: dz.skinColor,
-      stroke: 'rgba(27, 36, 48, 0.38)'
-    });
-    R.flushOrientedParts(ctx, parts);
-
-    Iso.setEntityFlash(0);
     ctx.restore();
   }
 
@@ -1333,10 +924,8 @@ window.ZS = window.ZS || {};
   }
 
   Object.assign(R, {
-    canUseZombieStamp,
     getQuantizedZombieParams,
     getQuantizedZombiePoseMetrics,
-    ensureZombieStamp,
     getZombiePoseMetrics,
     getZombieEyePositions,
     drawZombieEyePinpoints,

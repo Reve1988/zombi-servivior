@@ -127,7 +127,16 @@ window.ZS = window.ZS || {};
       case 'sniper_tower': return 'inf_sniper';
       case 'vulcan_turret': return 'tur_vulcan';
       case 'missile_pod': return 'tur_missile';
-      case 'emp_coil': return 'tur_emp';
+      case 'supply_workshop': return 'inf_workshop';
+      case 'led_floodlight': return 'inf_flood_1';
+      case 'repair_bay': return 'inf_repair_1';
+      case 'urban_planter':
+      case 'lounge_set':
+        return 'inf_amenities';
+      case 'solar_array':
+      case 'wind_turbine':
+      case 'battery_bank':
+        return 'pwr_set_1';
       default: {
         const def = DATA.ITEMS && DATA.ITEMS[id];
         return (def && def.reqTech) || null;
@@ -138,32 +147,34 @@ window.ZS = window.ZS || {};
   function getUpgradeRequiredTech(defOrId, targetLv) {
     const def = typeof defOrId === 'string' ? DATA.ITEMS[defOrId] : defOrId;
     if (!def || !targetLv || targetLv <= 1) return null;
+    const tierMap = getTierMap(def);
+    if (tierMap) {
+      const tier = tierMap[targetLv];
+      if (tier && tier.reqTech !== undefined) return tier.reqTech;
+    }
     if (def.id === 'barricade_wall' || def.id === 'tactical_gate' || def.id === 'razor_pad') {
       if (targetLv === 2) return 'def_t1';
       if (targetLv >= 3) return 'def_t2';
     }
-    if (def.subType === 'manned') {
-      if (targetLv === 2) return 'inf_lv2';
-      if (targetLv >= 3) return 'inf_lv3';
+    if (def.id === 'rifle_bunker') {
+      if (targetLv === 2) return 'inf_bunker_2';
+      if (targetLv >= 3) return 'inf_bunker_3';
     }
-    if (def.subType === 'turret') {
-      if (targetLv === 2) return 'tur_lv2';
-      if (targetLv >= 3) return 'tur_lv3';
+    if (def.id === 'shotgun_post') {
+      if (targetLv === 2) return 'inf_shotgun_2';
+      if (targetLv >= 3) return 'inf_shotgun_3';
     }
-    if (
-      def.id === 'solar_array' ||
-      def.id === 'wind_turbine' ||
-      def.id === 'battery_bank' ||
-      def.id === 'field_tent' ||
-      def.id === 'repair_bay'
-    ) {
-      if (targetLv === 2) return 'inf_tier2';
-      if (targetLv === 3) return 'inf_tier3';
-      if (targetLv >= 4) return 'inf_tier4';
+    if (def.id === 'sniper_tower') {
+      if (targetLv === 2) return 'inf_sniper_2';
+      if (targetLv >= 3) return 'inf_sniper_3';
     }
-    if (def.id === 'supply_workshop' || def.id === 'research_lab') {
-      if (targetLv === 2) return 'inf_tier3';
-      if (targetLv >= 3) return 'inf_tier4';
+    if (def.id === 'vulcan_turret') {
+      if (targetLv === 2) return 'tur_vulcan_2';
+      if (targetLv >= 3) return 'tur_vulcan_3';
+    }
+    if (def.id === 'missile_pod') {
+      if (targetLv === 2) return 'tur_missile_2';
+      if (targetLv >= 3) return 'tur_missile_3';
     }
     return null;
   }
@@ -188,7 +199,7 @@ window.ZS = window.ZS || {};
   function isUpgradeableDef(def) {
     if (!def || def.layer !== 'struct') return false;
     if (isTierEvolutionDef(def)) return true;
-    return def.category === 'defense' || def.category === 'infra';
+    return def.category === 'attack' || def.category === 'defense' || def.category === 'power' || def.category === 'infra';
   }
 
   const TIER_UPCOST_OVERRIDES = {
@@ -289,6 +300,10 @@ window.ZS = window.ZS || {};
       const tier = tierMap[Math.max(1, Math.min(maxLv, st.level || 1))];
       if (tier && tier.name) return tier.name;
     }
+    if (def && def.levelNames) {
+      const lv = Math.max(1, Math.min(3, st.level || 1));
+      if (def.levelNames[lv]) return def.levelNames[lv];
+    }
     return def ? def.name : st.id;
   }
 
@@ -298,7 +313,7 @@ window.ZS = window.ZS || {};
     const lv = Math.max(1, Math.min(maxTier, level || 1));
     let hpScale = 1.0;
     let exactMaxHp = null;
-    let levelName = def.name;
+    let levelName = (def.levelNames && def.levelNames[lv]) || def.name;
     let dmgScale = 1.0;
     let rateScale = 1.0;
     let rangeAdd = 0;
@@ -322,8 +337,11 @@ window.ZS = window.ZS || {};
     let cozyGroup = normalizeCozyGroup(def.cozyGroup || null);
     let lightRadius = def.lightRadius || 0;
     let lightColor = def.lightColor || null;
+    let beamHalfAngle = def.beamHalfAngle || 0;
     let auraRadius = def.aura ? def.aura.radius || 0 : 0;
     let regenPerSec = def.aura ? def.aura.regenPerSec || 0 : 0;
+    let rangeMultAura = def.aura ? def.aura.rangeMult || 0 : 0;
+    let critChanceAura = def.aura ? def.aura.critChance || 0 : 0;
     let trapDps = def.trapDps || 0;
     let trapWear = 3.2;
     let slowFactor = def.slowFactor || 1.0;
@@ -349,6 +367,7 @@ window.ZS = window.ZS || {};
       const tier = tierMap[lv];
       exactMaxHp = tier.maxHp;
       levelName = tier.name || def.name;
+      if (tier.powerIdle !== undefined) powerIdle = tier.powerIdle;
       if (tier.powerCap !== undefined) powerCap = tier.powerCap;
       if (tier.dayCharge !== undefined) dayCharge = tier.dayCharge;
       if (tier.nightGen !== undefined) nightGen = tier.nightGen;
@@ -362,8 +381,11 @@ window.ZS = window.ZS || {};
       if (tier.cozyGroup !== undefined) cozyGroup = normalizeCozyGroup(tier.cozyGroup);
       if (tier.lightRadius !== undefined) lightRadius = tier.lightRadius;
       if (tier.lightColor !== undefined) lightColor = tier.lightColor;
+      if (tier.beamHalfAngle !== undefined) beamHalfAngle = tier.beamHalfAngle;
       if (tier.auraRadius !== undefined) auraRadius = tier.auraRadius;
       if (tier.regenPerSec !== undefined) regenPerSec = tier.regenPerSec;
+      if (tier.rangeMult !== undefined) rangeMultAura = tier.rangeMult;
+      if (tier.critChance !== undefined) critChanceAura = tier.critChance;
       if (tier.trapDps !== undefined) trapDps = tier.trapDps;
       if (tier.trapWear !== undefined) trapWear = tier.trapWear;
       if (tier.slowFactor !== undefined) slowFactor = tier.slowFactor;
@@ -464,9 +486,6 @@ window.ZS = window.ZS || {};
           powerShot = 0.16;
           ammoShot = 0.09;
           critAdd = 0.15;
-        } else if (def.id === 'emp_coil') {
-          chainCount = 5;
-          slowDuration = 2.4;
         }
       }
     } else if (def.id === 'solar_array' || def.id === 'wind_turbine') {
@@ -554,8 +573,11 @@ window.ZS = window.ZS || {};
       cozyGroup,
       lightRadius,
       lightColor,
+      beamHalfAngle,
       auraRadius,
       regenPerSec,
+      rangeMult: rangeMultAura,
+      critChance: critChanceAura,
       trapDps,
       trapWear,
       slowFactor,
@@ -977,7 +999,9 @@ window.ZS = window.ZS || {};
         auraRadius *= (div && div.overdriveFloodlightMult) || 1.25;
       }
       if (dist <= auraRadius + 0.05) {
-        const hasCombatAura = !!(oDef.aura.mannedDmg || oDef.aura.fireRate || oDef.aura.rangeMult || oDef.aura.critChance);
+        const auraRangeMult = oProf.rangeMult !== undefined ? oProf.rangeMult : oDef.aura.rangeMult;
+        const auraCrit = oProf.critChance !== undefined ? oProf.critChance : oDef.aura.critChance;
+        const hasCombatAura = !!(oDef.aura.mannedDmg || oDef.aura.fireRate || auraRangeMult || auraCrit);
         if (!hasCombatAura) return;
         const nextCount = (auraCounts[oDef.id] || 0) + 1;
         auraCounts[oDef.id] = nextCount;
@@ -990,11 +1014,11 @@ window.ZS = window.ZS || {};
         if (oDef.aura.fireRate) {
           rateMult += oDef.aura.fireRate * stackWeight;
         }
-        if (oDef.aura.rangeMult) {
-          rangeMult += oDef.aura.rangeMult * stackWeight;
+        if (auraRangeMult) {
+          rangeMult += auraRangeMult * stackWeight;
         }
-        if (oDef.aura.critChance) {
-          critChance += oDef.aura.critChance * stackWeight;
+        if (auraCrit) {
+          critChance += auraCrit * stackWeight;
         }
       }
     };
@@ -1075,10 +1099,11 @@ window.ZS = window.ZS || {};
     let lightRadius =
       baseLightR > 0
         ? baseLightR +
-          (onWall && def.id === 'led_floodlight' ? 0.6 : 0) +
-          (onPlateau ? (pBonus.lightAdd != null ? pBonus.lightAdd : 1.0) : 0)
+          (onWall && def.id === 'led_floodlight' ? 0.8 : 0) +
+          (onPlateau ? (def.id === 'led_floodlight' ? 1.2 : (pBonus.lightAdd != null ? pBonus.lightAdd : 1.0)) : 0)
         : 0;
     const lightColor = prof.lightColor || def.lightColor || null;
+    const beamHalfAngle = prof.beamHalfAngle || def.beamHalfAngle || 0;
     const baseSelfAuraR = def.aura ? (prof.auraRadius || def.aura.radius || 0) : 0;
     let auraRadius =
       baseSelfAuraR > 0
@@ -1109,6 +1134,7 @@ window.ZS = window.ZS || {};
       minRange: prof.minRange || def.minRange || 0,
       lightRadius,
       lightColor,
+      beamHalfAngle,
       auraRadius,
       gateSlowRadius: prof.gateSlowRadius,
       critChance: Math.min(0.85, critChance),
@@ -1305,7 +1331,7 @@ window.ZS = window.ZS || {};
   }
 
   function isRampAllowedItem(itemId) {
-    return itemId === 'razor_pad' || itemId === 'barricade_wall' || itemId === 'tactical_gate';
+    return itemId === 'barricade_wall' || itemId === 'tactical_gate';
   }
 
   function canPlaceItem(rawItemId, tx, ty) {
@@ -1337,7 +1363,10 @@ window.ZS = window.ZS || {};
         return { ok: false, reason: '경사 언덕 지형에는 바닥재를 시공할 수 없습니다.' };
       }
       if (!isRampAllowedItem(itemId)) {
-        return { ok: false, reason: '경사 언덕에는 철조망·통문·스파이크 트랩만 설치할 수 있습니다.' };
+        return { ok: false, reason: '경사 언덕에는 1단계 철조망·간이 게이트만 설치할 수 있습니다.' };
+      }
+      if (state.structGrid[ty] && state.structGrid[ty][tx]) {
+        return { ok: false, reason: '경사로 위 시설에는 추가 설치나 거치를 할 수 없습니다.' };
       }
     }
 
@@ -1628,6 +1657,10 @@ window.ZS = window.ZS || {};
       } else if (def.id === 'research_lab') {
         const jProf = getStructLevelProfile(def, st.level);
         tierSub = `연구 직무 슬롯 +${jProf.researchSlots}자리 · 안락함 +${jProf.cozy}`;
+      } else if (def.id === 'led_floodlight') {
+        const fProf = getStructLevelProfile(def, st.level);
+        const lRad = ((fProf.lightRadius || 5.5) + (isMounted ? 0.8 : 0)).toFixed(1).replace(/\.0$/, '');
+        tierSub = `전방 가시거리 ${lRad}칸 · 반경 사거리 +${Math.round((fProf.rangeMult || 0.12) * 100)}% · 치명 +${Math.round((fProf.critChance || 0.10) * 100)}%`;
       }
       G.banner(`${dispName}로 업그레이드 완료`, tierSub, 'good');
     } else if (st.level === 3 && DATA.LV3_PERK_LABELS && DATA.LV3_PERK_LABELS[def.id]) {
@@ -1648,6 +1681,10 @@ window.ZS = window.ZS || {};
     }
     const st = state.structGrid[ty] && state.structGrid[ty][tx];
     if (!st) return { ok: false, reason: '시설이 없습니다.' };
+    const terrain = G.getTerrainAt ? G.getTerrainAt(tx, ty) : null;
+    if (terrain && terrain.kind === 'ramp') {
+      return { ok: false, rampLocked: true, reason: '경사로에는 1단계 철조망·간이 게이트만 유지할 수 있습니다.' };
+    }
     const target = st.mounted || st;
     const res = canUpgradeSpecificStruct(target);
     res.isMounted = !!st.mounted;
@@ -1665,6 +1702,10 @@ window.ZS = window.ZS || {};
     const st = state.structGrid[ty] && state.structGrid[ty][tx];
     if (!st || st.id !== 'barricade_wall') {
       return { ok: false, reason: '하부 성벽이 없는 타일입니다.', notWall: true };
+    }
+    const terrain = G.getTerrainAt ? G.getTerrainAt(tx, ty) : null;
+    if (terrain && terrain.kind === 'ramp') {
+      return { ok: false, rampLocked: true, reason: '경사로에는 1단계 철조망만 유지할 수 있습니다.' };
     }
     const res = canUpgradeSpecificStruct(st);
     res.isMounted = false;
@@ -1696,7 +1737,7 @@ window.ZS = window.ZS || {};
     return applyUpgradeToStruct(check.target, tx, ty, check, false);
   }
 
-  function placeItem(rawItemId, tx, ty) {
+  function placeItem(rawItemId, tx, ty, dirOpt) {
     const itemId = rawItemId === 'shelter_pod' ? 'field_tent' : rawItemId;
     const check = canPlaceItem(itemId, tx, ty);
     if (!check.ok) {
@@ -1706,6 +1747,9 @@ window.ZS = window.ZS || {};
     }
 
     const def = DATA.ITEMS[itemId];
+    const uiDir = (ZS._UI && ZS._UI.uiState && ZS._UI.uiState.surfaceBuildDir) || 0;
+    const initialDir = itemId === 'led_floodlight' ? ((((dirOpt != null ? dirOpt : uiDir) % 4) + 4) % 4) : 0;
+    const initialAim = itemId === 'led_floodlight' ? initialDir * (Math.PI * 0.5) : 0;
     let usedVoucher = false;
     let spawnLevel = 1;
     if (check.autoUnderlay) {
@@ -1802,7 +1846,8 @@ window.ZS = window.ZS || {};
         hp: maxHp,
         maxHp,
         cooldown: 0,
-        aimAngle: 0,
+        dir: initialDir,
+        aimAngle: initialAim,
         buildAnimTimer: 0.34,
         upgradeAnimTimer: 0,
         promoAnimTimer: 0
@@ -1831,7 +1876,8 @@ window.ZS = window.ZS || {};
         hp: maxHp,
         maxHp,
         cooldown: 0,
-        aimAngle: 0,
+        dir: initialDir,
+        aimAngle: initialAim,
         buildAnimTimer: 0.34,
         upgradeAnimTimer: 0,
         promoAnimTimer: 0,
@@ -1885,12 +1931,24 @@ window.ZS = window.ZS || {};
       G.banner('이동 불가', '자연 암석(바위) 지형에는 설치할 수 없습니다.', 'warn');
       return false;
     }
-    if (destTerrain && destTerrain.kind === 'ramp' && !isRampAllowedItem(moving.id)) {
-      ZS.Audio.playError();
-      G.banner('이동 불가', '경사 언덕에는 철조망·통문·스파이크 트랩만 설치할 수 있습니다.', 'warn');
-      return false;
+    if (destTerrain && destTerrain.kind === 'ramp') {
+      if (!isRampAllowedItem(moving.id) || (moving.level || 1) > 1) {
+        ZS.Audio.playError();
+        G.banner('이동 불가', '경사 언덕에는 1단계 철조망·간이 게이트만 이동할 수 있습니다.', 'warn');
+        return false;
+      }
+      if (state.structGrid[toY] && state.structGrid[toY][toX]) {
+        ZS.Audio.playError();
+        G.banner('이동 불가', '경사로 위 시설에는 추가 설치나 거치를 할 수 없습니다.', 'warn');
+        return false;
+      }
     }
     const dest = state.structGrid[toY][toX];
+    if (moving.id === 'led_floodlight' && ZS._UI && ZS._UI.uiState && ZS._UI.uiState.surfaceBuildDir != null) {
+      const nextDir = ((ZS._UI.uiState.surfaceBuildDir % 4) + 4) % 4;
+      moving.dir = nextDir;
+      moving.aimAngle = nextDir * (Math.PI * 0.5);
+    }
 
     if (dest) {
       if (
@@ -1926,6 +1984,28 @@ window.ZS = window.ZS || {};
     G.recomputeFlow(true);
     ZS.Audio.playBuild();
     G.spawnBuildDustPuffs(toX + 0.5, toY + 0.5, 9);
+    G.saveGame();
+    G.notifyUi();
+    return true;
+  }
+
+  function rotateStructureAt(tx, ty, step = 1) {
+    if (state.phase === 'gameover') return false;
+    if (tx < 0 || ty < 0 || tx >= N || ty >= N) return false;
+    const st = state.structGrid[ty] && state.structGrid[ty][tx];
+    if (!st) return false;
+    const target = (st.mounted && st.mounted.id === 'led_floodlight')
+      ? st.mounted
+      : (st.id === 'led_floodlight' ? st : null);
+    if (!target) return false;
+    const curDir = target.dir != null
+      ? target.dir
+      : Math.round((target.aimAngle || 0) / (Math.PI * 0.5));
+    const nextDir = (((curDir + (step || 1)) % 4) + 4) % 4;
+    target.dir = nextDir;
+    target.aimAngle = nextDir * (Math.PI * 0.5);
+    if (G.invalidateStatsCache) G.invalidateStatsCache();
+    if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
     G.saveGame();
     G.notifyUi();
     return true;
@@ -2540,6 +2620,7 @@ window.ZS = window.ZS || {};
     upgradeWallBase,
     placeItem,
     moveStructure,
+    rotateStructureAt,
     removeAt,
     refundCost,
     getRepairAllInfo,
