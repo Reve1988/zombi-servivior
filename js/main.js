@@ -8,6 +8,8 @@ window.ZS = window.ZS || {};
 
   const keys = {};
   let isPanning = false;
+  let panButton = null;
+  let leftClickTrack = null;
   let isLeftPainting = false;
   let lastPaintKey = '';
   let panStart = { x: 0, y: 0 };
@@ -21,6 +23,7 @@ window.ZS = window.ZS || {};
     canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'low';
     ZS.Iso.setViewport(w, h);
   }
 
@@ -183,7 +186,10 @@ window.ZS = window.ZS || {};
     const modal = document.getElementById('gameover-modal');
     if (!modal) return;
     isPanning = false;
+    panButton = null;
+    leftClickTrack = null;
     isLeftPainting = false;
+    canvas.style.cursor = '';
     uiState.hoverTile = null;
     uiState.inspectedTile = null;
     uiState.movingSource = null;
@@ -345,8 +351,8 @@ window.ZS = window.ZS || {};
     wrap.classList.toggle('is-on', on);
     wrap.classList.toggle('is-off', !on);
     wrap.title = on
-      ? '웨이브 1~4 튜토리얼 가이드 포함 (체크 해제 시 자유 진행)'
-      : '튜토리얼 없이 바로 시작 (체크 시 웨이브 1~4 가이드 활성)';
+      ? '웨이브 1~5 튜토리얼 가이드 포함 (체크 해제 시 자유 진행)'
+      : '튜토리얼 없이 바로 시작 (체크 시 웨이브 1~5 가이드 활성)';
   }
 
   function openDivisionModal() {
@@ -473,7 +479,10 @@ window.ZS = window.ZS || {};
 
     if (flag) {
       isPanning = false;
+      panButton = null;
+      leftClickTrack = null;
       isLeftPainting = false;
+      canvas.style.cursor = '';
       Object.keys(keys).forEach((k) => {
         keys[k] = false;
       });
@@ -709,17 +718,20 @@ window.ZS = window.ZS || {};
       if (!def) return;
       if (isDrag && def.layer !== 'floor' && def.subType !== 'wall') return;
       const tc = U.getTutorialCanvasConstraint && U.getTutorialCanvasConstraint();
-      if (tc && tc.mode === 'build_dest' && uiState.selectedItemId === tc.itemId && (tx !== tc.tx || ty !== tc.ty)) {
-        if (!isDrag) {
-          ZS.Audio.playError();
-          U.showWaveBanner('튜토리얼 위치 안내', tc.hint, 'warn');
+      if (tc && tc.mode === 'build_dest' && uiState.selectedItemId === tc.itemId) {
+        const buildDestOk = tc.allowAnyInSet ? tc.allowAnyInSet(tx, ty) : (tx === tc.tx && ty === tc.ty);
+        if (!buildDestOk) {
+          if (!isDrag) {
+            ZS.Audio.playError();
+            U.showWaveBanner('튜토리얼 위치 안내', tc.hint, 'warn');
+          }
+          return;
         }
-        return;
       }
       if (ZS.Game.placeItem(uiState.selectedItemId, tx, ty)) {
-        if (tc && tc.mode === 'build_dest' && U.setToolMode) {
+        if (tc && tc.mode === 'build_dest' && !tc.keepBuildMode && U.setToolMode) {
           U.setToolMode('inspect');
-        } else if (st.wave <= 4 && (uiState.selectedItemId === 'field_tent' || uiState.selectedItemId === 'research_lab' || uiState.selectedItemId === 'rifle_bunker' || uiState.selectedItemId === 'sniper_tower' || uiState.selectedItemId === 'supply_workshop') && U.setToolMode) {
+        } else if ((!tc || tc.mode !== 'build_dest') && st.wave <= 4 && (uiState.selectedItemId === 'field_tent' || uiState.selectedItemId === 'research_lab' || uiState.selectedItemId === 'shotgun_post' || uiState.selectedItemId === 'rifle_bunker' || uiState.selectedItemId === 'sniper_tower' || uiState.selectedItemId === 'supply_workshop') && U.setToolMode) {
           U.setToolMode('inspect');
         }
         if (U.onTutorialStateChanged) U.onTutorialStateChanged();
@@ -735,14 +747,27 @@ window.ZS = window.ZS || {};
     if (uiState.mode === 'move') {
       if (isDrag) return;
       if (!uiState.movingSource) {
+        const tcSrc = U.getTutorialCanvasConstraint && U.getTutorialCanvasConstraint();
+        if (tcSrc && tcSrc.mode === 'move_src') {
+          const srcOk = tcSrc.allowAnyInSet ? tcSrc.allowAnyInSet(tx, ty) : (tx === tcSrc.tx && ty === tcSrc.ty);
+          if (!srcOk) {
+            ZS.Audio.playError();
+            U.showWaveBanner('튜토리얼 이동 안내', tcSrc.hint, 'warn');
+            return;
+          }
+        }
         const src = st.structGrid[ty] && st.structGrid[ty][tx];
         if (src && src.id !== 'command_hq') {
           const srcUnit = src.mounted || src;
           const srcDef = ZS.DATA.ITEMS[srcUnit.id];
           const canMountDest = !!(srcDef && srcDef.canMountOnWall);
           uiState.movingSource = { tx, ty };
+          if (srcUnit.id === 'led_floodlight') {
+            uiState.surfaceBuildDir = srcUnit.dir || 0;
+          }
+          const rotHint = srcUnit.id === 'led_floodlight' ? ' · [R 회전]' : '';
           U.setDetailHtml(
-            `${ozIcon(src.mounted ? 'unmount' : 'tool-move', 18)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(srcUnit))}]</b>${src.mounted ? ' (상부 분리)' : ''} <span class="detail-flow-chip">${ozIcon('stat-check', 16, 'icon-heal')}<span>${canMountDest ? '빈칸·Lv2성벽 클릭' : '빈 타일 클릭'}</span></span>`
+            `${ozIcon(src.mounted ? 'unmount' : 'tool-move', 18)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(srcUnit))}]</b>${src.mounted ? ' (상부 분리)' : ''} <span class="detail-flow-chip">${ozIcon('stat-check', 16, 'icon-heal')}<span>${canMountDest ? '빈칸·Lv2성벽 클릭' : '빈 타일 클릭'}${rotHint}</span></span>`
           );
           if (U.onBriefingMoveStateChanged) U.onBriefingMoveStateChanged();
         } else {
@@ -763,9 +788,10 @@ window.ZS = window.ZS || {};
           if (ZS.Game.moveStructure(uiState.movingSource.tx, uiState.movingSource.ty, tx, ty)) {
             uiState.movingSource = null;
             if (U.onBriefingMoveCompleted) U.onBriefingMoveCompleted();
-            if (tc && tc.mode === 'move_dest' && U.setToolMode) {
+            if (tc && tc.mode === 'move_dest' && !tc.keepMoveMode && U.setToolMode) {
               U.setToolMode('inspect');
             }
+            if (U.onTutorialStateChanged) U.onTutorialStateChanged();
           }
         }
       }
@@ -778,48 +804,74 @@ window.ZS = window.ZS || {};
   }
 
   function bindEvents() {
-    let rightClickTrack = null;
     window.addEventListener('resize', resizeCanvas);
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     canvas.addEventListener('mousedown', (e) => {
       if (uiState.mainMenuOpen || isConfirmModalOpen() || isDivisionModalOpen() || isTechModalOpen() || isWaveReportModalOpen() || isGameOverModalOpen()) return;
       if (e.button === 2) {
-        const shouldTrackRotate =
-          ZS.Game.state.activeLayer === 'underground' &&
-          ZS.Game.state.phase === 'day' &&
-          ((uiState.mode === 'build' && !!uiState.selectedItemId) ||
-            (uiState.mode === 'move' && !!uiState.movingSource));
-        if (shouldTrackRotate) {
-          rightClickTrack = { startX: e.clientX, startY: e.clientY, dragged: false };
-          return;
+        e.preventDefault();
+        isLeftPainting = false;
+        leftClickTrack = null;
+        uiState.b1DragStart = null;
+        uiState.b1DragCurrent = null;
+        const g = ZS.Iso.screenToGrid(e.clientX, e.clientY);
+        if (!uiState.activeSkill) {
+          if (ZS.Game.state.activeLayer === 'underground') {
+            if (ZS.Game.state.phase === 'day' && U.rotateActiveB1Gadget && U.rotateActiveB1Gadget({ fromRightClick: true, tx: g.tx, ty: g.ty })) {
+              uiState.pointerClient = { x: e.clientX, y: e.clientY, inside: true };
+              uiState.hoverTile = { tx: g.tx, ty: g.ty };
+              U.updateCursorTooltip();
+              return;
+            }
+          } else if (U.canSurfaceRightClickRotate && U.canSurfaceRightClickRotate(g.tx, g.ty) && U.handleSurfaceRotateAction) {
+            if (U.handleSurfaceRotateAction(g.tx, g.ty, true)) {
+              uiState.pointerClient = { x: e.clientX, y: e.clientY, inside: true };
+              uiState.hoverTile = { tx: g.tx, ty: g.ty };
+              U.updateCursorTooltip();
+              return;
+            }
+          }
         }
-        isPanning = true;
-        panStart.x = e.clientX;
-        panStart.y = e.clientY;
+        const hadActiveContext = uiState.mode !== 'inspect' || !!uiState.activeSkill || !!uiState.inspectedTile;
+        uiState.inspectedTile = null;
+        U.setToolMode('inspect');
+        if (hadActiveContext && ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
         return;
       }
       if (e.button === 1 || (e.button === 0 && keys['Space'])) {
+        if (e.button === 1) e.preventDefault();
         isPanning = true;
+        panButton = e.button;
         panStart.x = e.clientX;
         panStart.y = e.clientY;
+        canvas.style.cursor = 'grabbing';
+        uiState.hoverTile = null;
+        uiState.pointerClient.inside = false;
+        U.updateCursorTooltip();
         return;
       }
 
       if (e.button === 0) {
-        if (uiState.dockCollapsed && uiState.mode === 'build') {
-          U.setDockCollapsed(false);
-        }
         const g = ZS.Iso.screenToGrid(e.clientX, e.clientY);
         uiState.pointerClient = { x: e.clientX, y: e.clientY, inside: true };
         uiState.hoverTile = { tx: g.tx, ty: g.ty };
         if (ZS.Game.state.activeLayer === 'underground' && uiState.mode === 'b1_door' && ZS.Game.findNearestB1DoorEdge) {
           uiState.hoverB1DoorEdge = ZS.Game.findNearestB1DoorEdge(e.clientX, e.clientY, g.gx, g.gy);
         }
-        isLeftPainting = true;
-        lastPaintKey = `${g.tx},${g.ty}`;
-        handlePrimaryTileAction(g.tx, g.ty, g.gx, g.gy, false, e.clientX, e.clientY);
-        U.updateCursorTooltip();
+        const isB1DragTool =
+          ZS.Game.state.activeLayer === 'underground' &&
+          ZS.Game.state.phase === 'day' &&
+          (uiState.mode === 'b1_dig' || uiState.mode === 'b1_zone' || uiState.mode === 'b1_unzone');
+        if (isB1DragTool) {
+          isLeftPainting = true;
+          lastPaintKey = `${g.tx},${g.ty}`;
+          handlePrimaryTileAction(g.tx, g.ty, g.gx, g.gy, false, e.clientX, e.clientY);
+          U.updateCursorTooltip();
+        } else {
+          leftClickTrack = { startX: e.clientX, startY: e.clientY, dragged: false };
+          U.updateCursorTooltip();
+        }
       }
     });
 
@@ -831,6 +883,11 @@ window.ZS = window.ZS || {};
 
     window.addEventListener('mousemove', (e) => {
       if (uiState.mainMenuOpen || isConfirmModalOpen() || isDivisionModalOpen() || isTechModalOpen() || isWaveReportModalOpen() || isGameOverModalOpen()) {
+        isPanning = false;
+        panButton = null;
+        leftClickTrack = null;
+        isLeftPainting = false;
+        canvas.style.cursor = '';
         uiState.pointerClient.inside = false;
         uiState.hoverTile = null;
         uiState.hoverB1DoorEdge = null;
@@ -838,13 +895,18 @@ window.ZS = window.ZS || {};
         return;
       }
 
-      if (rightClickTrack && !rightClickTrack.dragged) {
-        const dist = Math.hypot(e.clientX - rightClickTrack.startX, e.clientY - rightClickTrack.startY);
-        if (dist >= 6) {
-          rightClickTrack.dragged = true;
+      if (leftClickTrack && !leftClickTrack.dragged) {
+        const dist = Math.hypot(e.clientX - leftClickTrack.startX, e.clientY - leftClickTrack.startY);
+        if (dist >= 5) {
+          leftClickTrack.dragged = true;
           isPanning = true;
-          panStart.x = rightClickTrack.startX;
-          panStart.y = rightClickTrack.startY;
+          panButton = 0;
+          panStart.x = leftClickTrack.startX;
+          panStart.y = leftClickTrack.startY;
+          canvas.style.cursor = 'grabbing';
+          uiState.hoverTile = null;
+          uiState.pointerClient.inside = false;
+          U.updateCursorTooltip();
         }
       }
 
@@ -854,6 +916,7 @@ window.ZS = window.ZS || {};
         panStart.x = e.clientX;
         panStart.y = e.clientY;
         ZS.Iso.panByScreen(dx, dy);
+        if (U.notifyTutorialCameraPan) U.notifyTutorialCameraPan(dx, dy);
         return;
       }
 
@@ -885,38 +948,73 @@ window.ZS = window.ZS || {};
     });
 
     window.addEventListener('mouseup', (e) => {
-      if (e.button === 2 && rightClickTrack) {
-        const track = rightClickTrack;
-        rightClickTrack = null;
-        if (!track.dragged && U.rotateActiveB1Gadget) {
-          U.rotateActiveB1Gadget({ fromRightClick: true });
+      if (e.button === 0 && leftClickTrack) {
+        const track = leftClickTrack;
+        leftClickTrack = null;
+        if (
+          !track.dragged &&
+          e.target === canvas &&
+          !(uiState.mainMenuOpen || isConfirmModalOpen() || isDivisionModalOpen() || isTechModalOpen() || isWaveReportModalOpen() || isGameOverModalOpen())
+        ) {
+          if (uiState.dockCollapsed && uiState.mode === 'build') {
+            U.setDockCollapsed(false);
+          }
+          const g = ZS.Iso.screenToGrid(e.clientX, e.clientY);
+          uiState.pointerClient = { x: e.clientX, y: e.clientY, inside: true };
+          uiState.hoverTile = { tx: g.tx, ty: g.ty };
+          if (ZS.Game.state.activeLayer === 'underground' && uiState.mode === 'b1_door' && ZS.Game.findNearestB1DoorEdge) {
+            uiState.hoverB1DoorEdge = ZS.Game.findNearestB1DoorEdge(e.clientX, e.clientY, g.gx, g.gy);
+          }
+          handlePrimaryTileAction(g.tx, g.ty, g.gx, g.gy, false, e.clientX, e.clientY);
+          U.updateCursorTooltip();
         }
-      } else if (e.button === 2) {
-        rightClickTrack = null;
       }
-      if (
-        ZS.Game.state.activeLayer === 'underground' &&
-        uiState.b1DragStart &&
-        uiState.b1DragCurrent
-      ) {
-        const s = uiState.b1DragStart;
-        const cur = uiState.b1DragCurrent;
-        const mode = uiState.mode;
-        const role = uiState.selectedB1Role;
-        uiState.b1DragStart = null;
-        uiState.b1DragCurrent = null;
-        if (mode === 'b1_zone' && role && ZS.Game.zoneB1Rect) {
-          ZS.Game.zoneB1Rect(s.tx, s.ty, cur.tx, cur.ty, role);
-        } else if (mode === 'b1_unzone' && ZS.Game.unzoneB1Rect) {
-          ZS.Game.unzoneB1Rect(s.tx, s.ty, cur.tx, cur.ty);
+      if (e.button === 0) {
+        if (
+          ZS.Game.state.activeLayer === 'underground' &&
+          uiState.b1DragStart &&
+          uiState.b1DragCurrent
+        ) {
+          const s = uiState.b1DragStart;
+          const cur = uiState.b1DragCurrent;
+          const mode = uiState.mode;
+          const role = uiState.selectedB1Role;
+          uiState.b1DragStart = null;
+          uiState.b1DragCurrent = null;
+          if (mode === 'b1_zone' && role && ZS.Game.zoneB1Rect) {
+            ZS.Game.zoneB1Rect(s.tx, s.ty, cur.tx, cur.ty, role);
+          } else if (mode === 'b1_unzone' && ZS.Game.unzoneB1Rect) {
+            ZS.Game.unzoneB1Rect(s.tx, s.ty, cur.tx, cur.ty);
+          }
+          U.updateCursorTooltip();
+        } else {
+          uiState.b1DragStart = null;
+          uiState.b1DragCurrent = null;
         }
-        U.updateCursorTooltip();
-      } else {
-        uiState.b1DragStart = null;
-        uiState.b1DragCurrent = null;
+        isLeftPainting = false;
       }
+      if (isPanning && (panButton === null || e.button === panButton)) {
+        isPanning = false;
+        panButton = null;
+        canvas.style.cursor = '';
+        if (
+          e.target === canvas &&
+          !(uiState.mainMenuOpen || isConfirmModalOpen() || isDivisionModalOpen() || isTechModalOpen() || isWaveReportModalOpen() || isGameOverModalOpen())
+        ) {
+          uiState.pointerClient = { x: e.clientX, y: e.clientY, inside: true };
+          const g = ZS.Iso.screenToGrid(e.clientX, e.clientY);
+          uiState.hoverTile = { tx: g.tx, ty: g.ty };
+          U.updateCursorTooltip();
+        }
+      }
+    });
+
+    window.addEventListener('blur', () => {
       isPanning = false;
+      panButton = null;
+      leftClickTrack = null;
       isLeftPainting = false;
+      canvas.style.cursor = '';
     });
 
     canvas.addEventListener(
@@ -926,6 +1024,7 @@ window.ZS = window.ZS || {};
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.1 : 0.91;
         ZS.Iso.zoomAtScreen(factor, e.clientX, e.clientY);
+        if (U.notifyTutorialCameraZoom) U.notifyTutorialCameraZoom();
       },
       { passive: false }
     );
@@ -1053,10 +1152,10 @@ window.ZS = window.ZS || {};
       keys[e.code] = true;
       const activeTag = document.activeElement && document.activeElement.tagName;
       const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
-      if (e.code === 'Space' || e.code === 'Enter') {
+      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Numpad1' || e.code === 'Numpad2') {
         if (!isTyping && U.isNightTourActive && U.isNightTourActive() && ZS.Game.state && ZS.Game.state.tutorialPaused) {
           e.preventDefault();
-          U.advanceW1NightTour();
+          if (!e.repeat) U.advanceW1NightTour();
           return;
         }
       }
@@ -1088,6 +1187,29 @@ window.ZS = window.ZS || {};
           if (U.closeWaveReportModal) U.closeWaveReportModal();
         }
         return;
+      }
+      if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && ZS.Game.state.phase === 'night') {
+        const traderHidden = !traderEl || traderEl.classList.contains('hidden');
+        const guideHidden = !guideEl || guideEl.classList.contains('hidden');
+        const settingsEl = document.getElementById('settings-popover');
+        const settingsHidden = !settingsEl || settingsEl.classList.contains('hidden');
+        if (traderHidden && guideHidden && settingsHidden && !isTechModalOpen()) {
+          if (e.code === 'Digit1' || e.code === 'Numpad1') {
+            e.preventDefault();
+            if (!e.repeat && ZS.Game.setGameSpeed) ZS.Game.setGameSpeed(1);
+            return;
+          }
+          if (e.code === 'Digit2' || e.code === 'Numpad2') {
+            e.preventDefault();
+            if (!e.repeat && ZS.Game.setGameSpeed) ZS.Game.setGameSpeed(2);
+            return;
+          }
+          if (e.code === 'Space') {
+            e.preventDefault();
+            if (!e.repeat && ZS.Game.toggleNightPause) ZS.Game.toggleNightPause();
+            return;
+          }
+        }
       }
       if (!isTyping && e.code === 'KeyB' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const traderHidden = !traderEl || traderEl.classList.contains('hidden');
@@ -1137,17 +1259,13 @@ window.ZS = window.ZS || {};
           ZS.Game.upgradeWallBase(uiState.inspectedTile.tx, uiState.inspectedTile.ty);
         }
       } else if (e.code === 'KeyR') {
-        if (
-          !isTyping &&
-          !e.ctrlKey &&
-          !e.metaKey &&
-          !e.altKey &&
-          ZS.Game.state.activeLayer === 'underground' &&
-          ZS.Game.state.phase === 'day' &&
-          !isTechModalOpen() &&
-          U.rotateActiveB1Gadget
-        ) {
-          U.rotateActiveB1Gadget();
+        if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && !isTechModalOpen()) {
+          if (ZS.Game.state.activeLayer === 'underground' && ZS.Game.state.phase === 'day' && U.rotateActiveB1Gadget) {
+            U.rotateActiveB1Gadget();
+          } else if (ZS.Game.state.activeLayer !== 'underground' && U.handleSurfaceRotateAction) {
+            const targetTile = uiState.inspectedTile || uiState.hoverTile;
+            U.handleSurfaceRotateAction(targetTile ? targetTile.tx : -1, targetTile ? targetTile.ty : -1, false);
+          }
         }
       } else if (e.code === 'KeyV') {
         if (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && ZS.Game.toggleWindOverlay) {
@@ -1359,14 +1477,22 @@ window.ZS = window.ZS || {};
       if (U.markTutorialStepAck) U.markTutorialStepAck('w2_repair_all');
     });
 
-    document.getElementById('btn-speed').addEventListener('click', () => {
-      if (ZS.Game.state.tutorialPaused && U.isNightTourActive && U.isNightTourActive()) {
-        U.advanceW1NightTour();
-        return;
-      }
-      ZS.Game.state.gameSpeed = ZS.Game.state.gameSpeed === 1 ? 2 : 1;
-      if (ZS.Game.state.phase === 'night' && U.updateCombatHud) U.updateCombatHud();
-      else U.updateHud();
+    [0, 1, 2].forEach((spd) => {
+      const btn = document.getElementById(`btn-speed-${spd}`);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        if (ZS.Game.state.tutorialPaused && U.isNightTourActive && U.isNightTourActive()) {
+          U.advanceW1NightTour();
+          return;
+        }
+        if (ZS.Game.setGameSpeed) {
+          ZS.Game.setGameSpeed(spd);
+        } else {
+          ZS.Game.state.gameSpeed = spd;
+          if (ZS.Game.state.phase === 'night' && U.updateCombatHud) U.updateCombatHud();
+          else U.updateHud();
+        }
+      });
     });
 
     document.getElementById('btn-skill-repair').addEventListener('click', () => {
@@ -1538,6 +1664,7 @@ window.ZS = window.ZS || {};
   const VSYNC_TOLERANCE_MS = 1.6;
   let lastFrameMs = performance.now();
   let nextFrameTargetMs = lastFrameMs;
+  let renderTimeSec = lastFrameMs / 1000;
   let hudTick = 0;
 
   function loop(nowMs) {
@@ -1557,11 +1684,21 @@ window.ZS = window.ZS || {};
     if (!uiState.mainMenuOpen) {
       // Smooth WASD / Arrow camera pan
       const panSpd = 380 * rawDt;
-      if (keys['KeyW'] || keys['ArrowUp']) ZS.Iso.panByScreen(0, panSpd);
-      if (keys['KeyS'] || keys['ArrowDown']) ZS.Iso.panByScreen(0, -panSpd);
-      if (keys['KeyA'] || keys['ArrowLeft']) ZS.Iso.panByScreen(panSpd, 0);
-      if (keys['KeyD'] || keys['ArrowRight']) ZS.Iso.panByScreen(-panSpd, 0);
+      let wasdDx = 0;
+      let wasdDy = 0;
+      if (keys['KeyW'] || keys['ArrowUp']) wasdDy += panSpd;
+      if (keys['KeyS'] || keys['ArrowDown']) wasdDy -= panSpd;
+      if (keys['KeyA'] || keys['ArrowLeft']) wasdDx += panSpd;
+      if (keys['KeyD'] || keys['ArrowRight']) wasdDx -= panSpd;
+      if (wasdDx !== 0 || wasdDy !== 0) {
+        ZS.Iso.panByScreen(wasdDx, wasdDy);
+        if (U.notifyTutorialCameraPan) U.notifyTutorialCameraPan(wasdDx, wasdDy);
+      }
 
+      const isCombatPaused = ZS.Game.state.phase === 'night' && ZS.Game.state.gameSpeed === 0;
+      if (!isCombatPaused) {
+        renderTimeSec += rawDt;
+      }
       if (!ZS.Game.state.tutorialPaused) {
         ZS.Game.update(rawDt);
       }
@@ -1573,9 +1710,11 @@ window.ZS = window.ZS || {};
           U.updateLiveNightNumbers();
         }
       }
+    } else {
+      renderTimeSec += rawDt;
     }
 
-    ZS.Renderer.render(ctx, window.innerWidth, window.innerHeight, ZS.Game.state, uiState, nowMs / 1000);
+    ZS.Renderer.render(ctx, window.innerWidth, window.innerHeight, ZS.Game.state, uiState, renderTimeSec);
     if (U.syncBriefingCanvasCallout) U.syncBriefingCanvasCallout();
   }
 

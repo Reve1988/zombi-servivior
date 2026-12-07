@@ -796,6 +796,7 @@ window.ZS = window.ZS || {};
     state.phase = 'day';
     state.isNight = false;
     state.tutorialPaused = false;
+    if (state.gameSpeed === 0) state.gameSpeed = 1;
     state.blackoutActive = false;
     state.blackoutTriggered = false;
     state.blackoutFlickerTimer = 0;
@@ -960,8 +961,8 @@ window.ZS = window.ZS || {};
     let turnedAway = 0;
     let recruitWaiting = false;
 
-    if (clearedWave === 1 || clearedWave === 2 || clearedWave === 3) {
-      const forcedAdd = clearedWave === 1 ? 1 : 3;
+    if (clearedWave >= 1 && clearedWave <= 4) {
+      const forcedAdd = 2;
       incomingAgents = forcedAdd;
       arrivedAgent = forcedAdd;
       turnedAway = 0;
@@ -1242,14 +1243,12 @@ window.ZS = window.ZS || {};
       case 'sniper_tower': return ['#7C8B99', '#4F5D4B', '#5B6875'];
       case 'vulcan_turret': return ['#E8EEF4', '#4E5A68', '#5EF2FF'];
       case 'missile_pod': return ['#6C7D65', '#4C574A', '#E0603A'];
-      case 'emp_coil': return ['#60748A', '#B87333', '#5EF2FF'];
       case 'solar_array': return ['#2466B5', '#A9B6C4', '#7B8996'];
       case 'wind_turbine': return ['#EEF3F8', '#D0DBE6', '#758594'];
       case 'battery_bank': return ['#DDE5EC', '#9AA8B6', '#5EF2FF'];
       case 'field_tent':
         return (level || 1) >= 3 ? ['#DCE5ED', '#EA6A3B', '#556370'] : ['#6E8466', '#2E3A2B', '#FFD27A'];
       case 'shelter_pod': return ['#DCE5ED', '#EA6A3B', '#556370'];
-      case 'gas_heater': return ['#D5DEE7', '#9AA6B2', '#FFB347'];
       case 'led_floodlight': return ['#EBA834', '#59636E', '#FFF6DA'];
       case 'urban_planter': return ['#B8C0C7', '#5DBB63', '#6B4A33'];
       case 'vending_machine': return ['#2E86DE', '#FFF3D6', '#1B4F86'];
@@ -1490,6 +1489,7 @@ window.ZS = window.ZS || {};
     canPlaceItem: G.canPlaceItem,
     placeItem: G.placeItem,
     moveStructure: G.moveStructure,
+    rotateStructureAt: G.rotateStructureAt,
     removeAt: G.removeAt,
     getRepairAllInfo: G.getRepairAllInfo,
     repairAllStructures: G.repairAllStructures,
@@ -1506,6 +1506,9 @@ window.ZS = window.ZS || {};
     getNightConsumableCost: G.getNightConsumableCost,
     buyNightConsumable: G.buyNightConsumable,
     buyTraderOffer: G.buyTraderOffer,
+    setGameSpeed: G.setGameSpeed,
+    toggleNightPause: G.toggleNightPause,
+    getSniperTargetPriority: G.getSniperTargetPriority,
     startNightWave: G.startNightWave,
     triggerBlackout: G.triggerBlackout,
     completeWave: G.completeWave,

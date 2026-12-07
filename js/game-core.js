@@ -28,6 +28,7 @@ window.ZS = window.ZS || {};
     gameOverPrevBestWave: 0,
     bossDefeated: false,
     gameSpeed: 1,
+    lastActiveSpeed: 1,
 
     wood: DATA.INITIAL_RESOURCES.wood,
     scrap: DATA.INITIAL_RESOURCES.scrap,
@@ -59,12 +60,12 @@ window.ZS = window.ZS || {};
 
     agents: DATA.HQ_STATS.startingAgents,
     jobs: {
-      combat: 2,
+      combat: 0,
       research: 0,
       prod: 0
     },
     jobCaps: {
-      combat: 2,
+      combat: 1,
       research: 2,
       prod: 2
     },
@@ -851,7 +852,7 @@ window.ZS = window.ZS || {};
   }
 
   function isInsideHqSafeZone(x, y) {
-    return Math.abs(x - DATA.HQ_POS.x) <= 2 && Math.abs(y - DATA.HQ_POS.y) <= 2;
+    return Math.abs(x - DATA.HQ_POS.x) <= 3 && Math.abs(y - DATA.HQ_POS.y) <= 3;
   }
 
   function isInsideInnerTerrainBounds(x, y) {
@@ -949,6 +950,82 @@ window.ZS = window.ZS || {};
     return { cells: pts, bw: maxX + 1, bh: maxY + 1 };
   }
 
+  function segDistToPoint(px, py, a, b) {
+    const ax = a[0];
+    const ay = a[1];
+    const bx = b[0];
+    const by = b[1];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2));
+    return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+  }
+
+  function buildMiniaturePlateauExclusion() {
+    const pm = ZS.MINIATURE_PILOT && ZS.MINIATURE_PILOT.map;
+    if (!pm) return null;
+    const blocked = new Set();
+    const ox = pm.origin ? pm.origin[0] : 0;
+    const oy = pm.origin ? pm.origin[1] : 0;
+    if (Array.isArray(pm.tiles)) {
+      for (let ly = 0; ly < pm.tiles.length; ly++) {
+        const row = pm.tiles[ly];
+        for (let lx = 0; lx < row.length; lx++) {
+          const ch = row[lx];
+          if (ch === 'C' || ch === 'A') blocked.add((ox + lx) + ',' + (oy + ly));
+        }
+      }
+    }
+    const props = pm.props || [];
+    for (let i = 0; i < props.length; i++) {
+      const cells = props[i].cells || [];
+      for (let c = 0; c < cells.length; c++) {
+        blocked.add(cells[c][0] + ',' + cells[c][1]);
+      }
+    }
+    const roads = pm.roads || [];
+    const tracks = pm.tracks || [];
+    const details = pm.groundDetails || [];
+    for (let ty = 0; ty < N; ty++) {
+      for (let tx = 0; tx < N; tx++) {
+        const cx = tx + 0.5;
+        const cy = ty + 0.5;
+        let hit = false;
+        for (let ri = 0; ri < roads.length && !hit; ri++) {
+          const r = roads[ri];
+          const pts = r.points || [];
+          const pad = (r.width || 1.5) * 0.5 + 0.65;
+          for (let i = 0; i < pts.length - 1; i++) {
+            if (segDistToPoint(cx, cy, pts[i], pts[i + 1]) < pad) {
+              hit = true;
+              break;
+            }
+          }
+        }
+        for (let ti = 0; ti < tracks.length && !hit; ti++) {
+          const pts = tracks[ti].points || [];
+          for (let i = 0; i < pts.length - 1; i++) {
+            if (segDistToPoint(cx, cy, pts[i], pts[i + 1]) < 0.65) {
+              hit = true;
+              break;
+            }
+          }
+        }
+        for (let di = 0; di < details.length && !hit; di++) {
+          const gd = details[di];
+          if (gd.from && gd.to && segDistToPoint(cx, cy, gd.from, gd.to) < 0.65) {
+            hit = true;
+          } else if (gd.pos && Math.hypot(cx - gd.pos[0], cy - gd.pos[1]) < (gd.r || 0.4) + 0.45) {
+            hit = true;
+          }
+        }
+        if (hit) blocked.add(tx + ',' + ty);
+      }
+    }
+    return blocked;
+  }
+
   function generateProceduralTerrain(seed) {
     const rng = mulberry32(seed);
     const grid = Array.from({ length: N }, () => Array(N).fill(null));
@@ -957,6 +1034,10 @@ window.ZS = window.ZS || {};
     const plateauElev = DATA.PLATEAU_ELEV_Z || 10;
     const rampElev = DATA.RAMP_ELEV_Z || 5;
     const card = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const miniBlocked = buildMiniaturePlateauExclusion();
+    const isRightHalf = (x, y) => x > y;
+    const isTopRight = (x, y) => x > y && (x + y) <= N;
+    const isBottomRight = (x, y) => x > y && (x + y) > N;
 
     const rampEntries = new Set();
     const placedPlateauCells = [];
@@ -974,7 +1055,10 @@ window.ZS = window.ZS || {};
 
     for (let p = 0; p < targetPlateaus; p++) {
       let placed = false;
-      for (let tries = 0; tries < 160; tries++) {
+      const sectorOk = !miniBlocked
+        ? null
+        : (p === 0 ? isBottomRight : (p === 1 ? isTopRight : isRightHalf));
+      for (let tries = 0; tries < 240; tries++) {
         // Ensure at least the first plateau is an asymmetric L / stepped silhouette
         const useOrganic = p === 0 ? true : rng() < 0.65;
         const pool = useOrganic ? organicShapes : rectShapes;
@@ -995,6 +1079,10 @@ window.ZS = window.ZS || {};
         for (let ci = 0; ci < shaped.cells.length; ci++) {
           const xx = px + shaped.cells[ci][0];
           const yy = py + shaped.cells[ci][1];
+          if (miniBlocked && (miniBlocked.has(xx + ',' + yy) || !sectorOk(xx, yy))) {
+            hitsHqOrOverlap = true;
+            break;
+          }
           // At least 1 flat tile gap from HQ 5x5 ([11..15]) -> keep clear of [10..16]
           if (Math.abs(xx - hx) <= 3 && Math.abs(yy - hy) <= 3) {
             hitsHqOrOverlap = true;
@@ -1051,6 +1139,7 @@ window.ZS = window.ZS || {};
         const validRamps = candidates.filter((c) => {
           if (!isInsideInnerTerrainBounds(c.rx, c.ry) || isInsideHqSafeZone(c.rx, c.ry)) return false;
           if (!isInsideInnerTerrainBounds(c.ex, c.ey) || isInsideHqSafeZone(c.ex, c.ey)) return false;
+          if (miniBlocked && (!isRightHalf(c.rx, c.ry) || miniBlocked.has(c.rx + ',' + c.ry) || miniBlocked.has(c.ex + ',' + c.ey))) return false;
           if (grid[c.ry][c.rx] || grid[c.ey][c.ex]) return false;
           if (shapeSet.has(c.ex + ',' + c.ey)) return false;
           if (rampEntries.has(c.rx + ',' + c.ry) || rampEntries.has(c.ex + ',' + c.ey)) return false;
@@ -1139,6 +1228,7 @@ window.ZS = window.ZS || {};
     const rockClusterIdGrid = Array.from({ length: N }, () => Array(N).fill(-1));
     const isValidRockCell = (x, y, groupIdx) => {
       if (!isInsideInnerTerrainBounds(x, y) || isInsideHqSafeZone(x, y)) return false;
+      if (x === hx + 4 && Math.abs(y - hy) <= 1) return false;
       if (grid[y][x]) return false;
       if (rampEntries.has(x + ',' + y)) return false;
       for (let k = 0; k < 4; k++) {
@@ -1586,6 +1676,7 @@ window.ZS = window.ZS || {};
     state.gameOverPrevBestWave = 0;
     state.bossDefeated = false;
     state.gameSpeed = 1;
+    state.lastActiveSpeed = 1;
 
     state.wood = DATA.INITIAL_RESOURCES.wood;
     state.scrap = DATA.INITIAL_RESOURCES.scrap;
@@ -1607,12 +1698,12 @@ window.ZS = window.ZS || {};
     state.agents = DATA.HQ_STATS.startingAgents;
     state.tutorialPaused = false;
     state.jobs = {
-      combat: 2,
+      combat: 0,
       research: 0,
       prod: 0
     };
     state.jobCaps = {
-      combat: 2,
+      combat: 1,
       research: hqInfo.researchSlots || 2,
       prod: hqInfo.prodSlots || 2
     };
@@ -1713,24 +1804,25 @@ window.ZS = window.ZS || {};
       upgradeAnimTimer: 0
     };
 
-    // Starter free Rifle Bunker guarding north plaza entrance (13, 12) pre-staffed with 2 combat crew
-    const starterBunkerDef = DATA.ITEMS && DATA.ITEMS.rifle_bunker;
-    if (starterBunkerDef && hy - 1 > 0 && !state.structGrid[hy - 1][hx]) {
-      const bHp = starterBunkerDef.maxHp || 210;
-      state.structGrid[hy - 1][hx] = {
+    // Starter free Shotgun Post at upper-right inner corner (14, 12) with 0 crew assigned
+    const starterPostDef = DATA.ITEMS && DATA.ITEMS.shotgun_post;
+    if (starterPostDef && hx + 1 < N - 1 && hy - 1 > 0 && !state.structGrid[hy - 1][hx + 1]) {
+      const postProf = G.getStructLevelProfile ? G.getStructLevelProfile(starterPostDef, 1) : null;
+      const postMaxHp = (postProf && postProf.baseMaxHp) || starterPostDef.maxHp || 240;
+      state.structGrid[hy - 1][hx + 1] = {
         uid: G.nextStructUid++,
-        id: 'rifle_bunker',
+        id: 'shotgun_post',
         level: 1,
-        crew: 2,
+        crew: 0,
         xp: 0,
         rank: 0,
         kills: 0,
         usedVoucher: true,
         invested: { wood: 0, scrap: 0, coin: 0 },
-        hp: bHp,
-        maxHp: bHp,
+        hp: postMaxHp,
+        maxHp: postMaxHp,
         cooldown: 0,
-        aimAngle: -Math.PI * 0.5,
+        aimAngle: 0,
         buildAnimTimer: 0,
         upgradeAnimTimer: 0,
         promoAnimTimer: 0,
@@ -1738,28 +1830,33 @@ window.ZS = window.ZS || {};
       };
     }
 
-    // Starter free 5x5 razor-wire barricade perimeter surrounding the 3x3 HQ plaza
+    // Starter free 5x5 perimeter surrounding 3x3 HQ plaza (lower-right center is Lv.1 tactical_gate)
     const wallDef = DATA.ITEMS && DATA.ITEMS.barricade_wall;
+    const gateDef = DATA.ITEMS && DATA.ITEMS.tactical_gate;
     if (wallDef) {
       const wallProf = G.getStructLevelProfile ? G.getStructLevelProfile(wallDef, 1) : null;
       const wallMaxHp = (wallProf && wallProf.baseMaxHp) || wallDef.maxHp || 180;
+      const gateProf = gateDef && G.getStructLevelProfile ? G.getStructLevelProfile(gateDef, 1) : null;
+      const gateMaxHp = (gateProf && gateProf.baseMaxHp) || (gateDef && gateDef.maxHp) || 240;
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
           if (Math.max(Math.abs(dx), Math.abs(dy)) !== 2) continue;
           const wx = hx + dx;
           const wy = hy + dy;
           if (wx > 0 && wy > 0 && wx < N - 1 && wy < N - 1 && !state.structGrid[wy][wx]) {
+            const isGateSpot = !!(gateDef && dx === 2 && dy === 0);
+            const cellHp = isGateSpot ? gateMaxHp : wallMaxHp;
             state.structGrid[wy][wx] = {
               uid: G.nextStructUid++,
-              id: 'barricade_wall',
+              id: isGateSpot ? 'tactical_gate' : 'barricade_wall',
               level: 1,
               xp: 0,
               rank: 0,
               kills: 0,
               usedVoucher: true,
               invested: { wood: 0, scrap: 0, coin: 0 },
-              hp: wallMaxHp,
-              maxHp: wallMaxHp,
+              hp: cellHp,
+              maxHp: cellHp,
               cooldown: 0,
               aimAngle: 0,
               buildAnimTimer: 0,
@@ -1795,6 +1892,21 @@ window.ZS = window.ZS || {};
     let pattern = 'single';
     let patternLabel = '단일 정면 침공';
     let bossSide = null;
+
+    if (waveNum <= 9) {
+      weights[1] = 1.0;
+      if (waveNum % 5 === 0) {
+        pattern = 'boss_single';
+        patternLabel = '우하단 보스 침공';
+        bossSide = 1;
+        kinds[1] = 'boss';
+      } else {
+        pattern = 'single';
+        patternLabel = '우하단 단일 침공';
+        kinds[1] = 'main';
+      }
+      return { pattern, patternLabel, sideWeights: weights, sideKinds: kinds, bossSide };
+    }
 
     if (waveNum >= 10 || waveNum % 5 === 0) {
       pattern = 'siege';
@@ -2327,6 +2439,14 @@ window.ZS = window.ZS || {};
           }
         }
         state.terrainSeed = Number(d.terrainSeed) || 0;
+        for (let ty = 0; ty < N; ty++) {
+          for (let tx = 0; tx < N; tx++) {
+            const c = nextTerrainGrid[ty][tx];
+            if (c && isInsideHqSafeZone(tx, ty) && (c.kind === 'rock' || c.kind === 'plateau' || c.kind === 'ramp')) {
+              nextTerrainGrid[ty][tx] = null;
+            }
+          }
+        }
       } else {
         state.terrainSeed = 0;
       }
@@ -2346,6 +2466,8 @@ window.ZS = window.ZS || {};
       state.hqLevel = Math.max(1, Math.min(maxHqLv, d.hqLevel || 1));
       state.phase = 'day';
       state.isNight = false;
+      state.gameSpeed = 1;
+      state.lastActiveSpeed = 1;
       state.nightAlpha = 0;
       state.blackoutActive = false;
       state.blackoutTriggered = false;
@@ -2396,13 +2518,34 @@ window.ZS = window.ZS || {};
 
       let migratedTechOrJobs = false;
       if (d.researchedTechs && typeof d.researchedTechs === 'object') {
+        const rawTechs = { ...d.researchedTechs };
+        const LEGACY_TECH_EXPANSIONS = {
+          inf_lv2: ['inf_bunker_2', 'inf_shotgun_2', 'inf_sniper_2'],
+          inf_lv3: ['inf_bunker_3', 'inf_shotgun_3', 'inf_sniper_3'],
+          tur_lv2: ['tur_vulcan_2'],
+          tur_lv3: ['tur_vulcan_3', 'tur_missile_2', 'tur_missile_3'],
+          inf_tier2: ['pwr_set_1', 'inf_workshop_2', 'inf_lab_2', 'inf_barracks_2', 'inf_amenities', 'inf_flood_1', 'inf_flood_2', 'inf_repair_1', 'inf_repair_2'],
+          inf_tier3: ['pwr_solar_2', 'pwr_wind_2', 'pwr_battery_2', 'inf_workshop_3', 'inf_lab_3', 'inf_barracks_3', 'inf_flood_3', 'inf_repair_3'],
+          inf_tier4: ['pwr_solar_3', 'pwr_wind_3', 'pwr_battery_3', 'inf_workshop_4', 'inf_lab_4', 'inf_barracks_4']
+        };
+        const rawKeys = Object.keys(rawTechs);
+        for (let i = 0; i < rawKeys.length; i++) {
+          const oldId = rawKeys[i];
+          const expList = LEGACY_TECH_EXPANSIONS[oldId];
+          if (expList && Math.floor(Number(rawTechs[oldId]) || 0) > 0) {
+            for (let j = 0; j < expList.length; j++) {
+              rawTechs[expList[j]] = Math.max(rawTechs[expList[j]] || 0, 1);
+            }
+            migratedTechOrJobs = true;
+          }
+        }
         const sanitizedTechs = {};
         const tTree = DATA.TECH_TREE || {};
-        const keys = Object.keys(d.researchedTechs);
+        const keys = Object.keys(rawTechs);
         for (let i = 0; i < keys.length; i++) {
           const tid = keys[i];
           const tDef = tTree[tid];
-          const lvVal = Math.floor(Number(d.researchedTechs[tid]) || 0);
+          const lvVal = Math.floor(Number(rawTechs[tid]) || 0);
           if (tDef && lvVal > 0) {
             sanitizedTechs[tid] = Math.min(tDef.maxLv || 1, lvVal);
           }
@@ -2417,13 +2560,25 @@ window.ZS = window.ZS || {};
       } else {
         // Legacy save (v0.7.0 and earlier) tech auto-unlock migration based on saved hqLevel
         const inferred = {};
+        if (state.hqLevel >= 1) {
+          inferred.inf_workshop = 1;
+          inferred.inf_flood_1 = 1;
+          inferred.inf_repair_1 = 1;
+        }
         if (state.hqLevel >= 2) {
           inferred.def_t1 = 1;
           inferred.inf_sniper = 1;
-          inferred.inf_lv2 = 1;
+          inferred.inf_bunker_2 = 1;
+          inferred.inf_shotgun_2 = 1;
+          inferred.inf_sniper_2 = 1;
           inferred.tur_vulcan = 1;
-          inferred.tur_lv2 = 1;
-          inferred.inf_tier2 = 1;
+          inferred.pwr_set_1 = 1;
+          inferred.inf_workshop_2 = 1;
+          inferred.inf_lab_2 = 1;
+          inferred.inf_barracks_2 = 1;
+          inferred.inf_amenities = 1;
+          inferred.inf_flood_2 = 1;
+          inferred.inf_repair_2 = 1;
           state.undergroundUnlocked = true;
           if (d.digAp === undefined) {
             state.digAp = Math.min(state.digApCap, 16);
@@ -2435,19 +2590,36 @@ window.ZS = window.ZS || {};
         }
         if (state.hqLevel >= 3) {
           inferred.def_t2 = 1;
-          inferred.inf_lv3 = 1;
+          inferred.inf_bunker_3 = 1;
+          inferred.inf_shotgun_3 = 1;
+          inferred.inf_sniper_3 = 1;
+          inferred.tur_vulcan_2 = 1;
           inferred.tur_missile = 1;
-          inferred.tur_lv3 = 1;
-          inferred.inf_tier3 = 1;
+          inferred.pwr_solar_2 = 1;
+          inferred.pwr_wind_2 = 1;
+          inferred.pwr_battery_2 = 1;
+          inferred.inf_workshop_3 = 1;
+          inferred.inf_lab_3 = 1;
+          inferred.inf_barracks_3 = 1;
+          inferred.inf_flood_3 = 1;
+          inferred.inf_repair_3 = 1;
         }
         if (state.hqLevel >= 4) {
-          inferred.tur_emp = 1;
-          inferred.inf_tier4 = 1;
+          inferred.tur_vulcan_3 = 1;
+          inferred.tur_missile_2 = 1;
+          inferred.pwr_solar_3 = 1;
+          inferred.pwr_wind_3 = 1;
+          inferred.pwr_battery_3 = 1;
+          inferred.inf_workshop_4 = 1;
+          inferred.inf_lab_4 = 1;
+          inferred.inf_barracks_4 = 1;
         }
         state.researchedTechs = inferred;
         migratedTechOrJobs = true;
       }
       state.freeVouchers = d.freeVouchers || {};
+      delete state.freeVouchers.emp_coil;
+      delete state.freeVouchers.gas_heater;
       state.traderRefreshCost = Math.max(20, Number(d.traderRefreshCost) || 20);
       state.traderRefreshCount = Math.max(0, Number(d.traderRefreshCount) || 0);
       state.traderExchangeUsed = (d.traderExchangeUsed && typeof d.traderExchangeUsed === 'object') ? { ...d.traderExchangeUsed } : {};
@@ -2498,6 +2670,11 @@ window.ZS = window.ZS || {};
         for (let x = 0; x < N; x++) {
           const s = state.structGrid[y] && state.structGrid[y][x];
           if (!s) continue;
+          if (s.id === 'emp_coil' || s.id === 'gas_heater') {
+            state.structGrid[y][x] = null;
+            migratedV2 = true;
+            continue;
+          }
           if (s.id === 'hesco_wall') {
             s.id = 'barricade_wall';
             s.level = Math.max(2, s.level || 1);
@@ -2513,13 +2690,33 @@ window.ZS = window.ZS || {};
             migratedV2 = true;
           } else if (isLegacyV1) {
             if (s.id === 'solar_array' || s.id === 'battery_bank') {
-              s.level = Math.min(4, (s.level || 1) + 1);
+              s.level = Math.min(3, (s.level || 1) + 1);
               migratedV2 = true;
             } else if (s.id === 'wind_turbine') {
-              s.level = (s.level || 1) >= 2 ? 4 : 3;
+              s.level = 3;
               migratedV2 = true;
             } else if (s.id === 'field_tent') {
               s.level = Math.min(3, Math.max(1, s.level || 1));
+              migratedV2 = true;
+            }
+          }
+          if (
+            s.id === 'solar_array' ||
+            s.id === 'wind_turbine' ||
+            s.id === 'battery_bank' ||
+            s.id === 'led_floodlight'
+          ) {
+            if ((s.level || 1) > 3) {
+              s.level = 3;
+              migratedV2 = true;
+            }
+          } else if (
+            s.id === 'field_tent' ||
+            s.id === 'supply_workshop' ||
+            s.id === 'research_lab'
+          ) {
+            if ((s.level || 1) > 4) {
+              s.level = 4;
               migratedV2 = true;
             }
           }
@@ -2549,17 +2746,23 @@ window.ZS = window.ZS || {};
           s.promoAnimTimer = 0;
           s.fallAnimTimer = 0;
           if (s.mounted) {
-            if (!s.mounted.level) s.mounted.level = 1;
-            if (!s.mounted.uid) s.mounted.uid = G.nextStructUid++;
-            else if (s.mounted.uid >= G.nextStructUid) G.nextStructUid = s.mounted.uid + 1;
-            s.mounted.xp = s.mounted.xp || 0;
-            s.mounted.rank = computeRankFromXp(s.mounted.xp);
-            s.mounted.buildAnimTimer = 0;
-            s.mounted.hitFlashTimer = 0;
-            s.mounted.hitFlash = 0;
-            s.mounted.upgradeAnimTimer = 0;
-            s.mounted.promoAnimTimer = 0;
-            s.mounted.fallAnimTimer = 0;
+            if (s.mounted.id === 'emp_coil' || s.mounted.id === 'gas_heater') {
+              s.mounted = null;
+              migratedV2 = true;
+            } else {
+              if (!s.mounted.level) s.mounted.level = 1;
+              if (s.mounted.id === 'led_floodlight' && s.mounted.level > 3) s.mounted.level = 3;
+              if (!s.mounted.uid) s.mounted.uid = G.nextStructUid++;
+              else if (s.mounted.uid >= G.nextStructUid) G.nextStructUid = s.mounted.uid + 1;
+              s.mounted.xp = s.mounted.xp || 0;
+              s.mounted.rank = computeRankFromXp(s.mounted.xp);
+              s.mounted.buildAnimTimer = 0;
+              s.mounted.hitFlashTimer = 0;
+              s.mounted.hitFlash = 0;
+              s.mounted.upgradeAnimTimer = 0;
+              s.mounted.promoAnimTimer = 0;
+              s.mounted.fallAnimTimer = 0;
+            }
           }
         }
       }
@@ -2841,7 +3044,32 @@ window.ZS = window.ZS || {};
     return true;
   }
 
+  function setGameSpeed(speed) {
+    const num = Number(speed);
+    const next = (num === 0 || num === 1 || num === 2) ? num : 1;
+    if (next === 1 || next === 2) {
+      state.lastActiveSpeed = next;
+    } else if (state.gameSpeed === 1 || state.gameSpeed === 2) {
+      state.lastActiveSpeed = state.gameSpeed;
+    }
+    if (state.gameSpeed === next) return state.gameSpeed;
+    state.gameSpeed = next;
+    if (state.phase === 'night') notifyCombatHud();
+    else notifyUi();
+    return state.gameSpeed;
+  }
+
+  function toggleNightPause() {
+    if (state.gameSpeed === 0) {
+      return setGameSpeed(state.lastActiveSpeed === 2 ? 2 : 1);
+    }
+    state.lastActiveSpeed = state.gameSpeed === 2 ? 2 : 1;
+    return setGameSpeed(0);
+  }
+
   Object.assign(G, {
+    setGameSpeed,
+    toggleNightPause,
     isScreenShakeEnabled,
     setScreenShakeEnabled,
     toggleScreenShake,

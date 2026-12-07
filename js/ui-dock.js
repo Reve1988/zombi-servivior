@@ -3,13 +3,32 @@ window.ZS = window.ZS || {};
 (function () {
   const U = ZS._UI;
   const { uiState, ozIcon, escapeHtml, formatInlineCostHtml } = U;
+  if (uiState.surfaceBuildDir == null) uiState.surfaceBuildDir = 0;
+
+  const FLOOD_DIR_LABELS = ['남동 (↘)', '남서 (↙)', '북서 (↖)', '북동 (↗)'];
+  function getFloodDirLabel(dir) {
+    return FLOOD_DIR_LABELS[(((dir || 0) % 4) + 4) % 4];
+  }
 
   let lastDockSig = '';
   let lastDockCategory = '';
+  let lastTabsSig = '';
   let lastTipStateKey = '';
   let lastTipVisible = false;
   let cachedTipW = 240;
   let cachedTipH = 32;
+
+  const SURFACE_CAT_ICONS = {
+    attack: 'cat-attack',
+    defense: 'cat-defense',
+    power: 'cat-power',
+    infra: 'cat-infra',
+    decor: 'cat-decor'
+  };
+
+  function getCategoryIconId(catId) {
+    return SURFACE_CAT_ICONS[catId] || 'cat-decor';
+  }
 
   // ================= UI RENDERING =================
   function renderCategoryTabs() {
@@ -20,22 +39,25 @@ window.ZS = window.ZS || {};
     if (st && st.activeLayer === 'underground') {
       const b1Cats = ZS.DATA.B1_CATEGORIES || [];
       const activeB1 = uiState.activeB1Category || 'b1_ops';
+      lastTabsSig = 'b1:' + activeB1;
       b1Cats.forEach((cat) => {
         const isActive = cat.id === activeB1;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'tab-btn b1-tab-btn' + (isActive ? ' active' : '');
         btn.setAttribute('data-b1-cat', cat.id);
-        btn.innerHTML = ozIcon(cat.iconId || 'b1-ops', 20, isActive ? 'icon-ap' : '');
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.innerHTML = `${ozIcon(cat.iconId || 'b1-ops', 14, isActive ? 'icon-ap' : '')}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
         btn.setAttribute('aria-label', cat.label);
-        btn.title = `${cat.label} — ${cat.desc}`;
         btn.addEventListener('click', () => {
           uiState.activeB1Category = cat.id;
+          renderCategoryTabs();
           if (uiState.mode !== 'inspect') {
             setToolMode('inspect');
           } else {
-            renderCategoryTabs();
             renderItemCards();
+            if (U.onTutorialStateChanged) U.onTutorialStateChanged();
           }
         });
         wrap.appendChild(btn);
@@ -43,15 +65,18 @@ window.ZS = window.ZS || {};
       return;
     }
 
+    lastTabsSig = 'sf:' + uiState.activeCategory;
     ZS.DATA.CATEGORIES.forEach((cat) => {
+      const isActive = uiState.activeCategory === cat.id;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'tab-btn' + (uiState.activeCategory === cat.id ? ' active' : '');
+      btn.className = 'tab-btn' + (isActive ? ' active' : '');
       btn.setAttribute('data-cat', cat.id);
-      const iconId = cat.iconId || (cat.id === 'defense' ? 'cat-defense' : cat.id === 'infra' ? 'cat-infra' : 'cat-decor');
-      btn.innerHTML = ozIcon(iconId, 20);
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      const iconId = cat.iconId || getCategoryIconId(cat.id);
+      btn.innerHTML = `${ozIcon(iconId, 14)}<span class="tab-btn-label">${escapeHtml(cat.label)}</span>`;
       btn.setAttribute('aria-label', cat.label);
-      btn.title = `${cat.label} — ${cat.desc}`;
       btn.addEventListener('click', () => {
         uiState.activeCategory = cat.id;
         renderCategoryTabs();
@@ -64,6 +89,11 @@ window.ZS = window.ZS || {};
 
   function selectB1Tool(toolDef) {
     if (!toolDef) return;
+    if (uiState.mode === toolDef.mode && uiState.selectedB1ToolId === toolDef.id) {
+      if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
+      setToolMode('inspect');
+      return;
+    }
     setToolMode(toolDef.mode, toolDef.id, toolDef.role || null);
   }
 
@@ -202,6 +232,11 @@ window.ZS = window.ZS || {};
 
   function selectBuildCard(def) {
     if (!def) return;
+    if (uiState.mode === 'build' && uiState.selectedItemId === def.id) {
+      if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
+      setToolMode('inspect');
+      return;
+    }
     const st = ZS.Game.state;
     const lock = getCardLockState(def, st);
     if (lock.isLocked) {
@@ -333,6 +368,12 @@ window.ZS = window.ZS || {};
       return {
         html: `${ozIcon('act-repair', 13, 'icon-heal')}<span>자동 수리 ·</span>${ozIcon('res-cozy', 13, 'icon-coin')}<span>+${def.cozy || 0}</span>`,
         cls: 'tag-manned'
+      };
+    }
+    if (def.id === 'led_floodlight') {
+      return {
+        html: `${ozIcon('res-power', 13, 'icon-power')}<span>전방 조명 · 사거리+치명타</span>`,
+        cls: 'tag-power'
       };
     }
     if (def.category === 'decor') {
@@ -538,6 +579,12 @@ window.ZS = window.ZS || {};
   function renderItemCards() {
     const container = document.getElementById('item-cards');
     const st = ZS.Game.state;
+    const expectedTabsSig = (st && st.activeLayer === 'underground')
+      ? `b1:${uiState.activeB1Category || 'b1_ops'}`
+      : `sf:${uiState.activeCategory}`;
+    if (expectedTabsSig !== lastTabsSig) {
+      renderCategoryTabs();
+    }
     if (st && st.activeLayer === 'underground') {
       if (!uiState.activeB1Category || uiState.activeB1Category === 'b1_ops') {
         renderB1DockCards(container, st);
@@ -723,7 +770,7 @@ window.ZS = window.ZS || {};
     const rDef = def.requiredRole && ZS.DATA.B1_ROOMS ? ZS.DATA.B1_ROOMS[def.requiredRole] : null;
     const catIcon = (rDef && rDef.iconId) || (def.b1Category === 'b1_living' ? 'b1-living' : 'b1-systems');
     const roleTag = rDef ? `<span class="cost-chip b1-role-chip">${escapeHtml(rDef.name)} 전용</span>` : '';
-    const rotChip = `<span class="cost-chip">방향: ${escapeHtml(getB1RotLabel(uiState.b1BuildRot))} (우클릭/R)</span>`;
+    const rotChip = `<span class="cost-chip">방향: ${escapeHtml(getB1RotLabel(uiState.b1BuildRot))} (우클릭·R 회전)</span>`;
     const costBuilt = st ? buildItemCostChipsHtml(def, st) : { html: '' };
     const vCount = st ? ((st.freeVouchers && st.freeVouchers[def.id]) || 0) : 0;
     const costHtml = vCount > 0
@@ -745,15 +792,15 @@ window.ZS = window.ZS || {};
       thumbItemId: def.id,
       iconId: 'tool-move',
       title: `${def.name} 이동 중`,
-      tagHtml: `<span class="cost-chip">방향: ${escapeHtml(rotLabel)} (우클릭/R 회전)</span>`,
+      tagHtml: `<span class="cost-chip">방향: ${escapeHtml(rotLabel)} (우클릭·R 회전)</span>`,
       descHtml: '배치할 빈 지하 타일을 클릭하세요.'
     });
   }
 
   function rotateActiveB1Gadget(options) {
-    const st = ZS.Game.state;
-    if (!st || st.activeLayer !== 'underground') return false;
-    const allowInspect = !(options && options.fromRightClick);
+    const st = ZS.Game && ZS.Game.state;
+    if (!st || st.activeLayer !== 'underground' || st.phase !== 'day') return false;
+    const fromRightClick = !!(options && options.fromRightClick);
 
     if (uiState.mode === 'build' && uiState.selectedItemId) {
       const def = ZS.DATA.ITEMS[uiState.selectedItemId];
@@ -778,16 +825,117 @@ window.ZS = window.ZS || {};
       return true;
     }
 
-    if (allowInspect && uiState.mode === 'inspect' && uiState.inspectedTile) {
-      const { tx, ty } = uiState.inspectedTile;
+    if (uiState.mode === 'inspect' && !uiState.activeSkill) {
       const ug = st.underground;
-      const g = ug && ug.b1StructGrid && ug.b1StructGrid[ty] && ug.b1StructGrid[ty][tx];
+      const B1_SIZE = ZS.DATA.B1_SIZE || 23;
+      const target = fromRightClick
+        ? (options && Number.isInteger(options.tx) && Number.isInteger(options.ty) ? { tx: options.tx, ty: options.ty } : null)
+        : (uiState.inspectedTile || uiState.hoverTile);
+      if (!target || target.tx < 0 || target.ty < 0 || target.tx >= B1_SIZE || target.ty >= B1_SIZE) return false;
+      const g = ug && ug.b1StructGrid && ug.b1StructGrid[target.ty] && ug.b1StructGrid[target.ty][target.tx];
       if (!g) return false;
-      if (ZS.Game.rotateB1ItemAt && ZS.Game.rotateB1ItemAt(tx, ty, 1)) {
-        inspectTileAt(tx, ty);
+      if (ZS.Game.rotateB1ItemAt && ZS.Game.rotateB1ItemAt(target.tx, target.ty, 1)) {
+        if (fromRightClick || (uiState.inspectedTile && uiState.inspectedTile.tx === target.tx && uiState.inspectedTile.ty === target.ty)) {
+          uiState.inspectedTile = { tx: target.tx, ty: target.ty };
+          inspectTileAt(target.tx, target.ty);
+        }
         updateCursorTooltip();
         return true;
       }
+    }
+    return false;
+  }
+
+  function formatSurfaceBuildCardDesc(def) {
+    if (!def) return '';
+    const mountNote = def.canMountOnWall ? ' · Lv.2+ 성벽 상부 거치 가능' : '';
+    const rotNote = def.id === 'led_floodlight'
+      ? ` · 전방: ${getFloodDirLabel(uiState.surfaceBuildDir)} [우클릭·R 회전]`
+      : '';
+    return `${escapeHtml(def.desc || '')}${mountNote}${rotNote}`;
+  }
+
+  function refreshSurfaceBuildDetailCard(def, st) {
+    if (!def || !st) return;
+    const catIcon = getCategoryIconId(def.category);
+    const tagInfo = getCardTagInfo(def);
+    const vCnt = ((st.freeVouchers && st.freeVouchers[def.id]) || 0) + (def.id === 'field_tent' && st.freeVouchers ? st.freeVouchers.shelter_pod || 0 : 0);
+    const costBuilt = buildItemCostChipsHtml(def, st);
+    const costHtml = vCnt > 0
+      ? `<span class="cost-chip free">${ozIcon('state-voucher', 12, 'icon-heal')}<span>보급권 ${vCnt}</span></span>`
+      : costBuilt.html;
+    setDetailHtml(
+      buildDetailCardHtml({
+        thumbItemId: def.id,
+        iconId: catIcon,
+        title: def.name,
+        tagHtml: tagInfo.html,
+        costHtml,
+        descHtml: formatSurfaceBuildCardDesc(def)
+      }),
+      '',
+      '건설 항목'
+    );
+  }
+
+  function canSurfaceRightClickRotate(tx, ty) {
+    const st = ZS.Game && ZS.Game.state;
+    if (!st || st.activeLayer === 'underground' || uiState.activeSkill) return false;
+    if (st.phase === 'day' && uiState.mode === 'build' && uiState.selectedItemId === 'led_floodlight') {
+      return true;
+    }
+    if (st.phase === 'day' && uiState.mode === 'move' && uiState.movingSource) {
+      const s = uiState.movingSource;
+      const cell = st.structGrid && st.structGrid[s.ty] && st.structGrid[s.ty][s.tx];
+      const unit = cell && (cell.mounted || cell);
+      return !!(unit && unit.id === 'led_floodlight');
+    }
+    if (uiState.mode !== 'inspect') return false;
+    const N = ZS.DATA.GRID_SIZE;
+    if (st.phase !== 'gameover' && tx >= 0 && ty >= 0 && tx < N && ty < N) {
+      const cell = st.structGrid && st.structGrid[ty] && st.structGrid[ty][tx];
+      if (cell && (cell.id === 'led_floodlight' || (cell.mounted && cell.mounted.id === 'led_floodlight'))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function handleSurfaceRotateAction(tx, ty, fromRightClick) {
+    const st = ZS.Game && ZS.Game.state;
+    if (!st || st.activeLayer === 'underground') return false;
+
+    if (st.phase === 'day' && uiState.mode === 'build' && uiState.selectedItemId === 'led_floodlight') {
+      uiState.surfaceBuildDir = ((uiState.surfaceBuildDir || 0) + 1) % 4;
+      if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
+      refreshSurfaceBuildDetailCard(ZS.DATA.ITEMS[uiState.selectedItemId], st);
+      updateCursorTooltip();
+      return true;
+    }
+
+    if (st.phase === 'day' && uiState.mode === 'move' && uiState.movingSource) {
+      const s = uiState.movingSource;
+      const cell = st.structGrid && st.structGrid[s.ty] && st.structGrid[s.ty][s.tx];
+      const unit = cell && (cell.mounted || cell);
+      if (unit && unit.id === 'led_floodlight') {
+        uiState.surfaceBuildDir = ((uiState.surfaceBuildDir || 0) + 1) % 4;
+        if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
+        setDetailHtml(
+          `${ozIcon(cell.mounted ? 'unmount' : 'tool-move', 18)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(unit))}]</b>${cell.mounted ? ' (상부 분리)' : ''} <span class="detail-flow-chip">${ozIcon('sys-reset', 14, 'icon-heal')}<span>전방 ${getFloodDirLabel(uiState.surfaceBuildDir)} · 빈칸·Lv2성벽 클릭</span></span>`
+        );
+        updateCursorTooltip();
+        return true;
+      }
+    }
+
+    const N = ZS.DATA.GRID_SIZE;
+    if (tx >= 0 && ty >= 0 && tx < N && ty < N && ZS.Game.rotateStructureAt && ZS.Game.rotateStructureAt(tx, ty, 1)) {
+      if ((uiState.inspectedTile && uiState.inspectedTile.tx === tx && uiState.inspectedTile.ty === ty) || (fromRightClick && uiState.mode === 'inspect')) {
+        uiState.inspectedTile = { tx, ty };
+        inspectTileAt(tx, ty);
+      }
+      updateCursorTooltip();
+      return true;
     }
     return false;
   }
@@ -817,26 +965,7 @@ window.ZS = window.ZS || {};
         if (def.domain === 'underground') {
           setDetailHtml(formatB1BuildDetailHtml(def), '', '건설 항목');
         } else {
-          const catIcon = def.category === 'defense' ? 'cat-defense' : def.category === 'infra' ? 'cat-infra' : 'cat-decor';
-          const tagInfo = getCardTagInfo(def);
-          const vCnt = ((st.freeVouchers && st.freeVouchers[def.id]) || 0) + (def.id === 'field_tent' && st.freeVouchers ? st.freeVouchers.shelter_pod || 0 : 0);
-          const costBuilt = buildItemCostChipsHtml(def, st);
-          const costHtml = vCnt > 0
-            ? `<span class="cost-chip free">${ozIcon('state-voucher', 12, 'icon-heal')}<span>보급권 ${vCnt}</span></span>`
-            : costBuilt.html;
-          const mountNote = def.canMountOnWall ? ' · Lv.2+ 성벽 상부 거치 가능' : '';
-          setDetailHtml(
-            buildDetailCardHtml({
-              thumbItemId: def.id,
-              iconId: catIcon,
-              title: def.name,
-              tagHtml: tagInfo.html,
-              costHtml,
-              descHtml: `${escapeHtml(def.desc || '')}${mountNote}`
-            }),
-            '',
-            '건설 항목'
-          );
+          refreshSurfaceBuildDetailCard(def, st);
         }
       }
     } else if (mode === 'b1_dig' || mode === 'b1_door' || mode === 'b1_zone' || mode === 'b1_unzone') {
@@ -1039,9 +1168,9 @@ window.ZS = window.ZS || {};
       case 'ramp':
         return {
           title: '경사로',
-          badge: '철조망·통문·함정 경사로',
-          desc: '일반 시설은 불가하며 철조망·통문·가시 함정만 설치 가능합니다.',
-          tipText: '경사로 (철조망·함정 가능)',
+          badge: '1단계 방벽·게이트 경사로',
+          desc: '일반 시설·함정은 불가하며 1단계 철조망과 간이 게이트만 설치 가능합니다.',
+          tipText: '경사로 (1단계 방벽·게이트)',
           tipIcon: 'nav-recon',
           tipIconCls: 'icon-muted'
         };
@@ -1375,7 +1504,7 @@ window.ZS = window.ZS || {};
       : '0';
     const jobs = st.jobs || { combat: st.agents, research: 0, prod: 0 };
     const techKey = Object.keys(st.researchedTechs || {}).map((k) => `${k}:${st.researchedTechs[k]}`).join(',');
-    const nextKey = `${st.phase}|${uiState.mode}|${uiState.selectedItemId || ''}|${tx},${ty}|${tKey}|${st.showWindOverlay ? 1 : 0}|${moveSrcKey}|${Math.floor(st.wood)},${Math.floor(st.scrap)},${Math.floor(st.coin)}|${st.popUsed},${st.agents},${st.popCap},${jobs.combat}|${st.hqLevel}|${st.bossDefeated ? 1 : 0}|${vKey}|${techKey}`;
+    const nextKey = `${st.phase}|${uiState.mode}|${uiState.selectedItemId || ''}|${uiState.surfaceBuildDir || 0}|${tx},${ty}|${tKey}|${st.showWindOverlay ? 1 : 0}|${moveSrcKey}|${Math.floor(st.wood)},${Math.floor(st.scrap)},${Math.floor(st.coin)}|${st.popUsed},${st.agents},${st.popCap},${jobs.combat}|${st.hqLevel}|${st.bossDefeated ? 1 : 0}|${vKey}|${techKey}`;
 
     if (nextKey !== lastTipStateKey) {
       lastTipStateKey = nextKey;
@@ -1387,12 +1516,14 @@ window.ZS = window.ZS || {};
       const formatTerrainBuildBonus = (def, tCell) => {
         if (!def || !tCell) return null;
         if (tCell.kind === 'plateau') {
+          if (def.layer === 'floor') {
+            return '고지대 바닥 시공';
+          }
           if (
             def.subType === 'manned' ||
             def.subType === 'turret' ||
             def.id === 'led_floodlight' ||
             def.id === 'repair_bay' ||
-            def.id === 'gas_heater' ||
             def.subType === 'comfort' ||
             def.id === 'boss_trophy'
           ) {
@@ -1400,10 +1531,8 @@ window.ZS = window.ZS || {};
           }
         } else if (tCell.kind === 'wind' && def.id === 'wind_turbine' && st.showWindOverlay) {
           return (tCell.tier || 1) >= 2 ? '돌풍 핵심 +70%' : '강풍 +40%';
-        } else if (tCell.kind === 'ramp' && def.id === 'razor_pad') {
-          return '경사로 함정 설치';
         } else if (tCell.kind === 'ramp' && (def.id === 'barricade_wall' || def.id === 'tactical_gate')) {
-          return '경사로 방어선 설치';
+          return '1단계 방벽·게이트 경사로 설치';
         }
         return null;
       };
@@ -1420,7 +1549,9 @@ window.ZS = window.ZS || {};
           }
         } else if (check && check.ok && check.mountOnWall && hoveredSt) {
           const wName = ZS.Game.getStructureDisplayName(hoveredSt);
-          tipText = `${wName} 상부 거치`;
+          tipText = itemDef && itemDef.id === 'led_floodlight'
+            ? `${wName} 상부 거치 · ${getFloodDirLabel(uiState.surfaceBuildDir)}`
+            : `${wName} 상부 거치`;
           tipKind = 'ok';
           tipIcon = 'mount';
           tipIconCls = 'icon-heal';
@@ -1431,6 +1562,11 @@ window.ZS = window.ZS || {};
           tipText = `성벽 하부 승격 (${costStr})`;
           tipKind = 'ok';
           tipIcon = 'wall-link';
+          tipIconCls = 'icon-heal';
+        } else if (check && check.ok && itemDef && itemDef.id === 'led_floodlight') {
+          tipText = `탐조등 전방 ${getFloodDirLabel(uiState.surfaceBuildDir)} · R 회전`;
+          tipKind = 'ok';
+          tipIcon = 'sys-reset';
           tipIconCls = 'icon-heal';
         } else if (check && check.ok && hoveredTerrain) {
           const bonusTip = formatTerrainBuildBonus(itemDef, hoveredTerrain);
@@ -1450,8 +1586,8 @@ window.ZS = window.ZS || {};
         } else if (hoveredTerrain && hoveredTerrain.kind === 'rock') {
           tipText = '암석 지형 이동 불가';
           tipIcon = 'state-lock';
-        } else if (hoveredTerrain && hoveredTerrain.kind === 'ramp' && (!srcDef || (srcDef.id !== 'razor_pad' && srcDef.id !== 'barricade_wall' && srcDef.id !== 'tactical_gate'))) {
-          tipText = '경사로: 철조망·통문·함정 전용';
+        } else if (hoveredTerrain && hoveredTerrain.kind === 'ramp' && (!srcDef || (srcDef.id !== 'barricade_wall' && srcDef.id !== 'tactical_gate') || (srcUnit.level || 1) > 1)) {
+          tipText = '경사로: 1단계 철조망·간이 게이트 전용';
           tipIcon = 'state-lock';
         } else if (!(uiState.movingSource.tx === tx && uiState.movingSource.ty === ty) && st.structGrid[ty] && st.structGrid[ty][tx]) {
           const dest = st.structGrid[ty][tx];
@@ -1719,8 +1855,8 @@ window.ZS = window.ZS || {};
           const rId = btn.getAttribute('data-route');
           const mult = Number(btn.getAttribute('data-mult'));
           const ok = ZS.Game.exchangeResource(rId, mult);
-          if (ok && rId === 'coin_to_wood' && U && U.markTutorialStepAck) {
-            U.markTutorialStepAck('w3_trade_wood');
+          if (ok && (rId === 'coin_to_wood' || rId === 'scrap_to_wood') && U && U.markTutorialStepAck) {
+            U.markTutorialStepAck('w4_trade_wood');
           }
         });
       });
@@ -1822,7 +1958,10 @@ window.ZS = window.ZS || {};
         </button>
       `;
       card.querySelector('button').addEventListener('click', () => {
-        ZS.Game.buyTraderOffer(idx);
+        const ok = ZS.Game.buyTraderOffer(idx);
+        if (ok && offer && offer.id === 'wood_pack' && U && U.markTutorialStepAck) {
+          U.markTutorialStepAck('w4_trade_wood');
+        }
       });
       grid.appendChild(card);
     });
@@ -2244,6 +2383,7 @@ window.ZS = window.ZS || {};
           const isM = btn.getAttribute('data-crew-mounted') === '1';
           const d = Number(btn.getAttribute('data-crew-delta'));
           if (ZS.Game.adjustStructCrew) ZS.Game.adjustStructCrew(cx, cy, d, isM);
+          if (U.onTutorialStateChanged) U.onTutorialStateChanged();
         });
       });
     }
@@ -2304,7 +2444,10 @@ window.ZS = window.ZS || {};
         mSubStats = `화력 ${Math.round(mEff.damage)} · 사거리 ${rangeTxt} · 치명 ${Math.round(mEff.critChance * 100)}%${mPopTxt}${mAuraTxt}${platTxt}`;
       } else if (mDef && mDef.id === 'led_floodlight') {
         const lr = mEff.lightRadius != null ? mEff.lightRadius : mDef.lightRadius;
-        mSubStats = `조명 반경 ${lr.toFixed(1).replace(/\.0$/, '')}칸 · 안락함 +${mDef.cozy || 0}`;
+        const flProf = (mEff && mEff.prof) || (ZS.Game.getStructLevelProfile ? ZS.Game.getStructLevelProfile(mDef, mLv) : {});
+        const rngPct = Math.round((flProf.rangeMult || 0.12) * 100);
+        const critPct = Math.round((flProf.critChance || 0.10) * 100);
+        mSubStats = `${getFloodDirLabel(m.dir || 0)} · 가시거리 ${lr.toFixed(1).replace(/\.0$/, '')}칸 · 사거리 +${rngPct}% · 치명 +${critPct}% · 안락함 +${flProf.cozy || mDef.cozy || 1}`;
       } else {
         mSubStats = mDef ? escapeHtml(mDef.desc) : '';
       }
@@ -2324,6 +2467,11 @@ window.ZS = window.ZS || {};
             : null;
           const nextTopHighlight = nextTopEff
             ? `화력 ${Math.round(nextTopEff.damage)} · 사거리 ${nextTopEff.range.toFixed(1).replace(/\.0$/, '')}`
+            : mDef.id === 'led_floodlight' && ZS.Game.getStructLevelProfile
+            ? (() => {
+                const np = ZS.Game.getStructLevelProfile(mDef, mLv + 1);
+                return `가시거리 ${np.lightRadius}칸 · 사거리 +${Math.round((np.rangeMult || 0) * 100)}%`;
+              })()
             : `Lv.${mLv + 1} 능력치 강화`;
           topUpHtml = buildDetailPrimaryBtnHtml({
             id: 'btn-comp-up-top',
@@ -2377,6 +2525,16 @@ window.ZS = window.ZS || {};
         });
       }
 
+      const compRotateBtnHtml = mDef && mDef.id === 'led_floodlight' ? buildDetailIconBtnHtml({
+        id: 'btn-comp-rotate-top',
+        iconId: 'sys-reset',
+        kbd: 'R',
+        ariaLabel: '탐조등 방향 회전 [R / 우클릭]',
+        popTitle: '탐조등 방향 회전',
+        popHighlight: `현재 전방 ${getFloodDirLabel(m.dir || 0)}`,
+        popBody: '탐조등의 전방 조사 방향을 90° 시계 방향으로 회전합니다.',
+        popTone: 'gold'
+      }) : '';
       const compMoveBtnHtml = buildDetailIconBtnHtml({
         id: 'btn-comp-move-top',
         disabled: st.phase !== 'day',
@@ -2418,7 +2576,7 @@ window.ZS = window.ZS || {};
             </div>
             <div class="comp-info">
               <div class="comp-title-line">
-                <span class="comp-title">${escapeHtml(mDef ? mDef.name : m.id)}</span>
+                <span class="comp-title">${escapeHtml(ZS.Game.getStructureDisplayName ? ZS.Game.getStructureDisplayName(m) : (mDef ? mDef.name : m.id))}</span>
                 ${mRankHtml}
               </div>
               <div class="comp-hpb-wrap">
@@ -2429,7 +2587,7 @@ window.ZS = window.ZS || {};
             </div>
             <div class="comp-actions">
               ${topMetaHtml}
-              <div class="detail-action-row">${topUpHtml}${compMoveBtnHtml}${compDemolishBtnHtml}</div>
+              <div class="detail-action-row">${topUpHtml}${compRotateBtnHtml}${compMoveBtnHtml}${compDemolishBtnHtml}</div>
             </div>
           </div>
           <div class="comp-row">
@@ -2463,10 +2621,14 @@ window.ZS = window.ZS || {};
       document.getElementById('btn-comp-up-wall')?.addEventListener('click', () => {
         if (ZS.Game.upgradeWallBase) ZS.Game.upgradeWallBase(tx, ty);
       });
+      document.getElementById('btn-comp-rotate-top')?.addEventListener('click', () => {
+        if (ZS.Game.rotateStructureAt && ZS.Game.rotateStructureAt(tx, ty, 1)) inspectTileAt(tx, ty);
+      });
       document.getElementById('btn-comp-move-top')?.addEventListener('click', () => {
         if (st.phase !== 'day') return;
         setToolMode('move');
         uiState.movingSource = { tx, ty };
+        if (m.id === 'led_floodlight') uiState.surfaceBuildDir = m.dir || 0;
         const canMountDest = !!(mDef && mDef.canMountOnWall);
         setDetailHtml(`${ozIcon('unmount', 14)} <b>[${escapeHtml(ZS.Game.getStructureDisplayName(m))}]</b> (상부 분리) 선택됨 — 이동할 빈 타일${canMountDest ? ' 또는 헤스코+ 성벽' : ''}을 클릭하세요.`);
       });
@@ -2479,9 +2641,12 @@ window.ZS = window.ZS || {};
 
     const isTierEvo = !!(ZS.Game.isTierEvolutionDef && ZS.Game.isTierEvolutionDef(def));
     const maxLv = isTierEvo && ZS.Game.getStructMaxTier ? ZS.Game.getStructMaxTier(def) : 3;
+    const isRampLocked = !!(tCell && tCell.kind === 'ramp' && (def.id === 'barricade_wall' || def.id === 'tactical_gate'));
     let upgradeBtnHtml = '';
     let maxBadgeHtml = '';
-    if (ZS.Game.isUpgradeableDef(def)) {
+    if (isRampLocked) {
+      maxBadgeHtml = `<span class="cost-chip">경사로 · Lv.1 고정</span>`;
+    } else if (ZS.Game.isUpgradeableDef(def)) {
       const upCheck = ZS.Game.canUpgradeStructure(tx, ty);
       if (lv >= maxLv) {
         if (isTierEvo) {
@@ -2505,6 +2670,8 @@ window.ZS = window.ZS || {};
           if (nextProfBtn.popCap) nextExtras.push(`수용 +${nextProfBtn.popCap}명`);
           if (nextProfBtn.dayCharge) nextExtras.push(`충전 +${Math.round(nextProfBtn.dayCharge)}`);
           if (nextProfBtn.powerCap) nextExtras.push(`용량 +${nextProfBtn.powerCap}`);
+          if (nextProfBtn.lightRadius) nextExtras.push(`가시거리 ${nextProfBtn.lightRadius}칸`);
+          if (nextProfBtn.rangeMult) nextExtras.push(`사거리 +${Math.round(nextProfBtn.rangeMult * 100)}%`);
           if (nextProfBtn.cozy) nextExtras.push(`안락함 +${nextProfBtn.cozy}`);
           upgradeHighlight = nextExtras.join(' · ');
         }
@@ -2535,7 +2702,7 @@ window.ZS = window.ZS || {};
       }
     }
 
-    const catIcon = def.category === 'defense' ? 'cat-defense' : def.category === 'infra' ? 'cat-infra' : 'cat-decor';
+    const catIcon = getCategoryIconId(def.category);
 
     if (def.subType === 'manned' || def.subType === 'turret') {
       const eff = ZS.Game.getStructureEffectiveStats(obj, tx, ty);
@@ -2567,7 +2734,7 @@ window.ZS = window.ZS || {};
           thumbItemId: def.id,
           thumbTier: lv,
           iconId: catIcon,
-          title: def.name,
+          title: ZS.Game.getStructureDisplayName ? ZS.Game.getStructureDisplayName(obj) : def.name,
           lvLabel: `Lv.${lv}`,
           hp: obj.hp,
           maxHp: obj.maxHp,
@@ -2595,7 +2762,7 @@ window.ZS = window.ZS || {};
           parts.push(`반사 ${Math.round(prof.thornsRatio * thornsMult2 * 100)}%`);
         }
         if (def.id === 'barricade_wall') {
-          parts.push(lv === 1 ? 'Lv.2 강화 시 상부 거치 해금' : '상부 거치 가능');
+          parts.push(tCell && tCell.kind === 'ramp' ? '경사로 방어선' : (lv === 1 ? 'Lv.2 강화 시 상부 거치 해금' : '상부 거치 가능'));
         }
         if (prof.perkLabel) parts.push(`★${escapeHtml(prof.perkLabel)}`);
         statSummary = parts.join(' · ');
@@ -2625,10 +2792,27 @@ window.ZS = window.ZS || {};
         statSummary = `${ozIcon('act-repair', 13, 'icon-ap')}생산 +${prof.prodSlots}자리 · 탄환+${prof.dawnAmmo || 0} · ${ozIcon('res-cozy', 13, 'icon-coin')}안락함 +${prof.cozy}`;
       } else if (def.id === 'research_lab') {
         statSummary = `${ozIcon('res-rp', 13, 'icon-rp')}연구 직무 +${prof.researchSlots}자리 · ${ozIcon('res-cozy', 13, 'icon-coin')}안락함 +${prof.cozy}`;
+      } else if (def.id === 'led_floodlight') {
+        const flEff = ZS.Game.getStructureEffectiveStats ? ZS.Game.getStructureEffectiveStats(obj, tx, ty) : null;
+        const lr = (flEff && flEff.lightRadius != null) ? flEff.lightRadius : prof.lightRadius;
+        const rngPct = Math.round((prof.rangeMult || 0.12) * 100);
+        const critPct = Math.round((prof.critChance || 0.10) * 100);
+        const arcNote = ZS.Game.isArcOverdriveActive && ZS.Game.isArcOverdriveActive() ? ' · ARC +25%' : '';
+        statSummary = `${getFloodDirLabel(obj.dir || 0)} · 가시거리 ${lr.toFixed(1).replace(/\.0$/, '')}칸 · 사거리 +${rngPct}% · 치명 +${critPct}% · ${ozIcon('res-cozy', 13, 'icon-coin')}안락함 +${prof.cozy || 1}${isPlateau ? ' · 고지대 보너스' : ''}${arcNote}`;
       }
+      const rotateBtnHtml = def.id === 'led_floodlight' ? buildDetailIconBtnHtml({
+        id: 'btn-rotate-struct',
+        iconId: 'sys-reset',
+        kbd: 'R',
+        ariaLabel: '탐조등 방향 회전 [R / 우클릭]',
+        popTitle: '탐조등 방향 회전',
+        popHighlight: `전방 ${getFloodDirLabel(obj.dir || 0)}`,
+        popBody: '탐조등의 전방 조사 방향을 90° 시계 방향으로 회전합니다.',
+        popTone: 'gold'
+      }) : '';
       const nonDefenseActionHtml =
         (maxBadgeHtml ? `<div class="detail-meta-row">${maxBadgeHtml}</div>` : '') +
-        (upgradeBtnHtml ? `<div class="detail-action-row">${upgradeBtnHtml}</div>` : '');
+        ((rotateBtnHtml || upgradeBtnHtml) ? `<div class="detail-action-row">${rotateBtnHtml}${upgradeBtnHtml}</div>` : '');
       setDetailHtml(
         buildDetailCardHtml({
           thumbItemId: def.id,
@@ -2677,6 +2861,12 @@ window.ZS = window.ZS || {};
         ZS.Game.upgradeStructure(tx, ty);
       });
     }
+    const rotStructBtn = document.getElementById('btn-rotate-struct');
+    if (rotStructBtn) {
+      rotStructBtn.addEventListener('click', () => {
+        if (ZS.Game.rotateStructureAt && ZS.Game.rotateStructureAt(tx, ty, 1)) inspectTileAt(tx, ty);
+      });
+    }
     syncDockToolLabels();
   }
 
@@ -2698,6 +2888,8 @@ window.ZS = window.ZS || {};
     renderTraderModal,
     formatB1MoveDetailHtml,
     rotateActiveB1Gadget,
+    canSurfaceRightClickRotate,
+    handleSurfaceRotateAction,
     inspectTileAt
   });
 })();

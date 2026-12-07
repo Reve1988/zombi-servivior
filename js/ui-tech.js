@@ -6,203 +6,487 @@ window.ZS = window.ZS || {};
 
   let selectedTechId = null;
 
-  // Virtual SVG graph coordinates (viewBox 0 0 1000 444; left track rail 0..116, 5 tier lanes 116..1000)
+  // Virtual SVG graph coordinates (viewBox 0 0 1000 980; left track rail 0..116, 5 tier lanes 116..1000)
+  const TECH_VIEW_H = 980;
+  const TECH_TRACK_DIVIDERS = [76, 260, 388, 736, 912];
+
   const TECH_GRAPH_META = {
+    // 1) 방벽
     def_t1: {
       icon: 'tech-shield',
-      shortLabel: '방어선 Lv.2',
-      x: 204,
-      y: 44,
+      shortLabel: '헤스코 방벽',
+      x: 381,
+      y: 38,
       chips: [
-        { icon: 'stat-unlock', tone: 'heal', text: '헤스코 성벽 Lv.2 해금' },
-        { icon: 'gate', tone: 'heal', text: '방호 게이트 · 트랩 Lv.2' },
-        { icon: 'wall-upgrade', tone: 'gold', text: '성벽 상부 거치 개방' }
+        { icon: 'stat-unlock', tone: 'heal', text: '헤스코 방벽 Lv.2' },
+        { icon: 'gate', tone: 'heal', text: '전술 게이트 · 트랩 Lv.2' },
+        { icon: 'wall-upgrade', tone: 'gold', text: '방벽 상부 거치 개방' }
       ]
     },
     def_t2: {
       icon: 'tech-spike',
-      shortLabel: '방어선 Lv.3',
-      x: 381,
-      y: 44,
+      shortLabel: '강철 콘크리트',
+      x: 558,
+      y: 38,
       chips: [
-        { icon: 'stat-unlock', tone: 'heal', text: '합금 장갑 성벽 Lv.3' },
-        { icon: 'emp-stun', tone: 'heal', text: '쇼크 게이트 · 피에조 트랩' },
+        { icon: 'stat-unlock', tone: 'heal', text: '강철 콘크리트 방벽 Lv.3' },
+        { icon: 'emp-stun', tone: 'heal', text: '콘크리트 게이트·고전압 트랩' },
         { icon: 'stat-dmg', tone: 'gold', text: '근접 반사·둔화 강화' }
       ]
     },
     def_repeat: {
       icon: 'tech-repeat',
       shortLabel: '복합 장갑',
-      x: 911,
-      y: 44,
+      x: 912,
+      y: 38,
       chips: [
-        { icon: 'tech-shield', tone: 'heal', text: '레벨당 방어선 HP +15%' },
+        { icon: 'tech-shield', tone: 'heal', text: '레벨당 방벽 HP +15%' },
         { icon: 'tech-spike', tone: 'heal', text: '레벨당 반사·트랩 피해 +12%' },
         { icon: 'stat-unlock', tone: 'muted', text: '최대 5단계 반복 연구' }
       ]
     },
 
+    // 2) 보병 화기
     inf_sniper: {
       icon: 'tech-sniper',
-      shortLabel: '저격탑 해금',
-      x: 158,
-      y: 114,
+      shortLabel: '감시탑 Lv.1',
+      x: 204,
+      y: 168,
       chips: [
-        { icon: 'stat-unlock', tone: 'gold', text: '대물 저격 감시탑 해금' },
-        { icon: 'stat-range', tone: 'gold', text: '무전력 장거리 초소' },
+        { icon: 'stat-unlock', tone: 'gold', text: '간이 저격 감시탑 배치' },
+        { icon: 'stat-range', tone: 'gold', text: '무전력 장거리 대물 저격' },
         { icon: 'res-agent', tone: 'muted', text: '전투요원 1명 배치' }
       ]
     },
-    inf_lv2: {
+    inf_bunker_2: {
       icon: 'tech-rifle',
-      shortLabel: '보병 화기 Lv.2',
-      x: 250,
-      y: 114,
+      shortLabel: '벙커 Lv.2',
+      x: 381,
+      y: 112,
       chips: [
-        { icon: 'stat-unlock', tone: 'gold', text: '요원 초소 Lv.2 강화 해금' },
-        { icon: 'stat-dmg', tone: 'gold', text: '소총·샷건·저격탑 개량' },
+        { icon: 'stat-unlock', tone: 'gold', text: '전술벙커 Lv.2 강화' },
+        { icon: 'res-agent', tone: 'gold', text: '전투요원 최대 3명' },
         { icon: 'res-power', tone: 'muted', text: '정전 면역 무전력 화기' }
       ]
     },
-    inf_lv3: {
-      icon: 'tech-specops',
-      shortLabel: '특수 화기 Lv.3',
+    inf_sniper_2: {
+      icon: 'tech-sniper',
+      shortLabel: '감시탑 Lv.2',
       x: 381,
-      y: 114,
+      y: 168,
       chips: [
-        { icon: 'stat-unlock', tone: 'gold', text: '요원 초소 Lv.3 특수 개조' },
-        { icon: 'stat-dmg', tone: 'gold', text: '2점사 · 중산탄 · 관통탄' },
-        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.2 (W10) 인가' }
+        { icon: 'stat-unlock', tone: 'gold', text: '저격 감시탑 Lv.2 강화' },
+        { icon: 'res-agent', tone: 'gold', text: '전투요원 최대 2명' },
+        { icon: 'stat-range', tone: 'muted', text: '원거리·보스·고속 우선 저격' }
+      ]
+    },
+    inf_shotgun_2: {
+      icon: 'cat-defense',
+      shortLabel: '초소 Lv.2',
+      x: 381,
+      y: 224,
+      chips: [
+        { icon: 'stat-unlock', tone: 'gold', text: '경계초소 Lv.2 강화' },
+        { icon: 'res-agent', tone: 'gold', text: '전투요원 최대 2명' },
+        { icon: 'stat-dmg', tone: 'muted', text: '근접 산탄 화력 증강' }
+      ]
+    },
+    inf_bunker_3: {
+      icon: 'tech-specops',
+      shortLabel: '벙커 Lv.3',
+      x: 558,
+      y: 112,
+      chips: [
+        { icon: 'stat-unlock', tone: 'gold', text: '강화벙커 Lv.3 특수 개조' },
+        { icon: 'stat-dmg', tone: 'gold', text: '전술 2점사 · 최대 4명' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
+      ]
+    },
+    inf_sniper_3: {
+      icon: 'tech-sniper',
+      shortLabel: '감시탑 Lv.3',
+      x: 558,
+      y: 168,
+      chips: [
+        { icon: 'stat-unlock', tone: 'gold', text: '정밀 저격 감시탑 Lv.3' },
+        { icon: 'stat-range', tone: 'gold', text: '사거리 +1.0 · 2기 관통탄' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
+      ]
+    },
+    inf_shotgun_3: {
+      icon: 'tech-specops',
+      shortLabel: '초소 Lv.3',
+      x: 558,
+      y: 224,
+      chips: [
+        { icon: 'stat-unlock', tone: 'gold', text: '요새초소 Lv.3 특수 개조' },
+        { icon: 'stat-dmg', tone: 'gold', text: '중산탄 6펠릿 · 넉백 0.2칸' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
       ]
     },
     inf_repeat: {
       icon: 'tech-repeat',
       shortLabel: '정밀 탄약',
-      x: 911,
-      y: 114,
+      x: 912,
+      y: 168,
       chips: [
-        { icon: 'stat-dmg', tone: 'gold', text: '레벨당 초소 공격력 +12%' },
+        { icon: 'stat-dmg', tone: 'gold', text: '레벨당 요원 진지 공격력 +12%' },
         { icon: 'tech-sniper', tone: 'gold', text: '레벨당 치명타율 +3%p' },
         { icon: 'stat-unlock', tone: 'muted', text: '최대 5단계 반복 연구' }
       ]
     },
 
+    // 3) 자동 화기
     tur_vulcan: {
       icon: 'tech-vulcan',
-      shortLabel: '발칸 해금',
-      x: 204,
-      y: 221,
+      shortLabel: '자동포탑 Lv.1',
+      x: 381,
+      y: 295,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: 'CIWS 발칸 오토터렛 해금' },
+        { icon: 'stat-unlock', tone: 'orange', text: '기본자동포탑 배치' },
         { icon: 'stat-dmg', tone: 'orange', text: '무인 고속 자동 사격' },
-        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.1 (W1) 즉시 연구' }
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.2 (W10) 인가' }
       ]
     },
-    tur_lv2: {
+    tur_vulcan_2: {
       icon: 'tech-turret2',
-      shortLabel: '포탑 Lv.2',
-      x: 381,
-      y: 186,
+      shortLabel: '자동포탑 Lv.2',
+      x: 558,
+      y: 295,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '자동 포탑 Lv.2 강화 해금' },
-        { icon: 'stat-dmg', tone: 'orange', text: '발칸 · 로켓 · EMP 화력 강화' },
-        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.2 (W10) 인가' }
+        { icon: 'stat-unlock', tone: 'orange', text: '장갑자동포탑 Lv.2 강화' },
+        { icon: 'stat-dmg', tone: 'orange', text: '화력 및 내구도 증강' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
       ]
     },
     tur_missile: {
       icon: 'tech-missile',
-      shortLabel: '로켓 포대',
+      shortLabel: '로켓포대 Lv.1',
       x: 558,
-      y: 256,
+      y: 353,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '다연장 로켓 포대 해금' },
-        { icon: 'stat-range', tone: 'orange', text: '산맥 너머 광역 곡사 포격' },
+        { icon: 'stat-unlock', tone: 'orange', text: '경량로켓포대 배치' },
+        { icon: 'stat-range', tone: 'orange', text: '산맥 너머 2연장 곡사 포격' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
       ]
     },
-    tur_lv3: {
+    tur_vulcan_3: {
       icon: 'tech-turret3',
-      shortLabel: '포탑 특전 Lv.3',
-      x: 558,
-      y: 186,
+      shortLabel: '자동포탑 Lv.3',
+      x: 735,
+      y: 295,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '자동 포탑 Lv.3 특수 개조' },
-        { icon: 'stat-dmg', tone: 'orange', text: '초전도 급탄 · 6연장 · 5연쇄' },
-        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
+        { icon: 'stat-unlock', tone: 'orange', text: '레이더자동포탑 Lv.3' },
+        { icon: 'stat-dmg', tone: 'orange', text: '초전도 급탄 · 치명타 +15%p' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.4 (W35) 인가' }
       ]
     },
-    tur_emp: {
-      icon: 'tech-emp',
-      shortLabel: '테슬라 EMP',
+    tur_missile_2: {
+      icon: 'tech-missile',
+      shortLabel: '로켓포대 Lv.2',
       x: 735,
-      y: 256,
+      y: 353,
       chips: [
-        { icon: 'stat-unlock', tone: 'orange', text: '테슬라 EMP 파일런 해금' },
-        { icon: 'emp-stun', tone: 'orange', text: '다중 연쇄 전격 + 둔화' },
+        { icon: 'stat-unlock', tone: 'orange', text: '전술로켓포대 Lv.2 강화' },
+        { icon: 'stat-dmg', tone: 'orange', text: '3연장 광역 일제 포격' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.4 (W35) 인가' }
+      ]
+    },
+    tur_missile_3: {
+      icon: 'tech-turret3',
+      shortLabel: '로켓포대 Lv.3',
+      x: 868,
+      y: 353,
+      chips: [
+        { icon: 'stat-unlock', tone: 'orange', text: '다연장로켓포대 Lv.3' },
+        { icon: 'stat-dmg', tone: 'orange', text: '6연장 융단 포격 특수 개조' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.5 (W50) 인가' }
       ]
     },
     tur_repeat: {
       icon: 'tech-repeat',
       shortLabel: '화력 관제',
-      x: 911,
-      y: 186,
+      x: 954,
+      y: 295,
       chips: [
-        { icon: 'stat-dmg', tone: 'orange', text: '레벨당 자동 포탑 공격력 +12%' },
+        { icon: 'stat-dmg', tone: 'orange', text: '레벨당 자동포탑·로켓 화력 +12%' },
         { icon: 'res-power', tone: 'orange', text: '레벨당 사격 전력 소모 -6%' },
         { icon: 'stat-unlock', tone: 'muted', text: '최대 5단계 반복 연구' }
       ]
     },
 
+    // 4) 인프라
     inf_workshop: {
-      icon: 'act-repair',
-      shortLabel: '작업장 해금',
+      icon: 'b1-supply',
+      shortLabel: '보급소 Lv.1',
       x: 158,
-      y: 330,
+      y: 427,
       chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '작업장 건설 해금' },
+        { icon: 'stat-unlock', tone: 'rp', text: '임시보급소 건설 가능' },
         { icon: 'res-ammo', tone: 'gold', text: '생산 슬롯 +2 · 탄환 +8' },
-        { icon: 'res-rp', tone: 'muted', text: '1 RP · 본부 Lv.1' }
+        { icon: 'res-rp', tone: 'muted', text: '탄환 용량 +30 · 무전력' }
       ]
     },
-    inf_tier2: {
-      icon: 'tech-solar',
-      shortLabel: '인프라 Lv.2',
-      x: 250,
-      y: 330,
-      chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '발전 · 배터리 · 막사 Lv.2' },
-        { icon: 'act-repair', tone: 'rp', text: '정비 베이 Lv.2 강화 해금' },
-        { icon: 'res-agent', tone: 'muted', text: '야전 막사 인구 수용 +6' }
-      ]
-    },
-    inf_tier3: {
-      icon: 'tech-battery',
-      shortLabel: '인프라 Lv.3',
+    inf_workshop_2: {
+      icon: 'b1-supply',
+      shortLabel: '보급소 Lv.2',
       x: 381,
-      y: 330,
+      y: 427,
       chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '발전 · ESS · 숙소 · 보급 · 연구' },
-        { icon: 'res-power', tone: 'rp', text: '리튬 ESS 배터리 뱅크 해금' },
+        { icon: 'stat-unlock', tone: 'rp', text: '야전보급소 Lv.2 증축' },
+        { icon: 'res-ammo', tone: 'gold', text: '생산 +4자리 · 탄환 +15' },
+        { icon: 'hud-hq', tone: 'muted', text: '탄환 용량 +60 · 안락함 +6' }
+      ]
+    },
+    inf_workshop_3: {
+      icon: 'b1-supply',
+      shortLabel: '보급소 Lv.3',
+      x: 558,
+      y: 427,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '군수보급소 Lv.3 증축' },
+        { icon: 'res-ammo', tone: 'gold', text: '생산 +6자리 · 탄환 +24' },
+        { icon: 'hud-hq', tone: 'muted', text: '탄환 용량 +100 · 안락함 +10' }
+      ]
+    },
+    inf_workshop_4: {
+      icon: 'b1-industry',
+      shortLabel: '보급소 Lv.4',
+      x: 735,
+      y: 427,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '통합보급소 Lv.4 최종 증축' },
+        { icon: 'res-ammo', tone: 'gold', text: '생산 +9자리 · 탄환 +36' },
+        { icon: 'res-cozy', tone: 'muted', text: '탄환 용량 +150 · 안락함 +16' }
+      ]
+    },
+    inf_lab_2: {
+      icon: 'b1-lab',
+      shortLabel: '연구소 Lv.2',
+      x: 381,
+      y: 481,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '야전연구소 Lv.2 증축' },
+        { icon: 'res-rp', tone: 'rp', text: '연구 직무 +4자리' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +7 · 내구도 220' }
+      ]
+    },
+    inf_lab_3: {
+      icon: 'b1-lab',
+      shortLabel: '연구소 Lv.3',
+      x: 558,
+      y: 481,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '군사연구소 Lv.3 증축' },
+        { icon: 'res-rp', tone: 'rp', text: '연구 직무 +6자리' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +11 · 내구도 340' }
+      ]
+    },
+    inf_lab_4: {
+      icon: 'res-rp',
+      shortLabel: '연구소 Lv.4',
+      x: 735,
+      y: 481,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '첨단국방연구소 Lv.4' },
+        { icon: 'res-rp', tone: 'rp', text: '연구 직무 +9자리' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +17 · 내구도 470' }
+      ]
+    },
+    inf_barracks_2: {
+      icon: 'b1-quarters',
+      shortLabel: '막사 Lv.2',
+      x: 345,
+      y: 535,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '임시막사 Lv.2 증축' },
+        { icon: 'res-agent', tone: 'gold', text: '요원 수용 +5명' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +10 · 야간 조명' }
+      ]
+    },
+    inf_barracks_3: {
+      icon: 'b1-quarters',
+      shortLabel: '막사 Lv.3',
+      x: 558,
+      y: 535,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '군용막사 Lv.3 증축' },
+        { icon: 'res-agent', tone: 'gold', text: '요원 수용 +9명' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +18 · 내구도 310' }
+      ]
+    },
+    inf_barracks_4: {
+      icon: 'b1-quarters',
+      shortLabel: '막사 Lv.4',
+      x: 735,
+      y: 535,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '통합막사 Lv.4 최종 증축' },
+        { icon: 'res-agent', tone: 'gold', text: '요원 수용 +14명' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +28 · 내구도 420' }
+      ]
+    },
+    inf_amenities: {
+      icon: 'b1-lounge',
+      shortLabel: '편의시설',
+      x: 433,
+      y: 589,
+      chips: [
+        { icon: 'cat-decor', tone: 'rp', text: '공원 · 광장 건설 가능' },
+        { icon: 'res-cozy', tone: 'gold', text: '안락함 +10 / +16 상승' },
+        { icon: 'stat-unlock', tone: 'muted', text: '생존자 사기·전투력 보너스' }
+      ]
+    },
+    inf_flood_1: {
+      icon: 'phase-day',
+      shortLabel: '탐조등 Lv.1',
+      x: 250,
+      y: 643,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '전술 탐조등 배치' },
+        { icon: 'stat-range', tone: 'gold', text: '전방 5.5칸 · 사거리 +12%' },
+        { icon: 'stat-dmg', tone: 'muted', text: '반경 치명타 +10%' }
+      ]
+    },
+    inf_flood_2: {
+      icon: 'phase-day',
+      shortLabel: '탐조등 Lv.2',
+      x: 381,
+      y: 643,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '고출력 전술 탐조등 Lv.2' },
+        { icon: 'stat-range', tone: 'gold', text: '전방 7.5칸 · 사거리 +18%' },
+        { icon: 'stat-dmg', tone: 'muted', text: '반경 치명타 +15%' }
+      ]
+    },
+    inf_flood_3: {
+      icon: 'phase-day',
+      shortLabel: '탐조등 Lv.3',
+      x: 558,
+      y: 643,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '초고휘도 전술 탐조등 Lv.3' },
+        { icon: 'stat-range', tone: 'gold', text: '전방 9.8칸 · 사거리 +25%' },
+        { icon: 'stat-dmg', tone: 'muted', text: '반경 치명타 +22%' }
+      ]
+    },
+    inf_repair_1: {
+      icon: 'act-repair',
+      shortLabel: '수리소 Lv.1',
+      x: 250,
+      y: 697,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '간이수리소 배치' },
+        { icon: 'act-repair', tone: 'heal', text: '반경 2.2칸 +2.5 HP/s' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +5 · 무전력' }
+      ]
+    },
+    inf_repair_2: {
+      icon: 'act-repair',
+      shortLabel: '수리소 Lv.2',
+      x: 381,
+      y: 697,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '전술수리소 Lv.2 강화' },
+        { icon: 'act-repair', tone: 'heal', text: '반경 2.6칸 +5.0 HP/s' },
+        { icon: 'res-cozy', tone: 'muted', text: '안락함 +9 · 내구도 230' }
+      ]
+    },
+    inf_repair_3: {
+      icon: 'skill-drone',
+      shortLabel: '수리소 Lv.3',
+      x: 558,
+      y: 697,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '무인정비소 Lv.3 강화' },
+        { icon: 'skill-drone', tone: 'heal', text: '반경 3.2칸 +9.5 HP/s' },
+        { icon: 'phase-day', tone: 'muted', text: '야간 조명 · 안락함 +15' }
+      ]
+    },
+
+    // 5) 전기
+    pwr_set_1: {
+      icon: 'res-power',
+      shortLabel: '전력세트 Lv.1',
+      x: 381,
+      y: 824,
+      chips: [
+        { icon: 'tech-solar', tone: 'rp', text: '태양광 · 풍력 발전기 배치' },
+        { icon: 'tech-battery', tone: 'rp', text: '야전축전지 건설 가능' },
         { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.2 (W10) 인가' }
       ]
     },
-    inf_tier4: {
-      icon: 'tech-reactor',
-      shortLabel: '인프라 Lv.4',
+    pwr_solar_2: {
+      icon: 'tech-solar',
+      shortLabel: '태양광 Lv.2',
       x: 558,
-      y: 330,
+      y: 768,
       chips: [
-        { icon: 'stat-unlock', tone: 'rp', text: '발전 · 코어 · 생활관 · 보급소' },
-        { icon: 'res-power', tone: 'rp', text: '초전도 에너지 코어 해금' },
-        { icon: 'res-agent', tone: 'muted', text: '작전 생활관 수용 +24' }
+        { icon: 'stat-unlock', tone: 'rp', text: '중형 태양광 발전기 Lv.2' },
+        { icon: 'res-power', tone: 'gold', text: '주간 충전 +58 · 용량 +30' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
+      ]
+    },
+    pwr_wind_2: {
+      icon: 'hud-wind',
+      shortLabel: '풍력 Lv.2',
+      x: 558,
+      y: 824,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '중형 풍력 발전기 Lv.2' },
+        { icon: 'res-power', tone: 'gold', text: '야간 +1.45/s · 주간 +30' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
+      ]
+    },
+    pwr_battery_2: {
+      icon: 'tech-battery',
+      shortLabel: '배터리 Lv.2',
+      x: 558,
+      y: 880,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '군용축전지 Lv.2 강화' },
+        { icon: 'res-power', tone: 'gold', text: '전력 용량 +145 · 주간 +10' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.3 (W20) 인가' }
+      ]
+    },
+    pwr_solar_3: {
+      icon: 'tech-solar',
+      shortLabel: '태양광 Lv.3',
+      x: 735,
+      y: 768,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '대형 태양광 발전기 Lv.3' },
+        { icon: 'res-power', tone: 'gold', text: '주간 충전 +110 · 용량 +50' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.4 (W35) 인가' }
+      ]
+    },
+    pwr_wind_3: {
+      icon: 'hud-wind',
+      shortLabel: '풍력 Lv.3',
+      x: 735,
+      y: 824,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '대형 풍력 발전기 Lv.3' },
+        { icon: 'res-power', tone: 'gold', text: '야간 +2.60/s · 주간 +55' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.4 (W35) 인가' }
+      ]
+    },
+    pwr_battery_3: {
+      icon: 'tech-battery',
+      shortLabel: '배터리 Lv.3',
+      x: 735,
+      y: 880,
+      chips: [
+        { icon: 'stat-unlock', tone: 'rp', text: '전력저장소 Lv.3 강화' },
+        { icon: 'res-power', tone: 'gold', text: '전력 용량 +280 · 주간 +20' },
+        { icon: 'hud-hq', tone: 'muted', text: '본부 Lv.4 (W35) 인가' }
       ]
     },
     infra_repeat: {
       icon: 'tech-repeat',
       shortLabel: 'ESS 전력망',
-      x: 911,
-      y: 330,
+      x: 912,
+      y: 824,
       chips: [
         { icon: 'res-power', tone: 'rp', text: '레벨당 충전량 · 용량 +10%' },
         { icon: 'hud-hq', tone: 'rp', text: '본부 · 태양광 · 풍력 · 배터리' },
@@ -210,11 +494,12 @@ window.ZS = window.ZS || {};
       ]
     },
 
+    // 6) 지하
     b1_drill_1: {
       icon: 'tech-drill1',
       shortLabel: '심부 굴착',
       x: 381,
-      y: 402,
+      y: 946,
       chips: [
         { icon: 'b1-dig', tone: 'amber', text: '생산요원 굴착력 1.2→1.6 AP' },
         { icon: 'b1-ops', tone: 'amber', text: 'AP 이월 상한 +8 증가' },
@@ -225,7 +510,7 @@ window.ZS = window.ZS || {};
       icon: 'tech-b1gear',
       shortLabel: '고급 쉘터',
       x: 558,
-      y: 402,
+      y: 946,
       chips: [
         { icon: 'stat-unlock', tone: 'amber', text: '로켓 조립·양액 탱크 인가' },
         { icon: 'b1-armory', tone: 'orange', text: '장갑 용접·드론 정비 개방' },
@@ -236,7 +521,7 @@ window.ZS = window.ZS || {};
       icon: 'tech-drill2',
       shortLabel: '레이저 파쇄',
       x: 735,
-      y: 402,
+      y: 946,
       chips: [
         { icon: 'b1-dig', tone: 'amber', text: '심부 현무암 소모 3→2 AP' },
         { icon: 'res-rp', tone: 'rp', text: '기지 전역 RP 획득량 +15%' },
@@ -246,11 +531,12 @@ window.ZS = window.ZS || {};
   };
 
   const TRACK_Y_POS = {
-    defense_eng: 44,
-    infantry_weap: 114,
-    auto_turret: 221,
-    power_infra: 330,
-    bunker_eng: 402
+    defense_eng: 38,
+    infantry_weap: 168,
+    auto_turret: 324,
+    infra: 562,
+    power: 824,
+    bunker_eng: 946
   };
 
   function isPopModalOpen() {
@@ -302,7 +588,7 @@ window.ZS = window.ZS || {};
         return id;
       }
     }
-    if (tree.tur_lv2 && (!st || (st.hqLevel || 1) <= 2)) return 'tur_lv2';
+    if (tree.inf_sniper && (!st || (st.hqLevel || 1) <= 1)) return 'inf_sniper';
     return order[0] || null;
   }
 
@@ -634,7 +920,7 @@ window.ZS = window.ZS || {};
     const reqWave = ZS.Game.getHqUnlockWave ? ZS.Game.getHqUnlockWave(reqHq) : ([1, 10, 20, 35, 50][reqHq - 1] || 1);
 
     let stateCls = 'state-locked';
-    let stateLabel = '미해금';
+    let stateLabel = '잠김';
     if (isMax) {
       stateCls = 'state-done';
       stateLabel = maxLv > 1 ? `Lv.${curLv}/${maxLv} 완료` : '연구 완료';
@@ -643,7 +929,7 @@ window.ZS = window.ZS || {};
       stateLabel = '연구 가능';
     } else if (check.lockedByHq || check.missingReq) {
       stateCls = 'state-locked';
-      stateLabel = '미해금';
+      stateLabel = '잠김';
     } else if (check.shortRp) {
       stateCls = 'state-short';
       stateLabel = 'RP 부족';
@@ -653,15 +939,17 @@ window.ZS = window.ZS || {};
   }
 
   function buildEdgePath(fromNode, toNode, edgeIdx, totalIncoming) {
-    const halfW = 30;
+    const halfW = 26;
     const x1 = fromNode.x + halfW;
     const y1 = fromNode.y;
     const x2 = toNode.x - halfW - 3;
 
-    // Spread multiple converging inputs slightly on Y so both arrowheads read cleanly
+    // Spread multiple converging inputs cleanly on Y so arrowheads never overlap
     let y2 = toNode.y;
     if (totalIncoming === 2) {
-      y2 = toNode.y + (edgeIdx === 0 ? -7 : 7);
+      y2 = toNode.y + (edgeIdx === 0 ? -6 : 6);
+    } else if (totalIncoming === 3) {
+      y2 = toNode.y + (edgeIdx === 0 ? -8 : edgeIdx === 1 ? 0 : 8);
     }
 
     if (Math.abs(y1 - y2) <= 2) {
@@ -672,11 +960,16 @@ window.ZS = window.ZS || {};
       };
     }
 
-    // Keep multi-lane branches cleanly routed in gap corridors
-    const corridorX = Math.round((fromNode.x + toNode.x) * 0.5);
-    const midX = toNode.id === 'tur_missile' && fromNode.id === 'tur_vulcan'
-      ? 294
-      : corridorX;
+    let midX = Math.round((fromNode.x + toNode.x) * 0.5);
+    if (fromNode.id === 'inf_workshop' && toNode.x <= 280) {
+      midX = 204;
+    } else if (fromNode.id === 'inf_workshop' && toNode.x > 280) {
+      midX = 295;
+    } else if (toNode.id === 'inf_repeat' || toNode.id === 'infra_repeat') {
+      midX = 832;
+    } else if (toNode.id === 'tur_repeat' && fromNode.id === 'tur_missile_3') {
+      midX = 911;
+    }
 
     return {
       d: `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`,
@@ -804,7 +1097,7 @@ window.ZS = window.ZS || {};
       .map(
         (col) => `
         <div class="tech-tier-head${col.locked ? ' locked' : ''}">
-          <span>본부 Lv.${col.lv} · W${col.wave}</span>
+          <span>${col.lv === 1 ? '본부 Lv.1' : `본부 Lv.${col.lv} · W${col.wave}`}</span>
           ${col.locked ? ozIcon('state-lock', 13, 'icon-muted') : ''}
         </div>
       `
@@ -833,9 +1126,9 @@ window.ZS = window.ZS || {};
 
     const tracksHtml = branches
       .map((br) => {
-        const yPct = (((TRACK_Y_POS[br.id] || 44) / 444) * 100).toFixed(2);
+        const yPct = (((TRACK_Y_POS[br.id] || 38) / TECH_VIEW_H) * 100).toFixed(2);
         const stat = branchStats[br.id] || { done: 0, total: 0 };
-        const shortName = br.name.replace(/\s*공학$/, '').replace(/\s*개량$/, '');
+        const shortName = br.name;
         return `
           <div class="tech-track-label" style="top:${yPct}%;--branch-accent:${escapeHtml(br.accent || '#C084FC')};">
             <div class="tech-track-top">
@@ -848,8 +1141,10 @@ window.ZS = window.ZS || {};
       })
       .join('');
 
-    // SVG edges
-    let edgesSvg = '';
+    // Track horizontal dividers + SVG edges
+    let edgesSvg = TECH_TRACK_DIVIDERS
+      .map((dy) => `<line x1="0" y1="${dy}" x2="1000" y2="${dy}" stroke="rgba(146,154,134,0.16)" stroke-width="1"/>`)
+      .join('');
     for (let i = 0; i < order.length; i++) {
       const tid = order[i];
       const t = tree[tid];
@@ -858,8 +1153,13 @@ window.ZS = window.ZS || {};
       const br = branches.find((b) => b.id === t.branch) || { accent: '#C084FC' };
       const toStatus = evaluateNodeStatus(st, t);
 
-      for (let j = 0; j < t.req.length; j++) {
-        const rid = t.req[j];
+      const orderedReqs = t.req.slice().sort((a, b) => {
+        const ay = TECH_GRAPH_META[a] ? TECH_GRAPH_META[a].y : 0;
+        const by = TECH_GRAPH_META[b] ? TECH_GRAPH_META[b].y : 0;
+        return ay - by;
+      });
+      for (let j = 0; j < orderedReqs.length; j++) {
+        const rid = orderedReqs[j];
         const fromMeta = TECH_GRAPH_META[rid];
         const fromTech = tree[rid];
         if (!fromMeta || !fromTech) continue;
@@ -869,7 +1169,7 @@ window.ZS = window.ZS || {};
           { id: rid, x: fromMeta.x, y: fromMeta.y },
           { id: tid, x: toMeta.x, y: toMeta.y },
           j,
-          t.req.length
+          orderedReqs.length
         );
 
         let edgeState = 'locked';
@@ -880,7 +1180,7 @@ window.ZS = window.ZS || {};
         }
         const isConnSelected = selectedTechId === tid || selectedTechId === rid;
 
-        const strokeCol = edgeState === 'locked' && !isConnSelected ? '#475569' : br.accent || '#C084FC';
+        const strokeCol = edgeState === 'locked' && !isConnSelected ? '#4B5248' : br.accent || '#C084FC';
         const strokeOp = edgeState === 'done' ? '0.92' : edgeState === 'ready' ? '0.88' : isConnSelected ? '0.72' : '0.45';
         const strokeWidth = isConnSelected || edgeState === 'done' ? '2.8' : '2.2';
         const dashAttr = edgeState === 'locked' ? ' stroke-dasharray="5 4"' : '';
@@ -903,7 +1203,7 @@ window.ZS = window.ZS || {};
         const br = branches.find((b) => b.id === t.branch) || { accent: '#C084FC' };
         const info = evaluateNodeStatus(st, t);
         const leftPct = (meta.x / 10).toFixed(2);
-        const topPct = ((meta.y / 444) * 100).toFixed(2);
+        const topPct = ((meta.y / TECH_VIEW_H) * 100).toFixed(2);
         const isSel = selectedTechId === tid;
 
         let topBadge = '';
@@ -927,7 +1227,7 @@ window.ZS = window.ZS || {};
             title="${escapeHtml(`${t.name} (${info.stateLabel} · ${chipLabel})`)} — 클릭: 상세 확인 / 더블클릭: 즉시 연구"
           >
             ${topBadge}
-            <span class="tech-node-icon">${ozIcon(meta.icon || 'res-rp', 24)}</span>
+            <span class="tech-node-icon">${ozIcon(meta.icon || 'res-rp', 20)}</span>
             <span class="tech-node-cost ${chipCls}">${escapeHtml(chipLabel)}</span>
           </button>
         `;
@@ -936,13 +1236,13 @@ window.ZS = window.ZS || {};
 
     wrap.innerHTML = `
       <div class="tech-tier-header-row">
-        <div class="tech-rail-head">공학 트랙</div>
+        <div class="tech-rail-head">연구트랙</div>
         <div class="tech-tier-cols-head">${tierHeadsHtml}</div>
       </div>
       <div class="tech-graph-stage">
         <div class="tech-stage-cols">${colBgsHtml}</div>
         <div class="tech-tracks-rail">${tracksHtml}</div>
-        <svg class="tech-graph-edges" viewBox="0 0 1000 444" preserveAspectRatio="none" aria-hidden="true">${edgesSvg}</svg>
+        <svg class="tech-graph-edges" viewBox="0 0 1000 ${TECH_VIEW_H}" preserveAspectRatio="none" aria-hidden="true">${edgesSvg}</svg>
         <div class="tech-nodes-layer">${nodesHtml}</div>
       </div>
     `;
@@ -961,7 +1261,7 @@ window.ZS = window.ZS || {};
           const state = edgeEl.getAttribute('data-state') || 'locked';
           const accent = edgeEl.getAttribute('data-accent') || '#C084FC';
           const isConn = tid === fromId || tid === toId;
-          const col = state === 'locked' && !isConn ? '#475569' : accent;
+          const col = state === 'locked' && !isConn ? '#4B5248' : accent;
           const op = state === 'done' ? '0.92' : state === 'ready' ? '0.88' : isConn ? '0.72' : '0.45';
           const w = isConn || state === 'done' ? '2.8' : '2.2';
           edgeEl.classList.toggle('selected', isConn);
@@ -975,7 +1275,7 @@ window.ZS = window.ZS || {};
           const state = arrEl.getAttribute('data-state') || 'locked';
           const accent = arrEl.getAttribute('data-accent') || '#C084FC';
           const isConn = tid === fromId || tid === toId;
-          const col = state === 'locked' && !isConn ? '#475569' : accent;
+          const col = state === 'locked' && !isConn ? '#4B5248' : accent;
           const op = state === 'done' ? '0.92' : state === 'ready' ? '0.88' : isConn ? '0.72' : '0.45';
           arrEl.setAttribute('fill', col);
           arrEl.setAttribute('fill-opacity', op);
