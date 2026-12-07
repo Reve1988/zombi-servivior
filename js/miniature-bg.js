@@ -151,10 +151,11 @@ ZS.MiniatureBg = (function () {
       }
       return;
     }
-    let mb = /^(b1_[a-z0-9_]+)_d[0-3]$/.exec(key);
+    let mb = /^(?:b1_[a-z0-9_]+|vending_machine|arcade_neon)_d[0-3]$/.exec(key);
     if (mb) {
+      const pfx = key.slice(0, -3);
       for (let d = 0; d < 4; d++) {
-        const k = mb[1] + '_d' + d;
+        const k = pfx + '_d' + d;
         if (bldgRecs[k]) ensureRec(bldgRecs[k]);
       }
       return;
@@ -558,7 +559,7 @@ ZS.MiniatureBg = (function () {
       }
     }
     if (!isBuildingsEnabled() || !BLDG_MANIFEST) return '';
-    if (itemId.startsWith('b1_') && BLDG_MANIFEST[itemId] && BLDG_MANIFEST[itemId].src) {
+    if ((itemId.startsWith('b1_') || itemId === 'vending_machine' || itemId === 'arcade_neon') && BLDG_MANIFEST[itemId] && BLDG_MANIFEST[itemId].src) {
       return BLDG_MANIFEST[itemId].src;
     }
     const wallMask = (itemId === 'barricade_wall' || itemId === 'tactical_gate') ? 10 : 0;

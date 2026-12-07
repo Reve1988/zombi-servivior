@@ -1167,6 +1167,32 @@
         b1_room_hydroponics: '수경재배실 전용 구역 · Blender 4x (Hydroponics)',
         b1_room_armory: '병기 공방 전용 구역 · Blender 4x (Armory)',
         b1_bunk_bed: '생활관 이층 침대 · 구획 디오라마 슬래브',
+        b1_locker: '개인 관물대 · 구획 디오라마 슬래브',
+        b1_shower_booth: '샤워/세면 부스 · 구획 디오라마 슬래브',
+        b1_air_purifier: '공기청정기 · 구획 디오라마 슬래브',
+        vending_machine: '스마트 음료 자판기 · 구획 디오라마 슬래브',
+        arcade_neon: '네온 아케이드 스테이션 · 구획 디오라마 슬래브',
+        b1_coffee_bar: '에스프레소 커피 바 · 구획 디오라마 슬래브',
+        b1_media_screen: '전술 미디어 스크린 · 구획 디오라마 슬래브',
+        b1_research_desk: '전술 연구 데스크 · 구획 디오라마 슬래브',
+        b1_server_rack: '데이터 서버 랙 · 구획 디오라마 슬래브',
+        b1_specimen_bench: '표본 분석대 · 구획 디오라마 슬래브',
+        b1_holo_table: '홀로 전술 테이블 · 구획 디오라마 슬래브',
+        b1_ess_rack: '지하 ESS 배터리 랙 · 구획 디오라마 슬래브',
+        b1_power_panel: '배전 제어반 · 구획 디오라마 슬래브',
+        b1_backup_gen: '비상 보조 발전기 · 구획 디오라마 슬래브',
+        b1_ceiling_led: '지하 전술 스탠드 조명 · 구획 디오라마 슬래브',
+        b1_pallet_rack: '자재 파렛트 랙 · 구획 디오라마 슬래브',
+        b1_logistics_term: '물류 단말기 · 구획 디오라마 슬래브',
+        b1_ammo_press: '탄약 프레스 라인 · 구획 디오라마 슬래브',
+        b1_rocket_rig: '로켓 탄두 조립대 · 구획 디오라마 슬래브',
+        b1_hydro_bed: '수경 식량 베드 · 구획 디오라마 슬래브',
+        b1_grow_led: '생장 LED 랙 · 구획 디오라마 슬래브',
+        b1_nutrient_tank: '양액 순환 탱크 · 구획 디오라마 슬래브',
+        b1_cold_storage: '저온 식량 저장고 · 구획 디오라마 슬래브',
+        b1_powder_bench: '정밀 장약 작업대 · 구획 디오라마 슬래브',
+        b1_armor_welder: '장갑 용접 벤치 · 구획 디오라마 슬래브',
+        b1_drone_station: '드론 정비 스테이션 · 구획 디오라마 슬래브',
         b1s_door_x: '방폭문 · 가로 경계 (X축)',
         b1s_door_y: '방폭문 · 세로 경계 (Y축)',
         b1s_wall_x: '콘크리트 격벽 · 가로 경계 (X축)',
@@ -1250,11 +1276,12 @@
           const bName = bItem ? bItem.name : bm[1];
           return `${bName} · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
         }
-        const bmBl = /^(b1_(?!dig_|door_|wall_|corridor_|room_|tile_|edge_).+)_d([0-3])$/.exec(key);
+        const bmBl = /^(?:(b1_(?!dig_|door_|wall_|corridor_|room_|tile_|edge_).+)|(vending_machine|arcade_neon))_d([0-3])$/.exec(key);
         if (bmBl) {
-          const dIdx = Number(bmBl[2]);
-          const bItem = DATA.ITEMS && DATA.ITEMS[bmBl[1]];
-          const bName = bItem ? bItem.name : bmBl[1];
+          const itemKey = bmBl[1] || bmBl[2];
+          const dIdx = Number(bmBl[3]);
+          const bItem = DATA.ITEMS && DATA.ITEMS[itemKey];
+          const bName = bItem ? bItem.name : itemKey;
           return `${bName} · Blender 4x · d${dIdx} (${CARDINAL_DIR_NAMES[dIdx]})`;
         }
         return key;
@@ -1266,7 +1293,7 @@
         { id: 'defense', title: '방어', note: '3종 · 방벽(16-마스크)·게이트·스파이크 트랩 (Lv.1~3)' },
         { id: 'base', title: '기지', note: '8종 · 지휘본부(Lv.1~5), 막사·보급소·연구소(Lv.1~4), 수리소(Lv.1~3), 공원·기념비·광장' },
         { id: 'power', title: '전기', note: '4종 · 태양광발전기·풍력발전기(로터 회전)·배터리저장소·탐조등(4방향) (Lv.1~3)' },
-        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (Blender 4x 8종 + B1 캔버스)' },
+        { id: 'underground', title: '지하', note: '33종 · 전체 지하 층(23×23 보드), 구조·구역 타일(5종) 및 전용 설비 27종 (전 항목 Blender 4x 완비 + B1 캔버스)' },
         { id: 'terrain', title: '지형', note: '47종 · 전체 보드 지면, 바닥재 4종(아스팔트 16-마스크·스틸 데크·테라스 타일·해저드 패드), 고지대(18)·경사로(12)·장애물(12)' }
       ];
 

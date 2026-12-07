@@ -1145,10 +1145,22 @@ def main():
         if idx + 1 < len(argv):
             only_mode = argv[idx + 1]
 
-    partial_modes = ("step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk")
+    partial_modes = (
+        "step4", "step5", "step7", "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4",
+        "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2",
+        "wall", "gate", "razor", "defense3", "wall_mounts",
+        "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk",
+        "b1_quarters", "b1_lounge", "b1_research", "b1_power", "b1_supply", "b1_hydro", "b1_armory", "b1_gadgets_all",
+    )
     os.makedirs(OUT_DIR, exist_ok=True)
     manifest = load_existing_manifest() if only_mode in partial_modes else {}
-    if only_mode in ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk") and len(manifest) < 120:
+    if only_mode in (
+        "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4",
+        "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2",
+        "wall", "gate", "razor", "defense3", "wall_mounts",
+        "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk",
+        "b1_quarters", "b1_lounge", "b1_research", "b1_power", "b1_supply", "b1_hydro", "b1_armory", "b1_gadgets_all",
+    ) and len(manifest) < 120:
         raise RuntimeError(f"Expected >=120 existing manifest entries for --only {only_mode}, found {len(manifest)}")
 
     if only_mode == "hq":
@@ -1309,7 +1321,48 @@ def main():
         print("[PilotBldg] Rendering b1_bunk_bed catalog & 4-dir in-game sprites (5 sprites)...", flush=True)
         manifest.update(b1_bunk_bed_builder_153.render_b1_bunk_bed_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
-    single_family_modes = ("hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4", "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2", "wall", "gate", "razor", "defense3", "wall_mounts", "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk")
+    if only_mode in ("b1_quarters", "b1_gadgets_all"):
+        import b1_gadgets_quarters_153  # noqa: E402
+        print("[PilotBldg] Rendering B1 Quarters gadgets (15 sprites)...", flush=True)
+        manifest.update(b1_gadgets_quarters_153.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("b1_lounge", "b1_gadgets_all"):
+        import b1_gadgets_lounge_153  # noqa: E402
+        print("[PilotBldg] Rendering B1 Lounge gadgets (20 sprites)...", flush=True)
+        manifest.update(b1_gadgets_lounge_153.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("b1_research", "b1_gadgets_all"):
+        import b1_gadgets_research_153  # noqa: E402
+        print("[PilotBldg] Rendering B1 Research Lab gadgets (20 sprites)...", flush=True)
+        manifest.update(b1_gadgets_research_153.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("b1_power", "b1_gadgets_all"):
+        import b1_gadgets_power_153  # noqa: E402
+        print("[PilotBldg] Rendering B1 Power Vault & Light gadgets (20 sprites)...", flush=True)
+        manifest.update(b1_gadgets_power_153.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("b1_supply", "b1_gadgets_all"):
+        import b1_gadgets_supply_153  # noqa: E402
+        print("[PilotBldg] Rendering B1 Supply Depot gadgets (20 sprites)...", flush=True)
+        manifest.update(b1_gadgets_supply_153.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("b1_hydro", "b1_gadgets_all"):
+        import b1_gadgets_hydro_153  # noqa: E402
+        print("[PilotBldg] Rendering B1 Hydroponics gadgets (20 sprites)...", flush=True)
+        manifest.update(b1_gadgets_hydro_153.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    if only_mode in ("b1_armory", "b1_gadgets_all"):
+        import b1_gadgets_armory_153  # noqa: E402
+        print("[PilotBldg] Rendering B1 Armory gadgets (15 sprites)...", flush=True)
+        manifest.update(b1_gadgets_armory_153.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+
+    single_family_modes = (
+        "hq", "solar", "wind", "battery", "tent", "supply", "lab", "infra4",
+        "rifle", "shotgun", "sniper", "combat3", "combat_fix", "support5", "flood4", "vulcan", "missile", "auto2",
+        "wall", "gate", "razor", "defense3", "wall_mounts",
+        "b1_elevator", "b1_door", "b1_dig", "b1_dig_dirt", "b1_dig_t3", "b1_corridor", "b1_rooms", "b1_bunk_bed", "b1_rooms_bunk",
+        "b1_quarters", "b1_lounge", "b1_research", "b1_power", "b1_supply", "b1_hydro", "b1_armory", "b1_gadgets_all",
+    )
     if only_mode not in ("step4", "step5", "step7") + single_family_modes:
         print("[PilotBldg] Rendering wall Lv.2 (16 masks)...", flush=True)
         manifest.update(wall_builder_153.render_wall_level_masks(2, setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
@@ -1413,6 +1466,12 @@ def main():
         manifest.update(b1_corridor_builder_153.render_b1_corridor_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
         manifest.update(b1_rooms_builder_153.render_b1_rooms_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
         manifest.update(b1_bunk_bed_builder_153.render_b1_bunk_bed_sprites(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
+        import b1_gadgets_quarters_153, b1_gadgets_lounge_153, b1_gadgets_research_153, b1_gadgets_power_153, b1_gadgets_supply_153, b1_gadgets_hydro_153, b1_gadgets_armory_153  # noqa: E402
+        for _mod in (
+            b1_gadgets_quarters_153, b1_gadgets_lounge_153, b1_gadgets_research_153,
+            b1_gadgets_power_153, b1_gadgets_supply_153, b1_gadgets_hydro_153, b1_gadgets_armory_153,
+        ):
+            manifest.update(_mod.render_all(setup_sprite_scene, add_shadow_catcher, OUT_DIR, ASSET_REL))
 
     js_out = (
         "window.ZS = window.ZS || {};\n"
