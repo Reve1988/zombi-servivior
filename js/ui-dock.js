@@ -12,6 +12,7 @@ window.ZS = window.ZS || {};
 
   let lastDockSig = '';
   let lastDockCategory = '';
+  let lastTabsSig = '';
   let lastTipStateKey = '';
   let lastTipVisible = false;
   let cachedTipW = 240;
@@ -38,6 +39,7 @@ window.ZS = window.ZS || {};
     if (st && st.activeLayer === 'underground') {
       const b1Cats = ZS.DATA.B1_CATEGORIES || [];
       const activeB1 = uiState.activeB1Category || 'b1_ops';
+      lastTabsSig = 'b1:' + activeB1;
       b1Cats.forEach((cat) => {
         const isActive = cat.id === activeB1;
         const btn = document.createElement('button');
@@ -50,11 +52,12 @@ window.ZS = window.ZS || {};
         btn.setAttribute('aria-label', cat.label);
         btn.addEventListener('click', () => {
           uiState.activeB1Category = cat.id;
+          renderCategoryTabs();
           if (uiState.mode !== 'inspect') {
             setToolMode('inspect');
           } else {
-            renderCategoryTabs();
             renderItemCards();
+            if (U.onTutorialStateChanged) U.onTutorialStateChanged();
           }
         });
         wrap.appendChild(btn);
@@ -62,6 +65,7 @@ window.ZS = window.ZS || {};
       return;
     }
 
+    lastTabsSig = 'sf:' + uiState.activeCategory;
     ZS.DATA.CATEGORIES.forEach((cat) => {
       const isActive = uiState.activeCategory === cat.id;
       const btn = document.createElement('button');
@@ -575,6 +579,12 @@ window.ZS = window.ZS || {};
   function renderItemCards() {
     const container = document.getElementById('item-cards');
     const st = ZS.Game.state;
+    const expectedTabsSig = (st && st.activeLayer === 'underground')
+      ? `b1:${uiState.activeB1Category || 'b1_ops'}`
+      : `sf:${uiState.activeCategory}`;
+    if (expectedTabsSig !== lastTabsSig) {
+      renderCategoryTabs();
+    }
     if (st && st.activeLayer === 'underground') {
       if (!uiState.activeB1Category || uiState.activeB1Category === 'b1_ops') {
         renderB1DockCards(container, st);
