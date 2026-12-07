@@ -815,16 +815,22 @@ window.ZS = window.ZS || {};
         leftClickTrack = null;
         uiState.b1DragStart = null;
         uiState.b1DragCurrent = null;
-        if (
-          uiState.mode === 'inspect' &&
-          !uiState.activeSkill &&
-          ZS.Game.state.activeLayer !== 'underground' &&
-          U.canSurfaceRightClickRotate
-        ) {
-          const g = ZS.Iso.screenToGrid(e.clientX, e.clientY);
-          if (U.canSurfaceRightClickRotate(g.tx, g.ty) && U.handleSurfaceRotateAction) {
-            U.handleSurfaceRotateAction(g.tx, g.ty, true);
-            return;
+        const g = ZS.Iso.screenToGrid(e.clientX, e.clientY);
+        if (!uiState.activeSkill) {
+          if (ZS.Game.state.activeLayer === 'underground') {
+            if (ZS.Game.state.phase === 'day' && U.rotateActiveB1Gadget && U.rotateActiveB1Gadget({ fromRightClick: true, tx: g.tx, ty: g.ty })) {
+              uiState.pointerClient = { x: e.clientX, y: e.clientY, inside: true };
+              uiState.hoverTile = { tx: g.tx, ty: g.ty };
+              U.updateCursorTooltip();
+              return;
+            }
+          } else if (U.canSurfaceRightClickRotate && U.canSurfaceRightClickRotate(g.tx, g.ty) && U.handleSurfaceRotateAction) {
+            if (U.handleSurfaceRotateAction(g.tx, g.ty, true)) {
+              uiState.pointerClient = { x: e.clientX, y: e.clientY, inside: true };
+              uiState.hoverTile = { tx: g.tx, ty: g.ty };
+              U.updateCursorTooltip();
+              return;
+            }
           }
         }
         const hadActiveContext = uiState.mode !== 'inspect' || !!uiState.activeSkill || !!uiState.inspectedTile;

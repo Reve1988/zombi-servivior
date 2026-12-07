@@ -85,6 +85,11 @@ window.ZS = window.ZS || {};
 
   function selectB1Tool(toolDef) {
     if (!toolDef) return;
+    if (uiState.mode === toolDef.mode && uiState.selectedB1ToolId === toolDef.id) {
+      if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
+      setToolMode('inspect');
+      return;
+    }
     setToolMode(toolDef.mode, toolDef.id, toolDef.role || null);
   }
 
@@ -223,6 +228,11 @@ window.ZS = window.ZS || {};
 
   function selectBuildCard(def) {
     if (!def) return;
+    if (uiState.mode === 'build' && uiState.selectedItemId === def.id) {
+      if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
+      setToolMode('inspect');
+      return;
+    }
     const st = ZS.Game.state;
     const lock = getCardLockState(def, st);
     if (lock.isLocked) {
@@ -750,7 +760,7 @@ window.ZS = window.ZS || {};
     const rDef = def.requiredRole && ZS.DATA.B1_ROOMS ? ZS.DATA.B1_ROOMS[def.requiredRole] : null;
     const catIcon = (rDef && rDef.iconId) || (def.b1Category === 'b1_living' ? 'b1-living' : 'b1-systems');
     const roleTag = rDef ? `<span class="cost-chip b1-role-chip">${escapeHtml(rDef.name)} 전용</span>` : '';
-    const rotChip = `<span class="cost-chip">방향: ${escapeHtml(getB1RotLabel(uiState.b1BuildRot))} (R 회전)</span>`;
+    const rotChip = `<span class="cost-chip">방향: ${escapeHtml(getB1RotLabel(uiState.b1BuildRot))} (우클릭·R 회전)</span>`;
     const costBuilt = st ? buildItemCostChipsHtml(def, st) : { html: '' };
     const vCount = st ? ((st.freeVouchers && st.freeVouchers[def.id]) || 0) : 0;
     const costHtml = vCount > 0
@@ -772,15 +782,15 @@ window.ZS = window.ZS || {};
       thumbItemId: def.id,
       iconId: 'tool-move',
       title: `${def.name} 이동 중`,
-      tagHtml: `<span class="cost-chip">방향: ${escapeHtml(rotLabel)} (R 회전)</span>`,
+      tagHtml: `<span class="cost-chip">방향: ${escapeHtml(rotLabel)} (우클릭·R 회전)</span>`,
       descHtml: '배치할 빈 지하 타일을 클릭하세요.'
     });
   }
 
   function rotateActiveB1Gadget(options) {
-    const st = ZS.Game.state;
-    if (!st || st.activeLayer !== 'underground') return false;
-    const allowInspect = !(options && options.fromRightClick);
+    const st = ZS.Game && ZS.Game.state;
+    if (!st || st.activeLayer !== 'underground' || st.phase !== 'day') return false;
+    const fromRightClick = !!(options && options.fromRightClick);
 
     if (uiState.mode === 'build' && uiState.selectedItemId) {
       const def = ZS.DATA.ITEMS[uiState.selectedItemId];
@@ -805,13 +815,20 @@ window.ZS = window.ZS || {};
       return true;
     }
 
-    if (allowInspect && uiState.mode === 'inspect' && uiState.inspectedTile) {
-      const { tx, ty } = uiState.inspectedTile;
+    if (uiState.mode === 'inspect' && !uiState.activeSkill) {
       const ug = st.underground;
-      const g = ug && ug.b1StructGrid && ug.b1StructGrid[ty] && ug.b1StructGrid[ty][tx];
+      const B1_SIZE = ZS.DATA.B1_SIZE || 23;
+      const target = fromRightClick
+        ? (options && Number.isInteger(options.tx) && Number.isInteger(options.ty) ? { tx: options.tx, ty: options.ty } : null)
+        : (uiState.inspectedTile || uiState.hoverTile);
+      if (!target || target.tx < 0 || target.ty < 0 || target.tx >= B1_SIZE || target.ty >= B1_SIZE) return false;
+      const g = ug && ug.b1StructGrid && ug.b1StructGrid[target.ty] && ug.b1StructGrid[target.ty][target.tx];
       if (!g) return false;
-      if (ZS.Game.rotateB1ItemAt && ZS.Game.rotateB1ItemAt(tx, ty, 1)) {
-        inspectTileAt(tx, ty);
+      if (ZS.Game.rotateB1ItemAt && ZS.Game.rotateB1ItemAt(target.tx, target.ty, 1)) {
+        if (fromRightClick || (uiState.inspectedTile && uiState.inspectedTile.tx === target.tx && uiState.inspectedTile.ty === target.ty)) {
+          uiState.inspectedTile = { tx: target.tx, ty: target.ty };
+          inspectTileAt(target.tx, target.ty);
+        }
         updateCursorTooltip();
         return true;
       }
@@ -823,7 +840,7 @@ window.ZS = window.ZS || {};
     if (!def) return '';
     const mountNote = def.canMountOnWall ? ' · Lv.2+ 성벽 상부 거치 가능' : '';
     const rotNote = def.id === 'led_floodlight'
-      ? ` · 전방: ${getFloodDirLabel(uiState.surfaceBuildDir)} [R 회전]`
+      ? ` · 전방: ${getFloodDirLabel(uiState.surfaceBuildDir)} [우클릭·R 회전]`
       : '';
     return `${escapeHtml(def.desc || '')}${mountNote}${rotNote}`;
   }
@@ -853,8 +870,17 @@ window.ZS = window.ZS || {};
 
   function canSurfaceRightClickRotate(tx, ty) {
     const st = ZS.Game && ZS.Game.state;
-    if (!st || st.activeLayer === 'underground') return false;
-    if (uiState.mode !== 'inspect' || uiState.activeSkill) return false;
+    if (!st || st.activeLayer === 'underground' || uiState.activeSkill) return false;
+    if (st.phase === 'day' && uiState.mode === 'build' && uiState.selectedItemId === 'led_floodlight') {
+      return true;
+    }
+    if (st.phase === 'day' && uiState.mode === 'move' && uiState.movingSource) {
+      const s = uiState.movingSource;
+      const cell = st.structGrid && st.structGrid[s.ty] && st.structGrid[s.ty][s.tx];
+      const unit = cell && (cell.mounted || cell);
+      return !!(unit && unit.id === 'led_floodlight');
+    }
+    if (uiState.mode !== 'inspect') return false;
     const N = ZS.DATA.GRID_SIZE;
     if (st.phase !== 'gameover' && tx >= 0 && ty >= 0 && tx < N && ty < N) {
       const cell = st.structGrid && st.structGrid[ty] && st.structGrid[ty][tx];
