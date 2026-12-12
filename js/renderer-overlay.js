@@ -1465,15 +1465,11 @@ window.ZS = window.ZS || {};
       ctx.globalAlpha = Math.max(0, alpha);
       const fontPx = Math.max(12, Math.round((ft.size || 12) * Math.min(1.25, Math.max(0.95, zScale))));
       ctx.font = `bold ${fontPx}px 'Pretendard', 'Segoe UI', sans-serif`;
-      if (ft.strokeColor) {
-        ctx.strokeStyle = ft.strokeColor;
-        ctx.lineWidth = 2.2 * Math.min(1.2, zScale);
-        ctx.lineJoin = 'round';
-        ctx.strokeText(ft.text, p.x, p.y);
-      } else {
-        ctx.fillStyle = P.outlineDark || 'rgba(0,0,0,0.75)';
-        ctx.fillText(ft.text, p.x + 1, p.y + 1);
-      }
+      ctx.strokeStyle = ft.strokeColor || P.outlineDark || '#161A17';
+      ctx.lineWidth = Math.max(3, 3.2 * Math.min(1.25, Math.max(0.95, zScale)));
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+      ctx.strokeText(ft.text, p.x, p.y);
       ctx.fillStyle = ft.color || '#ffffff';
       ctx.fillText(ft.text, p.x, p.y);
     }
