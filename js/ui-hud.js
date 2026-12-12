@@ -853,29 +853,7 @@ window.ZS = window.ZS || {};
     return null;
   }
 
-  function getPopTutorialGoal(st) {
-    if (!st) return null;
-    if (ZS.Game && ZS.Game.isBriefingsEnabled && !ZS.Game.isBriefingsEnabled()) return null;
-    const b = activeBriefingState.briefing;
-    if (st.wave === 1 && ((b && b.tutorialWave === 1) || !(st.onboarding && st.onboarding.seenW1NightTour))) {
-      const jobs = st.jobs || { combat: 0, research: 0, prod: 0 };
-      if (jobs.combat === 2 && jobs.prod === 2 && jobs.research === 2 && (!b || activeBriefingState.completedSteps.has(3))) {
-        return null;
-      }
-      return { mode: 'exact', combat: 2, prod: 2, research: 2 };
-    }
-    if (b && b.tutorialWave === 2 && !activeBriefingState.completedSteps.has(3)) {
-      return { mode: 'combat_min', targetCombat: 4 };
-    }
-    if (b && b.tutorialWave === 3 && !activeBriefingState.completedSteps.has(2)) {
-      const targetResearch = Math.min((st.jobCaps && st.jobCaps.research) || 4, 4);
-      return { mode: 'research_min', targetResearch };
-    }
-    if (b && b.tutorialWave === 4 && !activeBriefingState.completedSteps.has(5)) {
-      const targetCombat = Math.min((st.jobCaps && st.jobCaps.combat) || 5, 5);
-      const targetProd = Math.min((st.jobCaps && st.jobCaps.prod) || 4, 3);
-      return { mode: 'w4_split', targetCombat, targetProd };
-    }
+  function getPopTutorialGoal() {
     return null;
   }
 
@@ -946,7 +924,6 @@ window.ZS = window.ZS || {};
     if (!st || st.phase !== 'day') return '';
     if (ZS.Game && ZS.Game.isBriefingsEnabled && !ZS.Game.isBriefingsEnabled()) return '';
     const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
-    const jobs = st.jobs || { combat: 0, research: 0, prod: 0 };
 
     if ((st.wave || 1) === 1) {
       const ob = st.onboarding || {};
@@ -964,9 +941,6 @@ window.ZS = window.ZS || {};
       if (!(botPost && botPost.id === 'shotgun_post')) {
         return '먼저 본부 아래쪽 지정 위치에 초소를 1기 배치하세요.';
       }
-      if (!(jobs.combat === 2 && jobs.prod === 2 && jobs.research === 2)) {
-        return `인구 배치 [P]에서 전투 2 · 연구 2 · 생산 2로 배치해야 전투를 시작할 수 있습니다. (현재 ${jobs.combat || 0}/${jobs.research || 0}/${jobs.prod || 0})`;
-      }
       return '';
     }
 
@@ -983,9 +957,6 @@ window.ZS = window.ZS || {};
         if (!activeBriefingState.completedSteps.has(2)) {
           return '먼저 본부와 게이트 사이에 벙커를 건설하세요.';
         }
-        if ((jobs.combat || 0) < 4) {
-          return `인구 배치 [P]에서 전투요원을 4명으로 배치해야 전투를 시작할 수 있습니다. (현재 ${jobs.combat || 0}/4)`;
-        }
       }
     }
 
@@ -997,10 +968,6 @@ window.ZS = window.ZS || {};
         }
         if (!activeBriefingState.completedSteps.has(1)) {
           return '먼저 연구소를 건설하세요.';
-        }
-        const targetR = Math.min((st.jobCaps && st.jobCaps.research) || 4, 4);
-        if ((jobs.research || 0) < targetR) {
-          return `인구 배치 [P]에서 연구요원을 ${targetR}명으로 배치해야 전투를 시작할 수 있습니다. (현재 ${jobs.research || 0}/${targetR})`;
         }
       }
     }
@@ -1022,9 +989,6 @@ window.ZS = window.ZS || {};
         }
         if (!activeBriefingState.completedSteps.has(4)) {
           return '먼저 본부 왼쪽에 보급소를 건설하세요.';
-        }
-        if ((jobs.combat || 0) < 5 || (jobs.prod || 0) < 3) {
-          return `인구 배치 [P]에서 전투 5명 · 생산 3명 이상으로 배치해야 전투를 시작할 수 있습니다. (현재 전투 ${jobs.combat || 0}/5 · 생산 ${jobs.prod || 0}/3)`;
         }
       }
     }
@@ -1134,12 +1098,11 @@ window.ZS = window.ZS || {};
     if (b.tutorialWave === 1) {
       const botPost = st.structGrid[HQ.y + 1] && st.structGrid[HQ.y + 1][HQ.x + 1];
       const botHasPost = !!(botPost && botPost.id === 'shotgun_post');
-      const jobsExact = jobs.combat === 2 && jobs.prod === 2 && jobs.research === 2;
       const tourDone = !!(st.onboarding && st.onboarding.seenW1NightTour) || st.phase === 'night';
       if (activeBriefingState.manualDone.has(0)) done.add(0);
       if (activeBriefingState.manualDone.has(1)) done.add(1);
       if (botHasPost) done.add(2);
-      if (botHasPost && jobsExact) done.add(3);
+      if (botHasPost) done.add(3);
       if (tourDone) done.add(4);
     } else if (b.tutorialWave === 2) {
       if (activeBriefingState.manualDone.has(0)) done.add(0);
@@ -1149,13 +1112,12 @@ window.ZS = window.ZS || {};
       const hasBunker = !!(bunkerSpot && bunkerSpot.id === 'rifle_bunker') || countStructuresById(st, 'rifle_bunker') >= (base.bunkers || 0) + 1;
       if (hasBarracks) done.add(1);
       if (hasBunker) done.add(2);
-      if (hasBunker && (jobs.combat || 0) >= 4) done.add(3);
+      if (hasBunker) done.add(3);
     } else if (b.tutorialWave === 3) {
       const labOk = countStructuresById(st, 'research_lab') >= (base.labs || 0) + 1;
-      const targetR = Math.min((st.jobCaps && st.jobCaps.research) || 4, 4);
       if (countStructuresById(st, 'field_tent') >= (base.fieldTents || 0) + 1) done.add(0);
       if (labOk) done.add(1);
-      if (labOk && (jobs.research || 0) >= targetR) done.add(2);
+      if (labOk) done.add(2);
     } else if (b.tutorialWave === 4) {
       const hasSniperTech = !!(ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel('inf_sniper') > 0);
       const hasWorkshopTech = !!(ZS.Game && ZS.Game.getTechLevel && ZS.Game.getTechLevel('inf_workshop') > 0);
@@ -1168,7 +1130,7 @@ window.ZS = window.ZS || {};
       if (hasWorkshopTech) done.add(2);
       if (activeBriefingState.manualDone.has(3) || workshopBuilt) done.add(3);
       if (workshopBuilt) done.add(4);
-      if (sniperBuilt && workshopBuilt && (jobs.combat || 0) >= 5 && (jobs.prod || 0) >= 3) done.add(5);
+      if (sniperBuilt && workshopBuilt) done.add(5);
     } else if (b.tutorialWave === 5) {
       const fStatus = getW5FenceShiftStatus(st);
       const rowShifted = fStatus.unshifted.length === 0 && fStatus.shiftedCount >= 1;
