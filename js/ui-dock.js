@@ -326,7 +326,7 @@ window.ZS = window.ZS || {};
       return { html: `${ozIcon('res-agent', 13)}<span>슬롯 ${maxC}명 · 무전력</span>`, cls: 'tag-manned' };
     }
     if (def.id === 'supply_workshop') {
-      return { html: `${ozIcon('act-repair', 13, 'icon-ap')}<span>생산 +${def.prodSlots || 2}자리 · 무전력</span>`, cls: 'tag-manned' };
+      return { html: `${ozIcon('job-prod', 13, 'icon-ap')}<span>생산 +${def.prodSlots || 2}자리 · 무전력</span>`, cls: 'tag-manned' };
     }
     if (def.id === 'research_lab') {
       return { html: `${ozIcon('res-rp', 13, 'icon-rp')}<span>연구 +${def.researchSlots || 2}자리 · 무전력</span>`, cls: 'tag-manned' };
@@ -1791,9 +1791,9 @@ window.ZS = window.ZS || {};
           return `
             <div class="exchange-row">
               <div class="exchange-rate">
-                <span class="inline-icon-text">${ozIcon(fromMeta.icon, 14, fromMeta.cls)}<b>${r.cost}</b></span>
+                <span class="inline-icon-text">${ozIcon(fromMeta.icon, 14, fromMeta.cls)}<span>${escapeHtml(fromMeta.name)}</span> <b>${r.cost}</b></span>
                 <span class="exchange-arrow">→</span>
-                <span class="inline-icon-text">${ozIcon(toMeta.icon, 14, toMeta.cls)}<b>+${r.give}</b></span>
+                <span class="inline-icon-text">${ozIcon(toMeta.icon, 14, toMeta.cls)}<span>${escapeHtml(toMeta.name)}</span> <b>+${r.give}</b></span>
                 ${quotaHtml}
               </div>
               <div class="exchange-btns">${btnsHtml}</div>
@@ -1822,12 +1822,13 @@ window.ZS = window.ZS || {};
               return `<button type="button" class="exchange-mult-btn emg-supply-btn" data-emg-id="${escapeHtml(item.id)}" data-mult="${mult}" ${disabled} data-pop-title="${escapeHtml(item.name)}" data-pop-badge="×${mult}" data-pop-highlight="코인 ${need} → +${gain} (${curVal}/${capVal} · 잔여 ${rem}/${limit})" data-pop-tone="gold">×${mult}</button>`;
             })
             .join('');
+          const supName = item.supply === 'food' ? '식량' : item.supply === 'ammo' ? '탄환' : '로켓';
           return `
             <div class="exchange-row supply-emg-row">
               <div class="exchange-rate">
-                <span class="inline-icon-text">${ozIcon('res-coin', 14, 'icon-coin')}<b>${unitCost}</b></span>
+                <span class="inline-icon-text">${ozIcon('res-coin', 14, 'icon-coin')}<span>코인</span> <b>${unitCost}</b></span>
                 <span class="exchange-arrow">→</span>
-                <span class="inline-icon-text">${ozIcon(item.icon, 14, item.cls)}<b>+${item.give}</b></span>
+                <span class="inline-icon-text">${ozIcon(item.icon, 14, item.cls)}<span>${supName}</span> <b>+${item.give}</b></span>
                 <span class="trader-section-sub">(${curVal}/${capVal})</span>
                 ${quotaHtml}
               </div>
@@ -1920,9 +1921,22 @@ window.ZS = window.ZS || {};
       let iconVisualHtml = '';
       if (offer.type === 'free_item' && offer.itemId && ZS.Renderer.renderItemThumbnail) {
         const tierOpt = offer.spawnTier || (offer.itemId === 'shelter_pod' ? 3 : 1);
-        const thumbSrc = ZS.Renderer.renderItemThumbnail(offer.itemId, 44, tierOpt);
-        iconVisualHtml = `<span class="offer-icon-box"><img class="offer-thumb" src="${thumbSrc}" width="36" height="36" alt="" /></span>`;
-      } else {
+        const thumbSrc = ZS.Renderer.renderItemThumbnail(offer.itemId, 72, tierOpt);
+        const def = ZS.DATA.ITEMS && ZS.DATA.ITEMS[offer.itemId];
+        const fallbackSvg = offer.itemId === 'vending_machine' || offer.itemId === 'arcade_neon'
+          ? 'b1-lounge'
+          : (def && def.category === 'decor')
+          ? 'cat-decor'
+          : 'cat-infra';
+        if (thumbSrc) {
+          const isSmallProp = offer.itemId === 'vending_machine' || offer.itemId === 'arcade_neon';
+          const thumbCls = isSmallProp ? 'offer-thumb is-diorama-prop' : 'offer-thumb';
+          iconVisualHtml = `<span class="offer-icon-box is-thumb-box"><img class="${thumbCls}" src="${thumbSrc}" width="30" height="30" alt="${escapeHtml(offer.name || '')}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-block';" />${ozIcon(fallbackSvg, 20, 'icon-muted', 'display:none;')}</span>`;
+        } else {
+          iconVisualHtml = `<span class="offer-icon-box">${ozIcon(fallbackSvg, 20, 'icon-muted')}</span>`;
+        }
+      }
+      if (!iconVisualHtml) {
         const svgId =
           offer.svgIcon ||
           (offer.id === 'wood_pack'
@@ -2789,7 +2803,7 @@ window.ZS = window.ZS || {};
       } else if (def.subType === 'housing') {
         statSummary = `${ozIcon('res-agent', 13)}수용 +${prof.popCap}명 · ${ozIcon('res-cozy', 13, 'icon-coin')}안락함 +${prof.cozy}`;
       } else if (def.id === 'supply_workshop') {
-        statSummary = `${ozIcon('act-repair', 13, 'icon-ap')}생산 +${prof.prodSlots}자리 · 탄환+${prof.dawnAmmo || 0} · ${ozIcon('res-cozy', 13, 'icon-coin')}안락함 +${prof.cozy}`;
+        statSummary = `${ozIcon('job-prod', 13, 'icon-ap')}생산 +${prof.prodSlots}자리 · 탄환+${prof.dawnAmmo || 0} · ${ozIcon('res-cozy', 13, 'icon-coin')}안락함 +${prof.cozy}`;
       } else if (def.id === 'research_lab') {
         statSummary = `${ozIcon('res-rp', 13, 'icon-rp')}연구 직무 +${prof.researchSlots}자리 · ${ozIcon('res-cozy', 13, 'icon-coin')}안락함 +${prof.cozy}`;
       } else if (def.id === 'led_floodlight') {

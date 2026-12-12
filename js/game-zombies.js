@@ -51,6 +51,91 @@ window.ZS = window.ZS || {};
     return +(baseRate * mult).toFixed(2);
   }
 
+  const DMG_AGG_WINDOW = 0.08;
+  const damageTextAgg = new Map();
+  let dmgTextJitterSeq = 0;
+
+  function findNonOverlappingTextPos(gx, gy, zPx) {
+    const offsets = [
+      [0, 0, 0],
+      [-0.30, 0.14, 14],
+      [0.30, -0.14, 14],
+      [0, 0, 26],
+      [-0.42, -0.12, 24],
+      [0.42, 0.12, 24]
+    ];
+    for (let k = 0; k < offsets.length; k++) {
+      const cx = gx + offsets[k][0];
+      const cy = gy + offsets[k][1];
+      const cz = zPx + offsets[k][2];
+      let collided = false;
+      for (let i = 0; i < state.floatingTexts.length; i++) {
+        const ft = state.floatingTexts[i];
+        if (ft.life <= ft.maxLife * 0.45) continue;
+        if (Math.hypot(ft.x - cx, ft.y - cy) < 0.28 && Math.abs(ft.z - cz) < 12) {
+          collided = true;
+          break;
+        }
+      }
+      if (!collided) return { x: cx, y: cy, z: cz };
+    }
+    return { x: gx, y: gy, z: zPx };
+  }
+
+  function recordDamageFloatingText(z, dmg, textColor, isCrit) {
+    const targetKey = z.uid != null ? z.uid : z;
+    const bucketKey = isCrit ? 'crit' : 'norm';
+    let entry = damageTextAgg.get(targetKey);
+    if (!entry) {
+      entry = { norm: null, crit: null };
+      damageTextAgg.set(targetKey, entry);
+    }
+
+    const baseColor = isCrit ? (DATA.PALETTE.critText || '#FFFFFF') : (textColor || '#FFFFFF');
+    const baseStroke = isCrit ? (DATA.PALETTE.critStroke || '#FF4D6D') : (DATA.PALETTE.outlineDark || '#161A17');
+    const fontSize = isCrit ? 13 : 12;
+    const prev = entry[bucketKey];
+
+    if (prev && prev.remaining > 0 && (!prev.ft || state.floatingTexts.indexOf(prev.ft) !== -1)) {
+      prev.totalDmg += dmg;
+      if (prev.ft) {
+        prev.ft.text = isCrit ? `${prev.totalDmg}!` : `${prev.totalDmg}`;
+        prev.ft.life = prev.ft.maxLife;
+      } else if (prev.totalDmg >= 15 || isCrit) {
+        const jitterX = ((dmgTextJitterSeq++ % 5) - 2) * 0.045;
+        prev.ft = addFloatingText(
+          z.x + jitterX,
+          z.y,
+          18,
+          isCrit ? `${prev.totalDmg}!` : `${prev.totalDmg}`,
+          baseColor,
+          fontSize,
+          baseStroke
+        );
+      }
+      return;
+    }
+
+    const nextAgg = {
+      totalDmg: dmg,
+      remaining: DMG_AGG_WINDOW,
+      ft: null
+    };
+    if (dmg >= 15 || isCrit) {
+      const jitterX = ((dmgTextJitterSeq++ % 5) - 2) * 0.045;
+      nextAgg.ft = addFloatingText(
+        z.x + jitterX,
+        z.y,
+        18,
+        isCrit ? `${dmg}!` : `${dmg}`,
+        baseColor,
+        fontSize,
+        baseStroke
+      );
+    }
+    entry[bucketKey] = nextAgg;
+  }
+
   function damageZombie(index, amount, textColor, isCrit, sourceUid) {
     const z = state.zombies[index];
     if (!z) return;
@@ -60,16 +145,8 @@ window.ZS = window.ZS || {};
     z.hitFlash = 1.0;
     spawnBurstParticles(z.x, z.y, 10, DATA.PALETTE.danger, 3);
 
-    if (sourceUid !== '__silent_text__' && (dmg >= 15 || isCrit)) {
-      addFloatingText(
-        z.x + (Math.random() - 0.5) * 0.25,
-        z.y,
-        18,
-        isCrit ? `${dmg}!` : `${dmg}`,
-        isCrit ? DATA.PALETTE.critText : textColor || '#fff',
-        isCrit ? 13 : 12,
-        isCrit ? DATA.PALETTE.critStroke : null
-      );
+    if (sourceUid !== '__silent_text__') {
+      recordDamageFloatingText(z, dmg, textColor, !!isCrit);
     }
 
     if (z.hp <= 0) {
@@ -508,7 +585,7 @@ window.ZS = window.ZS || {};
           hqStruct.hitFlash = 1.0;
           triggerScreenShake(5.0, 0.28);
           spawnBurstParticles(hqCx, hqCy, 14, DATA.PALETTE.danger, 5);
-          addFloatingText(hqCx, hqCy, 28, `-${hqDmg}`, DATA.PALETTE.danger, 12);
+          addFloatingText(hqCx, hqCy, 28, `-${hqDmg}`, DATA.PALETTE.danger, 12, DATA.PALETTE.outlineDark);
           if (hqStruct.hp <= 0) {
             hqStruct.hp = 0;
             spawnStructureDebris(hqCx, hqCy, 'command_hq', 18);
@@ -1364,20 +1441,40 @@ window.ZS = window.ZS || {};
   }
 
   function addFloatingText(gx, gy, zPx, text, color, size, strokeColor) {
-    state.floatingTexts.push({
-      x: gx,
-      y: gy,
-      z: zPx,
+    const pos = findNonOverlappingTextPos(gx, gy, zPx);
+    const entry = {
+      x: pos.x,
+      y: pos.y,
+      z: pos.z,
       text,
       color,
       strokeColor: strokeColor || null,
       size: size || 12,
       life: 1.15,
       maxLife: 1.15
-    });
+    };
+    state.floatingTexts.push(entry);
+    return entry;
   }
 
   function updateFloatingTexts(dt) {
+    if (state.floatingTexts.length === 0 && damageTextAgg.size > 0) {
+      damageTextAgg.clear();
+    } else if (damageTextAgg.size > 0 && dt > 0) {
+      damageTextAgg.forEach((entry, key) => {
+        if (entry.norm) {
+          entry.norm.remaining -= dt;
+          if (entry.norm.remaining <= 0) entry.norm = null;
+        }
+        if (entry.crit) {
+          entry.crit.remaining -= dt;
+          if (entry.crit.remaining <= 0) entry.crit = null;
+        }
+        if (!entry.norm && !entry.crit) {
+          damageTextAgg.delete(key);
+        }
+      });
+    }
     for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
       const ft = state.floatingTexts[i];
       ft.life -= dt;
@@ -1459,6 +1556,9 @@ window.ZS = window.ZS || {};
     getStructMaxCrew: G.getStructMaxCrew,
     getStructCrewRateMult: G.getStructCrewRateMult,
     reconcileCombatCrew: G.reconcileCombatCrew,
+    autoAssignIdleAgents: G.autoAssignIdleAgents,
+    computeJobPresetTargets: G.computeJobPresetTargets,
+    applyJobPreset: G.applyJobPreset,
     adjustStructCrew: G.adjustStructCrew,
     adjustJob: G.adjustJob,
     getTechLevel: G.getTechLevel,

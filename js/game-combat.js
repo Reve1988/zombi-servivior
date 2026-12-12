@@ -198,6 +198,31 @@ window.ZS = window.ZS || {};
     return state.nextWaveIntel;
   }
 
+  function formatWaveDirectionLabel(intel) {
+    if (!intel) return '전방위 침공';
+    const SIDE_NAMES = ['북동', '남동', '남서', '북서'];
+    const kinds = intel.sideKinds || ['none', 'none', 'none', 'none'];
+    const mainSides = [];
+    const subSides = [];
+    for (let sd = 0; sd < 4; sd++) {
+      if (kinds[sd] === 'main' || kinds[sd] === 'boss') mainSides.push(SIDE_NAMES[sd]);
+      else if (kinds[sd] === 'sub') subSides.push(SIDE_NAMES[sd]);
+    }
+    if (intel.pattern === 'single' || intel.pattern === 'boss_single') {
+      return `${mainSides[0] || '남동'} 정면 침공`;
+    }
+    if (intel.pattern === 'flank') {
+      return `${mainSides[0] || '남동'}·${subSides[0] || ''} 측면 침공`;
+    }
+    if (intel.pattern === 'dual') {
+      return `${mainSides.join('·')} 협공`;
+    }
+    if (intel.pattern === 'siege') {
+      return mainSides.length > 0 ? `${mainSides.join('·')} 주력 전방위 포위` : '전방위 포위';
+    }
+    return intel.patternLabel || '침공 경보';
+  }
+
   function startNightWave() {
     if (state.phase !== 'day') return false;
     if (state.activeLayer === 'underground') {
@@ -255,14 +280,15 @@ window.ZS = window.ZS || {};
 
     ZS.Audio.playWaveStart();
     const isBossWave = state.wave % 5 === 0;
-    if (ZS._UI && ZS._UI.showInvasionAlert) {
-      ZS._UI.showInvasionAlert(state.nextWaveIntel, isBossWave);
-    }
-    G.banner(
-      isBossWave ? `WAVE ${state.wave} — 알파 변이체 경보!` : `WAVE ${state.wave} 야간 방어 개시`,
-      `충전 전력 ${Math.round(state.power)} · 적 개체 ${state.waveTotalZombies}기 접근 중`,
-      isBossWave ? 'warn' : 'info'
-    );
+    const waveBadge = String(state.wave || 1).padStart(2, '0');
+    const dirLabel = formatWaveDirectionLabel(state.nextWaveIntel);
+    const title = isBossWave
+      ? `WAVE ${waveBadge} · ${dirLabel} — 알파 변이체 경보!`
+      : `WAVE ${waveBadge} · ${dirLabel}`;
+    const sub = isBossWave
+      ? `알파 변이체 포함 적 ${state.waveTotalZombies}기 접근 중 · 충전 전력 ${Math.round(state.power)}`
+      : `적 ${state.waveTotalZombies}기 접근 중 · 충전 전력 ${Math.round(state.power)}`;
+    G.banner(title, sub, isBossWave ? 'warn' : 'info');
     G.notifyUi();
     return true;
   }

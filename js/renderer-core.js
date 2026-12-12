@@ -33,6 +33,7 @@ window.ZS = window.ZS || {};
     worldW: 0,
     worldH: 0,
     floorIds: null,
+    isDaylit: null,
     bakeCount: 0
   };
   const occludeAlphaMap = new Map();
@@ -344,12 +345,14 @@ window.ZS = window.ZS || {};
     const tGrid = state.terrainGrid || null;
 
     const miniBgKey = ZS.MiniatureBg ? ZS.MiniatureBg.getStateKey(isSil) : 'off';
+    const isDaylit = !isSil && (state.nightAlpha || 0) <= 0.4;
 
     let dirty =
       terrainCache.N !== N ||
       terrainCache.seed !== tSeed ||
       terrainCache.terrainGridRef !== tGrid ||
       terrainCache.isSil !== isSil ||
+      terrainCache.isDaylit !== isDaylit ||
       terrainCache.bakeScale !== bakeScale ||
       terrainCache.miniBgKey !== miniBgKey ||
       !terrainCache.floorIds ||
@@ -380,6 +383,7 @@ window.ZS = window.ZS || {};
     terrainCache.seed = tSeed;
     terrainCache.terrainGridRef = tGrid;
     terrainCache.isSil = isSil;
+    terrainCache.isDaylit = isDaylit;
     terrainCache.bakeScale = bakeScale;
     terrainCache.miniBgKey = miniBgKey;
     terrainCache.worldMinX = worldMinX;
@@ -415,6 +419,8 @@ window.ZS = window.ZS || {};
 
       if (isSil) {
         Iso.resetRenderModifiers();
+      } else if (isDaylit) {
+        Iso.setSceneTint('#FFE9C7', 0.095);
       } else {
         Iso.setSceneTint('#FFE8BA', 0.055);
       }
@@ -422,13 +428,27 @@ window.ZS = window.ZS || {};
       const miniIslandImg = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() ? ZS.MiniatureBg.getIslandImage() : null;
       if (miniIslandImg) {
         tctx.drawImage(miniIslandImg, 0, 0, worldW, worldH);
-      } else {
-        const baseFill = isSil ? '#D5DBE1' : '#242D28';
-        for (let y = 0; y < N; y++) {
-          for (let x = 0; x < N; x++) {
-            Iso.drawTilePoly(tctx, x, y, 0, baseFill, baseFill, 0.5);
-          }
+        if (isDaylit) {
+          tctx.save();
+          tctx.globalCompositeOperation = 'lighter';
+          tctx.globalAlpha = 0.18;
+          tctx.drawImage(miniIslandImg, 0, 0, worldW, worldH);
+          tctx.restore();
         }
+      } else {
+        const baseFill = isSil ? '#D5DBE1' : (isDaylit ? '#3E5144' : '#242D28');
+        const c0 = Iso.gridToScreen(0, 0, 0);
+        const c1 = Iso.gridToScreen(N, 0, 0);
+        const c2 = Iso.gridToScreen(N, N, 0);
+        const c3 = Iso.gridToScreen(0, N, 0);
+        tctx.fillStyle = baseFill;
+        tctx.beginPath();
+        tctx.moveTo(c0.x, c0.y);
+        tctx.lineTo(c1.x, c1.y);
+        tctx.lineTo(c2.x, c2.y);
+        tctx.lineTo(c3.x, c3.y);
+        tctx.closePath();
+        tctx.fill();
       }
       for (let y = 0; y < N; y++) {
         const fRow = state.floorGrid && state.floorGrid[y];
@@ -439,7 +459,16 @@ window.ZS = window.ZS || {};
           const fid = (fRow && fRow[x]) || null;
           terrainCache.floorIds[rowOff + x] = fid;
           if (tCell && (tCell.kind === 'rock' || tCell.kind === 'ramp' || tCell.kind === 'plateau')) continue;
-          if (fid) drawFloorTile(tctx, x, y, fid, 1.0, state);
+          if (fid) {
+            drawFloorTile(tctx, x, y, fid, 1.0, state);
+            if (isDaylit) {
+              tctx.save();
+              tctx.globalCompositeOperation = 'lighter';
+              tctx.globalAlpha = 0.15;
+              drawFloorTile(tctx, x, y, fid, 1.0, state);
+              tctx.restore();
+            }
+          }
         }
       }
       terrainCache.bakeCount += 1;
@@ -615,8 +644,15 @@ window.ZS = window.ZS || {};
         const dw = iw * scale;
         const dh = ih * scale;
         bctx.drawImage(miniBgImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+        if (!isNightBg && !isSil) {
+          bctx.save();
+          bctx.globalCompositeOperation = 'lighter';
+          bctx.globalAlpha = 0.18;
+          bctx.drawImage(miniBgImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+          bctx.restore();
+        }
       } else {
-        bctx.fillStyle = isSil ? '#EEF1F4' : (isNightBg ? '#0A1220' : '#1E2832');
+        bctx.fillStyle = isSil ? '#EEF1F4' : (isNightBg ? '#0A1220' : '#2F4056');
         bctx.fillRect(0, 0, w, h);
       }
       bgCache.bakeCount += 1;
@@ -659,7 +695,7 @@ window.ZS = window.ZS || {};
     if (state.nightAlpha > 0.02) {
       Iso.setSceneTint('#6F9CE8', 0.085 * state.nightAlpha);
     } else {
-      Iso.setSceneTint('#FFE8BA', 0.055);
+      Iso.setSceneTint('#FFE9C7', 0.095);
     }
 
     // Lightweight edit grid overlay (build/move/remove/airstrike without rebaking terrain)
@@ -677,15 +713,16 @@ window.ZS = window.ZS || {};
       drawDriftingCloudShadows(ctx, N, state, timeSec, zScale, w, h);
     }
 
-    // Subtle warm afternoon sunlight wash over the inner base during daytime (pre-baked glow stamp)
+    // Warm afternoon sunlight wash over the inner base during daytime (pre-baked glow stamp)
     if (!isSil && state.nightAlpha < 0.95) {
       const sunCenter = Iso.gridToScreen(DATA.HQ_POS.x + 0.2, DATA.HQ_POS.y + 0.2, 4);
-      const sunRad = N * 22 * zScale;
+      const sunRad = N * 23 * zScale;
       const dayFactor = Math.max(0, 1 - state.nightAlpha * 1.15);
       if (dayFactor > 0.01 && isScreenVisible(sunCenter.x, sunCenter.y, sunRad, sunRad, sunRad, w, h)) {
-        const sunStamp = getGlowStamp('rgba(255, 222, 162, 1)', 0.08);
+        const sunStamp = getGlowStamp('rgba(255, 228, 170, 1)', 0.10);
         ctx.save();
-        ctx.globalAlpha = 0.085 * dayFactor;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.14 * dayFactor;
         ctx.drawImage(sunStamp, sunCenter.x - sunRad, sunCenter.y - sunRad, sunRad * 2, sunRad * 2);
         ctx.restore();
       }
@@ -1024,6 +1061,18 @@ window.ZS = window.ZS || {};
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = alpha;
         ctx.drawImage(cozyStamp, center.x - rPx, center.y - rPx, rPx * 2, rPx * 2);
+        ctx.restore();
+      }
+    }
+
+    // Daytime warm exposure lift for foreground buildings/units (fades to 0 at night)
+    if (!isSil && state.nightAlpha < 0.95) {
+      const dayFactor = Math.max(0, 1 - state.nightAlpha * 1.15);
+      if (dayFactor > 0.02) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = `rgba(255, 242, 212, ${(0.06 * dayFactor).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
         ctx.restore();
       }
     }

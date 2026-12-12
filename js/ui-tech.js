@@ -66,7 +66,7 @@ window.ZS = window.ZS || {};
       chips: [
         { icon: 'stat-unlock', tone: 'gold', text: '전술벙커 Lv.2 강화' },
         { icon: 'res-agent', tone: 'gold', text: '전투요원 최대 3명' },
-        { icon: 'res-power', tone: 'muted', text: '정전 면역 무전력 화기' }
+        { icon: 'state-unpowered', tone: 'muted', text: '정전 면역 무전력 화기' }
       ]
     },
     inf_sniper_2: {
@@ -864,6 +864,40 @@ window.ZS = window.ZS || {};
           ? `숙소 만원 · 증설 대기 ${recruitPct}% (일일 +${fmtPopDec(recruitRate)}명 · 상한 ${maxPerDawn}명/일)`
           : `다음 생존자 모집 ${recruitPct}% (일일 +${fmtPopDec(recruitRate)}명 · 상한 ${maxPerDawn}명/일)`);
 
+    const totalCap = combatCap + researchCap + prodCap;
+    const presetDefs = [
+      { id: 'combat', icon: 'cat-defense', iconCls: 'icon-coin', title: '전투 총동원', desc: '전투 슬롯 최우선 가동' },
+      { id: 'balanced', icon: 'res-agent', iconCls: 'icon-heal', title: '균형 배치', desc: '초소 유지 · 내정 균등 분배' },
+      { id: 'economy', icon: 'res-rp', iconCls: 'icon-rp', title: '연구·내정 집중', desc: '연구·생산 슬롯 최대 가동' }
+    ];
+    const presetButtonsHtml = presetDefs
+      .map((p) => {
+        const tgt = ZS.Game.computeJobPresetTargets
+          ? ZS.Game.computeJobPresetTargets(p.id)
+          : { combat: jobs.combat || 0, research: jobs.research || 0, prod: jobs.prod || 0 };
+        const isActive =
+          (jobs.combat || 0) === tgt.combat &&
+          (jobs.research || 0) === tgt.research &&
+          (jobs.prod || 0) === tgt.prod;
+        return `
+          <button
+            type="button"
+            class="pop-preset-btn${isActive ? ' is-active' : ''}"
+            data-job-preset="${p.id}"
+            ${isGameOver ? 'disabled' : ''}
+          >
+            <div class="pop-preset-top">
+              ${ozIcon(p.icon, 16, p.iconCls)}
+              <strong class="pop-preset-title">${escapeHtml(p.title)}</strong>
+              ${isActive ? '<span class="pop-preset-badge">적용 중</span>' : ''}
+            </div>
+            <div class="pop-preset-preview">전투 ${tgt.combat} · 연구 ${tgt.research} · 생산 ${tgt.prod}</div>
+            <div class="pop-preset-desc">${escapeHtml(p.desc)}</div>
+          </button>
+        `;
+      })
+      .join('');
+
     const tutGoalHtml = U.getPopTutorialGoalHtml ? U.getPopTutorialGoalHtml() : '';
 
     body.innerHTML = `
@@ -881,8 +915,10 @@ window.ZS = window.ZS || {};
         <div class="pop-pool-notice">
           ${
             unassigned === 0
-              ? `${ozIcon('state-alert', 15, 'icon-coin')}<span>전원 배치 완료 — 타 직무로 전환하려면 먼저 다른 직무에서 <b>(−) 감원</b> 후 <b>(+) 배정</b>하세요.</span>`
-              : `${ozIcon('stat-check', 15, 'icon-heal')}<span>대기 인원 <b>${unassigned}명</b> 배정 가능 — 원하는 직무의 <b>(+)</b>를 눌러 배치하세요.</span>`
+              ? `${ozIcon('stat-check', 15, 'icon-heal')}<span>전원 자동 배치 완료 — 아래 <b>원클릭 프리셋</b>으로 즉시 전환하거나 <b>(−)/(+)</b>로 미세 조정하세요.</span>`
+              : assigned >= totalCap
+              ? `${ozIcon('state-alert', 15, 'icon-coin')}<span>대기 인원 <b>${unassigned}명</b> — 현재 모든 직무 슬롯(${totalCap}자리)이 만원입니다. 초소·연구소·보급소 증설 시 자동 배치됩니다.</span>`
+              : `${ozIcon('stat-check', 15, 'icon-heal')}<span>대기 인원 <b>${unassigned}명</b> 배정 가능 — 아래 <b>원클릭 프리셋</b> 또는 <b>(+)</b> 버튼으로 배치하세요.</span>`
           }
         </div>
         <div class="pop-recruit-row${recruitStateCls}">
@@ -896,8 +932,20 @@ window.ZS = window.ZS || {};
         </div>
       </div>
 
+      <div class="pop-preset-bar" role="group" aria-label="직무 배치 원클릭 프리셋">
+        ${presetButtonsHtml}
+      </div>
+
       <div class="pop-roles-grid">${cardsHtml}</div>
     `;
+
+    body.querySelectorAll('.pop-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-job-preset');
+        if (ZS.Game.applyJobPreset) ZS.Game.applyJobPreset(preset);
+        if (U.onTutorialStateChanged) U.onTutorialStateChanged();
+      });
+    });
 
     body.querySelectorAll('.pop-step-btn').forEach((btn) => {
       btn.addEventListener('click', () => {

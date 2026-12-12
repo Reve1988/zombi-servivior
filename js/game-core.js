@@ -674,12 +674,203 @@ window.ZS = window.ZS || {};
     return state.jobs;
   }
 
+  function countMannedOutposts() {
+    let count = 0;
+    if (!state || !state.structGrid) return 0;
+    for (let y = 0; y < N; y++) {
+      const row = state.structGrid[y];
+      if (!row) continue;
+      for (let x = 0; x < N; x++) {
+        const st = row[x];
+        if (!st) continue;
+        if (st.id !== 'command_hq' && getStructMaxCrew(st) > 0) count += 1;
+        if (st.mounted && getStructMaxCrew(st.mounted) > 0) count += 1;
+      }
+    }
+    return count;
+  }
+
+  function autoAssignIdleAgents(preferredRole) {
+    if (!state || state.phase === 'gameover') return false;
+    normalizeJobs();
+    const caps = state.jobCaps || { combat: 2, research: 2, prod: 2 };
+    const cCap = Math.max(0, Math.floor(Number(caps.combat) || 0));
+    const rCap = Math.max(0, Math.floor(Number(caps.research) || 0));
+    const pCap = Math.max(0, Math.floor(Number(caps.prod) || 0));
+    const total = Math.max(0, Math.floor(Number(state.agents) || 0));
+
+    let c = state.jobs.combat || 0;
+    let r = state.jobs.research || 0;
+    let p = state.jobs.prod || 0;
+    let rem = Math.max(0, total - (c + r + p));
+    if (rem <= 0) return false;
+
+    const prevC = c;
+    let changed = false;
+
+    if (preferredRole === 'combat' && c < cCap) {
+      const add = Math.min(rem, cCap - c);
+      if (add > 0) {
+        c += add;
+        rem -= add;
+        changed = true;
+      }
+    } else if (preferredRole === 'prod' && p < pCap) {
+      const add = Math.min(rem, pCap - p);
+      if (add > 0) {
+        p += add;
+        rem -= add;
+        changed = true;
+      }
+    } else if (preferredRole === 'research' && r < rCap) {
+      const add = Math.min(rem, rCap - r);
+      if (add > 0) {
+        r += add;
+        rem -= add;
+        changed = true;
+      }
+    }
+
+    const minOutposts = Math.min(cCap, countMannedOutposts());
+    if (rem > 0 && c < minOutposts) {
+      const add = Math.min(rem, minOutposts - c);
+      c += add;
+      rem -= add;
+      changed = true;
+    }
+
+    while (rem > 0) {
+      let bestRole = null;
+      let bestVal = Infinity;
+      if (c < cCap && c < bestVal) {
+        bestRole = 'combat';
+        bestVal = c;
+      }
+      if (p < pCap && p < bestVal) {
+        bestRole = 'prod';
+        bestVal = p;
+      }
+      if (r < rCap && r < bestVal) {
+        bestRole = 'research';
+        bestVal = r;
+      }
+      if (!bestRole) break;
+      if (bestRole === 'combat') c += 1;
+      else if (bestRole === 'prod') p += 1;
+      else r += 1;
+      rem -= 1;
+      changed = true;
+    }
+
+    if (!changed) return false;
+    state.jobs = { combat: c, research: r, prod: p };
+    normalizeJobs();
+    if (state.jobs.combat !== prevC || state.popUsed !== state.jobs.combat) {
+      reconcileCombatCrew(state.jobs.combat);
+    }
+    if (G.recalculateBaseStats) G.recalculateBaseStats(true);
+    return true;
+  }
+
+  function computeJobPresetTargets(mode) {
+    if (!state) return { combat: 0, research: 0, prod: 0 };
+    const total = Math.max(0, Math.floor(Number(state.agents) || 0));
+    const caps = state.jobCaps || { combat: 2, research: 2, prod: 2 };
+    const cCap = Math.max(0, Math.floor(Number(caps.combat) || 0));
+    const rCap = Math.max(0, Math.floor(Number(caps.research) || 0));
+    const pCap = Math.max(0, Math.floor(Number(caps.prod) || 0));
+    const outpostCount = countMannedOutposts();
+
+    if (mode === 'combat') {
+      const c = Math.min(total, cCap);
+      let rem = Math.max(0, total - c);
+      let p = 0;
+      let r = 0;
+      while (rem > 0) {
+        if (p < pCap && (p <= r || r >= rCap)) {
+          p += 1;
+        } else if (r < rCap) {
+          r += 1;
+        } else {
+          break;
+        }
+        rem -= 1;
+      }
+      return { combat: c, research: r, prod: p };
+    }
+
+    if (mode === 'economy') {
+      let c = total > 0 && cCap > 0 ? 1 : 0;
+      let rem = Math.max(0, total - c);
+      let r = 0;
+      let p = 0;
+      while (rem > 0) {
+        if (r < rCap && (r <= p || p >= pCap)) {
+          r += 1;
+        } else if (p < pCap) {
+          p += 1;
+        } else {
+          break;
+        }
+        rem -= 1;
+      }
+      if (rem > 0 && c < cCap) {
+        const addC = Math.min(rem, cCap - c);
+        c += addC;
+        rem -= addC;
+      }
+      return { combat: c, research: r, prod: p };
+    }
+
+    // Default / balanced: keep all placed outposts manned first, then water-fill all roles
+    let c = Math.min(total, cCap, Math.max(cCap > 0 && total > 0 ? 1 : 0, outpostCount));
+    let rem = Math.max(0, total - c);
+    let p = 0;
+    let r = 0;
+    while (rem > 0) {
+      let bestRole = null;
+      let bestVal = Infinity;
+      if (c < cCap && c < bestVal) {
+        bestRole = 'combat';
+        bestVal = c;
+      }
+      if (p < pCap && p < bestVal) {
+        bestRole = 'prod';
+        bestVal = p;
+      }
+      if (r < rCap && r < bestVal) {
+        bestRole = 'research';
+        bestVal = r;
+      }
+      if (!bestRole) break;
+      if (bestRole === 'combat') c += 1;
+      else if (bestRole === 'prod') p += 1;
+      else r += 1;
+      rem -= 1;
+    }
+    return { combat: c, research: r, prod: p };
+  }
+
+  function applyJobPreset(mode) {
+    if (!state || state.phase === 'gameover') return false;
+    const tgt = computeJobPresetTargets(mode);
+    state.jobs = { combat: tgt.combat, research: tgt.research, prod: tgt.prod };
+    normalizeJobs();
+    reconcileCombatCrew(state.jobs.combat);
+    if (G.recalculateBaseStats) G.recalculateBaseStats(true);
+    if (ZS.Audio && ZS.Audio.playClick) ZS.Audio.playClick();
+    saveGame();
+    notifyUi();
+    return true;
+  }
+
   function grantAgents(count) {
     const add = Math.max(0, Math.floor(Number(count) || 0));
     if (add <= 0) return 0;
     normalizeJobs();
     state.agents += add;
     normalizeJobs();
+    autoAssignIdleAgents();
     return add;
   }
 
@@ -1870,6 +2061,7 @@ window.ZS = window.ZS || {};
     }
 
     G.recalculateBaseStats(true);
+    autoAssignIdleAgents();
     state.cozyTierUpTimer = 0;
     state.power = state.powerCap;
     G.generateWaveIntel(state.wave);
@@ -3094,6 +3286,9 @@ window.ZS = window.ZS || {};
     getStructMaxCrew,
     getStructCrewRateMult,
     reconcileCombatCrew,
+    autoAssignIdleAgents,
+    computeJobPresetTargets,
+    applyJobPreset,
     normalizeJobs,
     grantAgents,
     adjustJob,
