@@ -419,25 +419,36 @@ window.ZS = window.ZS || {};
 
       if (isSil) {
         Iso.resetRenderModifiers();
-        tctx.filter = 'none';
       } else if (isDaylit) {
         Iso.setSceneTint('#FFE9C7', 0.095);
-        tctx.filter = 'brightness(1.18) saturate(1.10)';
       } else {
         Iso.setSceneTint('#FFE8BA', 0.055);
-        tctx.filter = 'none';
       }
 
       const miniIslandImg = !isSil && ZS.MiniatureBg && ZS.MiniatureBg.isEnabled() ? ZS.MiniatureBg.getIslandImage() : null;
       if (miniIslandImg) {
         tctx.drawImage(miniIslandImg, 0, 0, worldW, worldH);
-      } else {
-        const baseFill = isSil ? '#D5DBE1' : (isDaylit ? '#35453A' : '#242D28');
-        for (let y = 0; y < N; y++) {
-          for (let x = 0; x < N; x++) {
-            Iso.drawTilePoly(tctx, x, y, 0, baseFill, baseFill, 0.5);
-          }
+        if (isDaylit) {
+          tctx.save();
+          tctx.globalCompositeOperation = 'lighter';
+          tctx.globalAlpha = 0.18;
+          tctx.drawImage(miniIslandImg, 0, 0, worldW, worldH);
+          tctx.restore();
         }
+      } else {
+        const baseFill = isSil ? '#D5DBE1' : (isDaylit ? '#3E5144' : '#242D28');
+        const c0 = Iso.gridToScreen(0, 0, 0);
+        const c1 = Iso.gridToScreen(N, 0, 0);
+        const c2 = Iso.gridToScreen(N, N, 0);
+        const c3 = Iso.gridToScreen(0, N, 0);
+        tctx.fillStyle = baseFill;
+        tctx.beginPath();
+        tctx.moveTo(c0.x, c0.y);
+        tctx.lineTo(c1.x, c1.y);
+        tctx.lineTo(c2.x, c2.y);
+        tctx.lineTo(c3.x, c3.y);
+        tctx.closePath();
+        tctx.fill();
       }
       for (let y = 0; y < N; y++) {
         const fRow = state.floorGrid && state.floorGrid[y];
@@ -448,12 +459,20 @@ window.ZS = window.ZS || {};
           const fid = (fRow && fRow[x]) || null;
           terrainCache.floorIds[rowOff + x] = fid;
           if (tCell && (tCell.kind === 'rock' || tCell.kind === 'ramp' || tCell.kind === 'plateau')) continue;
-          if (fid) drawFloorTile(tctx, x, y, fid, 1.0, state);
+          if (fid) {
+            drawFloorTile(tctx, x, y, fid, 1.0, state);
+            if (isDaylit) {
+              tctx.save();
+              tctx.globalCompositeOperation = 'lighter';
+              tctx.globalAlpha = 0.15;
+              drawFloorTile(tctx, x, y, fid, 1.0, state);
+              tctx.restore();
+            }
+          }
         }
       }
       terrainCache.bakeCount += 1;
     } finally {
-      tctx.filter = 'none';
       if (Iso.setElevationOffset) Iso.setElevationOffset(prevElev);
       Iso.setViewport(prevVp.w, prevVp.h);
       Iso.cam.minZoom = prevMinZoom;
@@ -624,9 +643,14 @@ window.ZS = window.ZS || {};
         const scale = Math.max(w / iw, h / ih);
         const dw = iw * scale;
         const dh = ih * scale;
-        bctx.filter = !isNightBg ? 'brightness(1.18) saturate(1.10)' : 'none';
         bctx.drawImage(miniBgImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
-        bctx.filter = 'none';
+        if (!isNightBg && !isSil) {
+          bctx.save();
+          bctx.globalCompositeOperation = 'lighter';
+          bctx.globalAlpha = 0.18;
+          bctx.drawImage(miniBgImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+          bctx.restore();
+        }
       } else {
         bctx.fillStyle = isSil ? '#EEF1F4' : (isNightBg ? '#0A1220' : '#2F4056');
         bctx.fillRect(0, 0, w, h);
