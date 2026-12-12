@@ -1290,6 +1290,7 @@ window.ZS = window.ZS || {};
 
     const prevCap = state.powerCap;
     recalculateBaseStats();
+    if (G.autoAssignIdleAgents) G.autoAssignIdleAgents();
 
     // Immediately grant the new HQ generator/battery delta
     const capDelta = Math.max(0, state.powerCap - prevCap);
@@ -1538,35 +1539,6 @@ window.ZS = window.ZS || {};
         cost
       };
     }
-    const popDelta = Math.max(0, (nextProf.popUse || def.popUse || 0) - (curProf.popUse || def.popUse || 0));
-    if (popDelta > 0) {
-      if (state.popUsed + popDelta > state.popCap) {
-        return {
-          ok: false,
-          reason: `숙소 수용량이 부족합니다! (Lv.${nextLv} 개조에 추가 요원 +${popDelta}명 필요)`,
-          popShort: true,
-          cost
-        };
-      }
-      if (state.popUsed + popDelta > state.agents) {
-        return {
-          ok: false,
-          reason: `대기 중인 작전 요원이 부족합니다! (Lv.${nextLv} 개조에 추가 요원 +${popDelta}명 필요)`,
-          popShort: true,
-          cost
-        };
-      }
-      const combatAssigned = (state.jobs && state.jobs.combat) || 0;
-      if (state.popUsed + popDelta > combatAssigned) {
-        return {
-          ok: false,
-          reason: '전투요원 배정이 부족합니다! 상단 [인구·연구 (T)] 패널에서 연구/생산 요원을 전투요원으로 전환하세요.',
-          popShort: true,
-          jobShort: true,
-          cost
-        };
-      }
-    }
     if (!canAffordCost(cost)) {
       return {
         ok: false,
@@ -1585,6 +1557,7 @@ window.ZS = window.ZS || {};
 
     const prevMax = st.maxHp;
     const prevCap = state.powerCap;
+    const prevMaxCrew = G.getStructMaxCrew ? G.getStructMaxCrew(st) : 0;
 
     st.level = check.nextLv;
     if (!st.invested) {
@@ -1611,6 +1584,35 @@ window.ZS = window.ZS || {};
     recalculateBaseStats();
     const hpDelta = Math.max(0, st.maxHp - prevMax);
     st.hp = Math.min(st.maxHp, st.hp + hpDelta);
+
+    const nextProf = getStructLevelProfile(def, st.level);
+    const nextMaxCrew = G.getStructMaxCrew ? G.getStructMaxCrew(st) : 0;
+    const popDelta = Math.max(0, nextMaxCrew - prevMaxCrew);
+    const upgRole = popDelta > 0
+      ? 'combat'
+      : (nextProf && nextProf.researchSlots)
+      ? 'research'
+      : (nextProf && nextProf.prodSlots)
+      ? 'prod'
+      : null;
+    if (G.autoAssignIdleAgents) G.autoAssignIdleAgents(upgRole);
+
+    if (popDelta > 0) {
+      let need = Math.min(popDelta, Math.max(0, nextMaxCrew - (st.crew || 0)));
+      let drafted = false;
+      while (need > 0 && state.jobs && ((state.jobs.prod || 0) + (state.jobs.research || 0)) > 0) {
+        const draftRole = (state.jobs.prod || 0) >= (state.jobs.research || 0) ? 'prod' : 'research';
+        state.jobs[draftRole] = Math.max(0, (state.jobs[draftRole] || 0) - 1);
+        st.crew = (st.crew || 0) + 1;
+        need -= 1;
+        drafted = true;
+      }
+      if (need > 0 && st.id !== 'command_hq' && G.reconcileCombatCrew) {
+        G.reconcileCombatCrew(state.popUsed || 0);
+        drafted = true;
+      }
+      if (drafted) recalculateBaseStats(true);
+    }
 
     if (state.powerCap > prevCap && def.subType === 'power') {
       state.power = Math.min(state.powerCap, state.power + Math.round((state.powerCap - prevCap) * 0.5));
@@ -1779,6 +1781,7 @@ window.ZS = window.ZS || {};
     }
 
     const spawnProf = def.layer === 'struct' ? getStructLevelProfile(def, spawnLevel) : null;
+    let placedStruct = null;
 
     if (def.layer === 'floor') {
       state.floorGrid[ty][tx] = itemId;
@@ -1852,6 +1855,7 @@ window.ZS = window.ZS || {};
         upgradeAnimTimer: 0,
         promoAnimTimer: 0
       };
+      placedStruct = existing.mounted;
     } else {
       const fid = state.floorGrid[ty][tx];
       const fDef = fid ? DATA.ITEMS[fid] : null;
@@ -1883,11 +1887,38 @@ window.ZS = window.ZS || {};
         promoAnimTimer: 0,
         fallAnimTimer: 0
       };
+      placedStruct = state.structGrid[ty][tx];
     }
 
     // Immediate battery cap increase feels nice if building battery/solar/wind on day 1
     const prevCap = state.powerCap;
     recalculateBaseStats();
+    if (placedStruct) {
+      const maxC = G.getStructMaxCrew ? G.getStructMaxCrew(placedStruct) : 0;
+      const prefRole = maxC > 0
+        ? 'combat'
+        : ((spawnProf && spawnProf.researchSlots) || def.researchSlots)
+        ? 'research'
+        : ((spawnProf && spawnProf.prodSlots) || def.prodSlots)
+        ? 'prod'
+        : null;
+      if (G.autoAssignIdleAgents) G.autoAssignIdleAgents(prefRole);
+      if (maxC > 0 && placedStruct.id !== 'command_hq') {
+        if (G.reconcileCombatCrew) {
+          G.reconcileCombatCrew((state.jobs && state.jobs.combat) || state.popUsed || 0);
+          recalculateBaseStats(true);
+        }
+        if ((placedStruct.crew || 0) <= 0 && state.jobs && ((state.jobs.prod || 0) + (state.jobs.research || 0)) > 0) {
+          const draftRole = (state.jobs.prod || 0) >= (state.jobs.research || 0) ? 'prod' : 'research';
+          state.jobs[draftRole] = Math.max(0, (state.jobs[draftRole] || 0) - 1);
+          const nextCombat = (state.popUsed || 0) + 1;
+          state.jobs.combat = nextCombat;
+          placedStruct.crew = 1;
+          if (G.reconcileCombatCrew) G.reconcileCombatCrew(nextCombat);
+          recalculateBaseStats(true);
+        }
+      }
+    }
     const placedPwr = spawnProf ? getTerrainPowerStats(itemId, spawnProf, tx, ty) : { dayCharge: def.dayCharge || 0 };
     const placedDayCharge = placedPwr.dayCharge || 0;
     if (placedDayCharge && state.wave === 1) {
@@ -2053,6 +2084,7 @@ window.ZS = window.ZS || {};
         }
         refundCost(refundTotal, tx, ty);
         recalculateBaseStats();
+        if (G.autoAssignIdleAgents) G.autoAssignIdleAgents();
         state.power = Math.min(state.power, Math.max(state.powerCap, state.power));
         G.recomputeFlow(true);
         ZS.Audio.playRemove();
@@ -2101,6 +2133,7 @@ window.ZS = window.ZS || {};
       }
       refundCost(refundTotal, tx, ty);
       recalculateBaseStats();
+      if (G.autoAssignIdleAgents) G.autoAssignIdleAgents();
       state.power = Math.min(state.power, Math.max(state.powerCap, state.power));
       G.recomputeFlow(true);
       ZS.Audio.playRemove();
@@ -2553,7 +2586,7 @@ window.ZS = window.ZS || {};
       else state.agents += joined;
       offer.sold = true;
       ZS.Audio.playTrade();
-      G.banner('작전 요원 스카우트 완료!', `신규 요원 +${joined}명이 대기 인원에 합류했습니다. (현재 요원 ${state.agents}/${state.popCap})`, 'good');
+      G.banner('작전 요원 스카우트 완료!', `신규 요원 +${joined}명이 합류하여 가용 직무에 자동 배치되었습니다. (현재 요원 ${state.agents}/${state.popCap})`, 'good');
       G.saveGame();
       G.notifyUi();
       return true;

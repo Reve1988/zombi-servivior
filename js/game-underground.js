@@ -857,6 +857,7 @@ window.ZS = window.ZS || {};
     recomputeUndergroundConnectivity();
     if (G.recalculateBaseStats) G.recalculateBaseStats(true);
     else recomputeUndergroundEffects();
+    if (G.autoAssignIdleAgents) G.autoAssignIdleAgents();
     ug.rev += 1;
 
     if (soundType === 'remove') {
@@ -1200,6 +1201,7 @@ window.ZS = window.ZS || {};
     recomputeUndergroundConnectivity();
     if (G.recalculateBaseStats) G.recalculateBaseStats(true);
     else recomputeUndergroundEffects();
+    if (G.autoAssignIdleAgents) G.autoAssignIdleAgents();
     ug.rev += 1;
 
     if (ZS.Audio && ZS.Audio.playDoor) ZS.Audio.playDoor();
@@ -1329,6 +1331,10 @@ window.ZS = window.ZS || {};
 
     if (G.recalculateBaseStats) G.recalculateBaseStats();
     else recomputeUndergroundEffects();
+    if (G.autoAssignIdleAgents) {
+      const b1Role = itemId === 'b1_research_desk' ? 'research' : itemId === 'b1_pallet_rack' ? 'prod' : undefined;
+      G.autoAssignIdleAgents(b1Role);
+    }
 
     if (ZS.Audio && ZS.Audio.playBuild) ZS.Audio.playBuild();
     if (G.spawnBuildDustPuffs) G.spawnBuildDustPuffs(tx + 0.5, ty + 0.5, 8);
@@ -1424,6 +1430,7 @@ window.ZS = window.ZS || {};
 
     if (G.recalculateBaseStats) G.recalculateBaseStats();
     else recomputeUndergroundEffects();
+    if (G.autoAssignIdleAgents) G.autoAssignIdleAgents();
 
     if (ZS.Audio && ZS.Audio.playBuild) ZS.Audio.playBuild();
     if (G.spawnBuildDustPuffs) G.spawnBuildDustPuffs(toX + 0.5, toY + 0.5, 8);
@@ -1478,6 +1485,7 @@ window.ZS = window.ZS || {};
 
     if (G.recalculateBaseStats) G.recalculateBaseStats();
     else recomputeUndergroundEffects();
+    if (G.autoAssignIdleAgents) G.autoAssignIdleAgents();
     state.power = Math.min(state.power, Math.max(state.powerCap, state.power));
 
     if (ZS.Audio && ZS.Audio.playRemove) ZS.Audio.playRemove();
