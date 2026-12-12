@@ -231,6 +231,17 @@ window.ZS = window.ZS || {};
     btn.setAttribute('aria-pressed', isUg ? 'true' : 'false');
     btn.setAttribute('aria-label', isUg ? '지상 본부 복귀 [B]' : '지하 B1 쉘터 전환 [B]');
 
+    const lblEl = btn.querySelector('.tl-btn-label');
+    if (lblEl) {
+      const nextLbl = isUg ? '지상' : '지하';
+      if (lblEl.textContent !== nextLbl) lblEl.textContent = nextLbl;
+    }
+    const badgeEl = document.getElementById('b1-btn-status-badge');
+    if (badgeEl) {
+      const nextBadge = !unlocked ? '본부 Lv.2' : isUg ? '복귀' : `${Math.floor(st.digAp || 0)}AP`;
+      if (badgeEl.textContent !== nextBadge) badgeEl.textContent = nextBadge;
+    }
+
     const lv2Wave = ZS.Game.getHqUnlockWave ? ZS.Game.getHqUnlockWave(2) : 10;
     setOzTitle(
       btn,
@@ -596,14 +607,18 @@ window.ZS = window.ZS || {};
 
     if (isDay) {
       const isUg = st.activeLayer === 'underground';
+      const tutShortHint = !isUg ? getTutorialWaveShortHint(st) : '';
       const startBtn = document.getElementById('btn-start-wave');
       if (startBtn) {
         startBtn.disabled = isUg;
         startBtn.classList.toggle('b1-locked', isUg);
-        startBtn.classList.toggle('boss-wave', !isUg && st.wave % 5 === 0);
+        startBtn.classList.toggle('tut-locked', !isUg && !!tutShortHint);
+        startBtn.classList.toggle('boss-wave', !isUg && !tutShortHint && st.wave % 5 === 0);
       }
       document.getElementById('cta-wave-sub').innerHTML = isUg
         ? `${ozIcon('state-lock', 13, 'icon-ap')}<span>지상 복귀 후 웨이브 시작 [B]</span>`
+        : tutShortHint
+        ? `${ozIcon('state-lock', 13, 'icon-coin')}<span>${escapeHtml(tutShortHint)}</span>`
         : st.wave % 5 === 0
         ? `${ozIcon('state-alert', 13, 'icon-danger')}<span>WAVE ${st.wave} 보스전 개시</span>`
         : `<span>WAVE ${st.wave} 야간 방어 돌입</span>`;
@@ -888,7 +903,7 @@ window.ZS = window.ZS || {};
       const items = [
         { label: '전투', icon: 'cat-defense', cls: 'icon-coin', cur: jobs.combat || 0, tgt: goal.combat },
         { label: '연구', icon: 'res-rp', cls: 'icon-rp', cur: jobs.research || 0, tgt: goal.research },
-        { label: '생산', icon: 'act-repair', cls: 'icon-ap', cur: jobs.prod || 0, tgt: goal.prod }
+        { label: '생산', icon: 'job-prod', cls: 'icon-ap', cur: jobs.prod || 0, tgt: goal.prod }
       ];
       return `
         <div class="pop-tut-bar">
@@ -925,7 +940,7 @@ window.ZS = window.ZS || {};
           <span class="pop-tut-title">${ozIcon('res-agent', 15, 'icon-coin')}<span>튜토리얼 인원 배치</span></span>
           <div class="pop-tut-chips">
             <span class="pop-tut-chip${cMet ? ' is-met' : ''}">${ozIcon('cat-defense', 14, 'icon-coin')}<span>전투 ${cCur}/${goal.targetCombat}</span></span>
-            <span class="pop-tut-chip${pMet ? ' is-met' : ''}">${ozIcon('act-repair', 14, 'icon-ap')}<span>생산 ${pCur}/${goal.targetProd}</span></span>
+            <span class="pop-tut-chip${pMet ? ' is-met' : ''}">${ozIcon('job-prod', 14, 'icon-ap')}<span>생산 ${pCur}/${goal.targetProd}</span></span>
           </div>
         </div>
       `;
@@ -1041,6 +1056,32 @@ window.ZS = window.ZS || {};
       }
     }
     return '';
+  }
+
+  function getTutorialWaveShortHint(st) {
+    const full = getTutorialWaveBlockReason(st);
+    if (!full) return '';
+    const jobs = (st && st.jobs) || { combat: 0, research: 0, prod: 0 };
+    if (full.includes('확대·축소')) return '1단계: 화면 확대·축소 필요';
+    if (full.includes('화면을 이동')) return '2단계: 화면 이동 필요';
+    if (full.includes('초소를 1기 배치')) return '본부 아래 초소 배치 필요';
+    if (full.includes('전투 2 · 연구 2 · 생산 2')) return `인구 2·2·2 배치 (${jobs.combat || 0}/${jobs.research || 0}/${jobs.prod || 0})`;
+    if (full.includes('일괄 수리')) return '먼저 일괄 수리 실행 필요';
+    if (full.includes('막사를 건설')) return '본부 좌상단 막사 건설 필요';
+    if (full.includes('벙커를 건설')) return '본부 우측 벙커 건설 필요';
+    if (full.includes('전투요원을 4명')) return `전투요원 배치 필요 (${jobs.combat || 0}/4)`;
+    if (full.includes('막사를 추가 건설')) return '막사 추가 건설 필요';
+    if (full.includes('연구소를 건설')) return '연구소 건설 필요';
+    if (full.includes('연구요원을')) return '연구요원 추가 배치 필요';
+    if (full.includes('감시탑 Lv.1')) return '연구 [T]: 감시탑 Lv.1 필요';
+    if (full.includes('감시탑을 건설')) return '감시탑 건설 필요';
+    if (full.includes('보급소 Lv.1')) return '연구 [T]: 보급소 Lv.1 필요';
+    if (full.includes('목재 ×1 교환')) return '상점: 목재 ×1 교환 필요';
+    if (full.includes('보급소를 건설')) return '보급소 건설 필요';
+    if (full.includes('전투 5명 · 생산 3명')) return `전투 ${jobs.combat || 0}/5 · 생산 ${jobs.prod || 0}/3 배치`;
+    if (full.includes('무료 이동 [M]')) return '무료 이동 [M]으로 방벽 확장';
+    if (full.includes('철조망 빈 틈')) return '방벽 빈 틈 2칸 연결 필요';
+    return '튜토리얼 목표 완료 필요';
   }
 
   function getTutorialCanvasConstraint() {
@@ -1727,27 +1768,17 @@ window.ZS = window.ZS || {};
     if (!activeChange) return { spec: null, canvasInfo: null };
 
     if (activeChange.scenario === 'w1_camera_zoom') {
-      const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
-      const rect = projectCanvasTileRect(HQ.x, HQ.y, 16, 86, 58);
-      if (rect) {
-        return {
-          spec: { label: '마우스 휠을 위·아래로 굴려 확대·축소해보세요', side: 'top' },
-          canvasInfo: { tx: HQ.x, ty: HQ.y, zPx: 16, w: 86, h: 58, rect }
-        };
-      }
-      return { spec: activeChange.target || null, canvasInfo: null };
+      return {
+        spec: { centerHint: true, label: '카메라 조작: 마우스 휠을 위·아래로 굴려 확대·축소하세요', side: 'bottom' },
+        canvasInfo: null
+      };
     }
 
     if (activeChange.scenario === 'w1_camera_pan') {
-      const HQ = (ZS.DATA && ZS.DATA.HQ_POS) || { x: 13, y: 13 };
-      const rect = projectCanvasTileRect(HQ.x, HQ.y, 16, 86, 58);
-      if (rect) {
-        return {
-          spec: { label: '좌클릭 드래그(또는 WASD)로 화면을 이동해보세요', side: 'top' },
-          canvasInfo: { tx: HQ.x, ty: HQ.y, zPx: 16, w: 86, h: 58, rect }
-        };
-      }
-      return { spec: activeChange.target || null, canvasInfo: null };
+      return {
+        spec: { centerHint: true, label: '카메라 조작: 빈 땅 드래그(또는 WASD)로 화면을 이동하세요', side: 'bottom' },
+        canvasInfo: null
+      };
     }
 
     if (activeChange.scenario === 'w1_build_post') {
@@ -2065,6 +2096,54 @@ window.ZS = window.ZS || {};
       return;
     }
 
+    const reticle = document.getElementById('bc-reticle');
+    const pill = document.getElementById('bc-pill');
+    const pillLabel = document.getElementById('bc-pill-label');
+    const arrow = document.getElementById('bc-arrow');
+    const line = document.getElementById('bc-line');
+    const dot = document.getElementById('bc-dot');
+    const spotHole = document.getElementById('bc-spot-hole');
+    const panelHole = document.getElementById('bc-panel-hole');
+    if (!reticle || !pill || !pillLabel || !arrow || !line || !dot) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const panelRect = panel.getBoundingClientRect();
+
+    if (spec.centerHint) {
+      activeBriefingState.canvasTarget = null;
+      callout.classList.toggle('is-b1', !!activeBriefingState.isB1);
+      callout.classList.remove('is-pop-spot', 'hidden');
+      reticle.style.display = 'none';
+      arrow.style.display = 'none';
+      line.style.display = 'none';
+      dot.style.display = 'none';
+      if (spotHole) {
+        spotHole.setAttribute('width', '0');
+        spotHole.setAttribute('height', '0');
+      }
+      if (panelHole) {
+        panelHole.setAttribute('x', String(Math.round(panelRect.left - 2)));
+        panelHole.setAttribute('y', String(Math.round(panelRect.top - 2)));
+        panelHole.setAttribute('width', String(Math.max(0, Math.round(panelRect.width + 4))));
+        panelHole.setAttribute('height', String(Math.max(0, Math.round(panelRect.height + 4))));
+      }
+      pillLabel.textContent = spec.label || '';
+      const pRect = pill.getBoundingClientRect();
+      const pillW = pRect.width || 240;
+      const pillLeft = Math.max(panelRect.right + 18, Math.min(vw - pillW - 16, Math.round((vw - pillW) / 2)));
+      const secHud = document.getElementById('hud-secondary');
+      const secBottom = secHud ? secHud.getBoundingClientRect().bottom : 76;
+      const pillTop = Math.max(88, Math.round(secBottom + 16));
+      pill.className = 'bc-pill is-center-hint';
+      pill.style.left = `${pillLeft}px`;
+      pill.style.top = `${pillTop}px`;
+      return;
+    }
+
+    reticle.style.display = '';
+    arrow.style.display = '';
+
     let tRect = null;
     if (resolved.canvasInfo) {
       tRect = resolved.canvasInfo.rect;
@@ -2099,16 +2178,6 @@ window.ZS = window.ZS || {};
       return;
     }
 
-    const reticle = document.getElementById('bc-reticle');
-    const pill = document.getElementById('bc-pill');
-    const pillLabel = document.getElementById('bc-pill-label');
-    const arrow = document.getElementById('bc-arrow');
-    const line = document.getElementById('bc-line');
-    const dot = document.getElementById('bc-dot');
-    const spotHole = document.getElementById('bc-spot-hole');
-    const panelHole = document.getElementById('bc-panel-hole');
-    if (!reticle || !pill || !pillLabel || !arrow || !line || !dot) return;
-
     callout.classList.toggle('is-b1', !!activeBriefingState.isB1);
     callout.classList.toggle('is-pop-spot', !!(spec.insidePopModal || spec.insideTraderModal || spec.insideTechModal));
     callout.classList.remove('hidden');
@@ -2129,9 +2198,6 @@ window.ZS = window.ZS || {};
     reticle.style.height = `${Math.round(retH)}px`;
 
     pillLabel.textContent = spec.label || '';
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const panelRect = panel.getBoundingClientRect();
 
     if (spotHole) {
       spotHole.setAttribute('x', String(Math.round(retLeft)));
@@ -2982,8 +3048,8 @@ window.ZS = window.ZS || {};
         tip: `연구포인트 +${report.rpGain || 0} (보유 ${Math.floor(report.totalRp || 0)} RP)`
       },
       {
-        icon: 'act-repair',
-        iconCls: 'icon-heal',
+        icon: 'res-power',
+        iconCls: 'icon-power',
         val: `+${report.gainedPower || 0}`,
         sub: '전력',
         tip: `전력 +${report.gainedPower || 0}`
@@ -2993,7 +3059,7 @@ window.ZS = window.ZS || {};
             icon: 'b1-dig',
             iconCls: 'icon-ap',
             val: `+${report.digGain || 0} AP`,
-            sub: `${report.digAp || 0}/${report.digApCap || 16}`,
+            sub: `굴착 ${report.digAp || 0}/${report.digApCap || 16}`,
             tip: `지하 굴착력 +${report.digGain || 0} AP (보유 ${report.digAp || 0}/${report.digApCap || 16})`
           }
         : {
@@ -3007,21 +3073,21 @@ window.ZS = window.ZS || {};
         icon: 'res-food',
         iconCls: report.starving ? 'icon-danger' : 'icon-food',
         val: `${report.foodAfter || 0}/${report.foodCap || 160}`,
-        sub: `+${report.foodGain || 0} / -${report.foodUsed || 0}`,
+        sub: `식량 (+${report.foodGain || 0} / -${report.foodUsed || 0})`,
         tip: `식량 +${report.foodGain || 0} / -${report.foodUsed || 0}${report.starving ? ' (기아)' : ''}`
       },
       {
         icon: 'res-ammo',
         iconCls: 'icon-ammo',
         val: `+${report.ammoGain || 0}`,
-        sub: `${report.ammoAfter || 0}/${report.ammoCap || 140}`,
+        sub: `탄환 (${report.ammoAfter || 0}/${report.ammoCap || 140})`,
         tip: `탄환 +${report.ammoGain || 0} (보유 ${report.ammoAfter || 0}/${report.ammoCap || 140})`
       },
       {
         icon: 'res-rocket',
         iconCls: 'icon-rocket',
         val: `+${report.rocketGain || 0}`,
-        sub: `${report.rocketAfter || 0}/${report.rocketCap || 40}`,
+        sub: `로켓 (${report.rocketAfter || 0}/${report.rocketCap || 40})`,
         tip: `로켓 +${report.rocketGain || 0} (보유 ${report.rocketAfter || 0}/${report.rocketCap || 40})`
       }
     ];
@@ -3885,7 +3951,8 @@ window.ZS = window.ZS || {};
           const btn = disabledBtns[i];
           const r = btn.getBoundingClientRect();
           if (r.width > 0 && r.height > 0 && clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
-            return btn;
+            const st = ZS.Game && ZS.Game.state;
+            if (buildUnifiedTooltipSpec(btn, st)) return btn;
           }
         }
       }
@@ -3913,11 +3980,22 @@ window.ZS = window.ZS || {};
     left = Math.max(margin, Math.min(vw - popW - margin, left));
 
     const preferAbove = r.top + r.height / 2 > vh * 0.55;
-    let top = preferAbove ? r.top - popH - gap : r.bottom + gap;
+    let anchorTop = r.top;
+    if (preferAbove && anchorEl.classList.contains('item-card')) {
+      const dockEl = anchorEl.closest('#build-dock');
+      const tabsEl = dockEl && dockEl.querySelector('#category-tabs');
+      if (tabsEl) {
+        const tr = tabsEl.getBoundingClientRect();
+        if (tr.width > 0 && tr.height > 0 && tr.top < anchorTop) {
+          anchorTop = tr.top;
+        }
+      }
+    }
+    let top = preferAbove ? anchorTop - popH - gap : r.bottom + gap;
     if (preferAbove && top < margin) {
       top = Math.min(vh - popH - margin, r.bottom + gap);
     } else if (!preferAbove && top + popH > vh - margin) {
-      top = Math.max(margin, r.top - popH - gap);
+      top = Math.max(margin, anchorTop - popH - gap);
     }
     top = Math.max(margin, Math.min(vh - popH - margin, top));
 
@@ -3947,6 +4025,7 @@ window.ZS = window.ZS || {};
     popEl.innerHTML = spec.html;
     popEl.setAttribute('aria-hidden', 'false');
     positionUnifiedPopover(popEl, anchorEl, spec);
+    void popEl.offsetHeight;
     popEl.classList.add('visible');
   }
 
@@ -3988,7 +4067,7 @@ window.ZS = window.ZS || {};
       });
     }
 
-    document.addEventListener('pointermove', (e) => {
+    const handlePointerHover = (e) => {
       const target = findTooltipTarget(e.target, e.clientX, e.clientY);
       if (target) {
         if (target !== activeHoverAnchor || document.getElementById('hud-popover')?.classList.contains('hidden')) {
@@ -3997,7 +4076,10 @@ window.ZS = window.ZS || {};
       } else if (activeHoverAnchor) {
         hideUnifiedTooltip();
       }
-    }, true);
+    };
+
+    document.addEventListener('pointermove', handlePointerHover, true);
+    document.addEventListener('pointerover', handlePointerHover, true);
 
     document.addEventListener('focusin', (e) => {
       const target = findTooltipTarget(e.target, 0, 0);

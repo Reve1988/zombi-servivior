@@ -1345,7 +1345,7 @@ ZS.DATA = (function () {
       cozy: 4,
       cozyGroup: 'floor_lounge',
       cozyTileBonus: 3,
-      desc: '세련된 모던 석재 타일. 위에 배치한 꾸미기 가구의 안락함을 +3 높여줍니다.'
+      desc: '모던 석재 바닥 타일. 안락함 상승(화력·연사·코인 보너스)에 기여하며, 추후 해금되는 입체 소품·지하 쉘터 시설을 위에 배치 시 안락함 +3 추가.'
     },
     hazard_mat: {
       id: 'hazard_mat',
@@ -2567,7 +2567,7 @@ ZS.DATA = (function () {
           chips: [
             { icon: 'stat-range', iconCls: 'icon-coin', text: '마우스 휠 스크롤로 확대 · 축소' }
           ],
-          target: { selector: '#game-canvas', label: '마우스 휠로 확대·축소', side: 'top' }
+          target: { centerHint: true, label: '카메라 조작: 마우스 휠로 화면 확대·축소', side: 'bottom' }
         },
         {
           id: 'w1_camera_pan',
@@ -2580,7 +2580,7 @@ ZS.DATA = (function () {
           chips: [
             { icon: 'tool-move', iconCls: 'icon-coin', text: '좌클릭·휠 드래그 또는 WASD 이동' }
           ],
-          target: { selector: '#game-canvas', label: '좌클릭 드래그로 화면 이동', side: 'top' }
+          target: { centerHint: true, label: '카메라 조작: 빈 땅 드래그 또는 WASD로 시점 이동', side: 'bottom' }
         },
         {
           id: 'w1_build_post',
@@ -2605,7 +2605,7 @@ ZS.DATA = (function () {
           chips: [
             { icon: 'cat-defense', iconCls: 'icon-coin', text: '전투 2' },
             { icon: 'res-rp', iconCls: 'icon-rp', text: '연구 2' },
-            { icon: 'act-repair', iconCls: 'icon-ap', text: '생산 2' }
+            { icon: 'job-prod', iconCls: 'icon-ap', text: '생산 2' }
           ],
           target: { selector: '#btn-open-pop', label: '인구 배치 [P] 열기', side: 'bottom' }
         },
