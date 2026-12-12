@@ -66,7 +66,7 @@ window.ZS = window.ZS || {};
       chips: [
         { icon: 'stat-unlock', tone: 'gold', text: '전술벙커 Lv.2 강화' },
         { icon: 'res-agent', tone: 'gold', text: '전투요원 최대 3명' },
-        { icon: 'res-power', tone: 'muted', text: '정전 면역 무전력 화기' }
+        { icon: 'state-unpowered', tone: 'muted', text: '정전 면역 무전력 화기' }
       ]
     },
     inf_sniper_2: {
